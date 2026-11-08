@@ -45,3 +45,15 @@ en fazla merkezden uca mesafe - 2 mm). Sonuc: `results/faz2_fixed.json`, `result
 Fark istatistiksel olarak anlamli degil (guven araliklari buyuk olcude ortusuyor). Adaptive, itici-gecme hatasini
 (2 mm disk) azaltti ama ince kutuda (10 mm) kavrama kacirmayi artirdi (close hatasi 5, fixed'de 3).
 Varsayilan `fixed` kaldi; adaptive ablasyon anahtari olarak duruyor. Frac/min ayari ayri bir tarama gerektirir.
+
+### 100 tohumluk dogrulama (tohum 0-99, eslestirilmis)
+
+| Nesne | fixed | adaptive | adaptive'in kurtardigi / fixed'in kurtardigi | McNemar p |
+|---|---|---|---|---|
+| disk 2 mm | 77/100 [68-84] | 85/100 [77-91] | 9 / 1 | 0.021 |
+| kutu 10 mm | 90/100 [83-94] | 81/100 [72-87] | 2 / 11 | 0.022 |
+
+Ince diskte adaptive daha iyi (hold hatasi 15 -> 7), kalin kutuda daha kotu (close hatasi 10 -> 19). 30 tohumluk
+"fark yok" sonucu orneklem yetersizliginden. Ikisi nesneye gore ters etkili: tek bir hedef iki durumu da karsilamiyor.
+Sonraki adim: overhang_min / overhang_frac taramasi (ozellikle kutuda min arttirmak: kutu y-yarisi ~2 cm, hedef ~1.0 cm kaliyor).
+Varsayilan fixed kaldi.
