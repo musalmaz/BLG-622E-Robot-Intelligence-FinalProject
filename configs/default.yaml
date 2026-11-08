@@ -31,3 +31,4 @@ log:
   root: runs
   video: true
   video_fps: 20
+  video_camera: frontview   # frontview | agentview | sideview | birdview | "" (stereo)

@@ -12,10 +12,11 @@ from ..config import Config
 from ..logger import RunLogger
 
 
-def make_env(cfg: Config):
+def make_env(cfg: Config, render: bool = False):
+    """render=True: robosuite penceresinde canli goruntu (ekran gerekir)."""
     e = cfg.env
     common = dict(
-        robots=e.robot, has_renderer=False, has_offscreen_renderer=True,
+        robots=e.robot, has_renderer=render, render_camera=cfg.log.video_camera, has_offscreen_renderer=True,
         use_camera_obs=True, camera_names=e.camera_names,
         camera_heights=e.camera_height, camera_widths=e.camera_width,
         control_freq=e.control_freq, horizon=e.horizon, ignore_done=True,
@@ -58,11 +59,15 @@ def run(cfg: Config, logger: RunLogger | None = None) -> RunLogger:
             logger.start_episode(ep, seed)
             if hasattr(env, "obj_info"):
                 logger.event("object", **env.obj_info)
+            vcam = cfg.log.video_camera
             for step in range(cfg.env.horizon):
                 action = null_policy(obs, env.action_dim)
                 obs, reward, _, _ = env.step(action)
                 logger.signals(step, **_signals(env, obs, cfg, reward))
-                logger.frame(np.concatenate([obs[c] for c in cams], axis=1))  # yan yana
+                if vcam:  # temiz, insan gozune uygun video kamerasi (gozlemden bagimsiz)
+                    logger.frame(env.sim.render(camera_name=vcam, width=640, height=480))
+                else:
+                    logger.frame(np.concatenate([obs[c] for c in cams], axis=1))  # stereo yan yana
             logger.end_episode(steps=cfg.env.horizon, success=bool(env._check_success()))
     finally:
         env.close()

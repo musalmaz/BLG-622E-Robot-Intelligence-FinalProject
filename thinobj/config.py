@@ -76,6 +76,7 @@ class LogCfg:
     root: str = "runs"
     video: bool = True
     video_fps: int = 20
+    video_camera: str = "frontview"   # bos birakilirsa stereo cift kaydedilir
 
 
 @dataclass
