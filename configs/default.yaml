@@ -3,11 +3,18 @@ seed: 0
 num_episodes: 1
 
 env:
-  task: Lift
+  task: ThinLift
   robot: Panda
   horizon: 200
   control_freq: 20
-  camera_names: [agentview]
+  thin:                        # ThinLift gorev ayarlari (config.ThinCfg varsayilanlari)
+    shape: box                 # box | disk | random
+    thickness_mm: 5            # 2 | 5 | 10
+    mass_range: [0.005, 0.030]
+    friction_range: [0.3, 0.8]
+    table_friction: 0.3
+    stereo_baseline: 0.12
+  camera_names: [stereo_left, stereo_right]
   camera_height: 256
   camera_width: 256
 

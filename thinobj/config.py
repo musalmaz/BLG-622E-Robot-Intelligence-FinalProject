@@ -35,12 +35,38 @@ class AblationCfg:
 
 
 @dataclass
+class ThinCfg:
+    """ThinLift gorevi: ince nesne, sahne ve rastgelelik ayarlari (SI birimleri, kalinlik mm)."""
+    shape: str = "box"                 # box | disk | random
+    thickness_mm: float = 5.0          # 2 | 5 | 10
+    box_half_xy: list = field(default_factory=lambda: [0.030, 0.020])   # kutu yari kenarlari (m)
+    disk_radius: float = 0.030         # disk yaricapi (m)
+    size_scale_range: list = field(default_factory=lambda: [0.85, 1.15])  # xy boyut rastgeleligi
+    mass_range: list = field(default_factory=lambda: [0.005, 0.030])      # kg
+    friction_range: list = field(default_factory=lambda: [0.3, 0.8])      # nesne surtunmesi
+    table_friction: float = 0.3
+    table_size: list = field(default_factory=lambda: [0.8, 0.6])          # x, y (m); +y kenari duvarsiz
+    x_range: list = field(default_factory=lambda: [-0.05, 0.10])          # masa merkezine gore
+    edge_dist_range: list = field(default_factory=lambda: [0.06, 0.20])   # nesne merkezi - +y kenari (m)
+    yaw_range_deg: list = field(default_factory=lambda: [-180.0, 180.0])
+    lift_height: float = 0.04          # "havada" sayilmak icin alt yuzeyin masadan yuksekligi (m)
+    hold_time_s: float = 2.0           # havada kalma suresi
+    table_texture: bool = True         # stereo icin dokulu masa
+    # Cift RGB kamera (stereo): paralel eksenli, baseline metre
+    stereo_baseline: float = 0.12
+    stereo_pos: list = field(default_factory=lambda: [0.35, 0.10, 1.30])  # cift merkezi (dunya)
+    stereo_target: list = field(default_factory=lambda: [0.02, 0.15, 0.80])
+    stereo_fovy: float = 45.0
+
+
+@dataclass
 class EnvCfg:
-    task: str = "Lift"
+    task: str = "ThinLift"             # ThinLift | Lift (eski)
+    thin: ThinCfg = field(default_factory=ThinCfg)
     robot: str = "Panda"
     horizon: int = 200
     control_freq: int = 20
-    camera_names: list = field(default_factory=lambda: ["agentview"])
+    camera_names: list = field(default_factory=lambda: ["stereo_left", "stereo_right"])
     camera_height: int = 256
     camera_width: int = 256
 

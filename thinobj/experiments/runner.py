@@ -14,13 +14,16 @@ from ..logger import RunLogger
 
 def make_env(cfg: Config):
     e = cfg.env
-    return suite.make(
-        e.task, robots=e.robot, has_renderer=False, has_offscreen_renderer=True,
+    common = dict(
+        robots=e.robot, has_renderer=False, has_offscreen_renderer=True,
         use_camera_obs=True, camera_names=e.camera_names,
         camera_heights=e.camera_height, camera_widths=e.camera_width,
         control_freq=e.control_freq, horizon=e.horizon, ignore_done=True,
-        reward_shaping=True,
     )
+    if e.task == "ThinLift":
+        from ..env import ThinLift
+        return ThinLift(e.thin, **common)
+    return suite.make(e.task, reward_shaping=True, **common)
 
 
 def null_policy(obs, action_dim: int) -> np.ndarray:
@@ -44,18 +47,22 @@ def run(cfg: Config, logger: RunLogger | None = None) -> RunLogger:
     own = logger is None
     logger = logger or RunLogger(cfg)
     env = make_env(cfg)
-    cam = f"{cfg.env.camera_names[0]}_image"
+    cams = [f"{c}_image" for c in cfg.env.camera_names]
     try:
         for ep in range(cfg.num_episodes):
             seed = cfg.seed + ep
             np.random.seed(seed)
+            if hasattr(env, "reseed"):
+                env.reseed(seed)
             obs = env.reset()
             logger.start_episode(ep, seed)
+            if hasattr(env, "obj_info"):
+                logger.event("object", **env.obj_info)
             for step in range(cfg.env.horizon):
                 action = null_policy(obs, env.action_dim)
                 obs, reward, _, _ = env.step(action)
                 logger.signals(step, **_signals(env, obs, cfg, reward))
-                logger.frame(obs[cam])
+                logger.frame(np.concatenate([obs[c] for c in cams], axis=1))  # yan yana
             logger.end_episode(steps=cfg.env.horizon, success=bool(env._check_success()))
     finally:
         env.close()

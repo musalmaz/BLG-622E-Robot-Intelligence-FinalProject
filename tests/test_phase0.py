@@ -28,7 +28,7 @@ def test_end_to_end_logging(tmp_path):
     assert "gripper_qpos_0" in header and "joint_torque_0" not in header  # anahtar calisiyor
     assert json.loads((d / "meta.json").read_text())["seed"] == 0
     events = [json.loads(l)["event"] for l in (d / "events.jsonl").read_text().splitlines()]
-    assert events == ["episode_start", "episode_end"]
+    assert events == ["episode_start", "object", "episode_end"]
 
 
 def test_torque_logged_when_enabled(tmp_path):

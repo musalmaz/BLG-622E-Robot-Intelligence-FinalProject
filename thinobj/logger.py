@@ -76,7 +76,7 @@ class RunLogger:
         """Bir adimin sinyallerini zaman damgasiyla yazar. Vektorler sutunlara acilir."""
         row = {"episode": self.episode, "step": step, "t": time.time() - self._t0}
         for k, v in values.items():
-            if hasattr(v, "__len__"):
+            if getattr(v, "ndim", 0) > 0 or isinstance(v, (list, tuple)):
                 for i, x in enumerate(v):
                     row[f"{k}_{i}"] = float(x)
             else:
