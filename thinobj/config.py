@@ -51,12 +51,43 @@ class ThinCfg:
     yaw_range_deg: list = field(default_factory=lambda: [-180.0, 180.0])
     lift_height: float = 0.04          # "havada" sayilmak icin alt yuzeyin masadan yuksekligi (m)
     hold_time_s: float = 2.0           # havada kalma suresi
+    table_height: float = 0.8          # masa ustu z (m); robot tabani z=0.912 sabit
+    robot_base_z: float = 0.912        # tabanin dunya z'si (Panda kolu yatay kavrama icin masadan ~0.6 m asagida olmali)
+    home_q: list = field(default_factory=list)  # bos: robosuite varsayilani; doluysa baslangic eklem acilari (7)
+    robot_base_xy: list = field(default_factory=lambda: [-0.56, 0.0])  # robot tabani (dunya, m)
+    robot_yaw_deg: float = 0.0         # tabanin z donusu (0: +x'e bakar)
     table_texture: bool = True         # stereo icin dokulu masa
     # Cift RGB kamera (stereo): paralel eksenli, baseline metre
     stereo_baseline: float = 0.12
     stereo_pos: list = field(default_factory=lambda: [0.35, 0.10, 1.30])  # cift merkezi (dunya)
     stereo_target: list = field(default_factory=lambda: [0.02, 0.15, 0.80])
     stereo_fovy: float = 45.0
+
+
+@dataclass
+class ControlCfg:
+    """Primitifler, durum makinesi ve guvenlik katmani ayarlari (SI)."""
+    strategy: str = "slide_pinch"      # slide_pinch (Faz 2'de eklenen digerleri: tilt_insert)
+    kp: float = 10.0                   # konum P kazanci (1/s -> eylem)
+    kr: float = 3.0                    # yonelim P kazanci
+    rot_speed: float = 0.25            # yonelim eylem siniri (0-1; 1 = 0.5 rad/adim)
+    pos_tol: float = 0.003
+    rot_tol: float = 0.04
+    push_speed: float = 0.2            # itme sirasinda eylem siniri (0-1)
+    push_step: float = 0.004           # itme: adim basina hedef ilerlemesi (m), 0.08 m/s
+    transit_dz: float = 0.04           # masa uzerinde yanal hareket yuksekligi (uc islevci, masadan, m)
+    rot_dz: float = 0.15               # masa disinda yonelim degistirme yuksekligi (masadan, m)
+    push_height: float = 0.0099        # itme: uc islevci z = masa + bu
+    overhang_target: float = 0.014     # nesnenin masa kenarindan tasma hedefi (m)
+    overhang_max_com: float = 0.002    # agirlik merkezi kenarin bu kadar iceride kalmali
+    pad_tcp_offset: float = 0.009      # pinch: uc islevci y = kenar + bu
+    close_steps: int = 25
+    lift_height: float = 0.12          # kavrama sonrasi kaldirma yuksekligi (uc islevci, m)
+    hold_steps: int = 50               # kaldirdiktan sonra tutma (2.5 s)
+    state_timeout: int = 150           # durum basina adim siniri
+    f_table_max: float = 40.0          # N: robot-masa temas kuvveti sinirinde dur
+    f_link_max: float = 80.0           # N: robot-herhangi temas kuvveti siniri
+    max_retries: int = 0
 
 
 @dataclass
@@ -85,6 +116,7 @@ class Config:
     seed: int = 0
     num_episodes: int = 1
     env: EnvCfg = field(default_factory=EnvCfg)
+    control: ControlCfg = field(default_factory=ControlCfg)
     ablation: AblationCfg = field(default_factory=AblationCfg)
     log: LogCfg = field(default_factory=LogCfg)
 

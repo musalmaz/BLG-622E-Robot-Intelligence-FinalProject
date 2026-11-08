@@ -1,0 +1,19 @@
+# Faz 2 oracle sistemi.
+# Panda yatay kavrama (el -y'ye bakar, parmaklar dikeyde kapanir) icin masadan ~0.6 m asagida, masanin +y kenarinin
+# karsisinda zemine yakin monte edilir (robosuite varsayilani olan 0.912 m taban bu poza ulasamaz: bkz. docs/faz2_notlar.md).
+name: oracle
+seed: 0
+env:
+  horizon: 1800
+  camera_height: 128
+  camera_width: 128
+  thin:
+    robot_base_xy: [0.0, 0.72]
+    robot_base_z: 0.22
+    robot_yaw_deg: -90
+    home_q: [0.037, -0.316, 0.067, -1.36, 0.024, 1.074, 0.899]   # el masanin ~10 cm ustunde, kenarin disinda, asagi bakar
+    x_range: [-0.08, 0.08]
+    edge_dist_range: [0.03, 0.09]
+    table_texture: false
+control:
+  strategy: slide_pinch

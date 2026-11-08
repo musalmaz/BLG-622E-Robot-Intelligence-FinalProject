@@ -96,8 +96,13 @@ class ThinLift(Lift):
         # ManipulationEnv._load_model: robot yukler (Lift'i atlayip dogrudan ust sinif)
         super(Lift, self)._load_model()
         c = self.thin
+        dz = c.table_height - 0.8
+        self.table_offset = np.array((0, 0, c.table_height))
         xpos = self.robots[0].robot_model.base_xpos_offset["table"](self.table_full_size[0])
         self.robots[0].robot_model.set_base_xpos(xpos)
+        if list(c.robot_base_xy) != [-0.56, 0.0] or c.robot_yaw_deg or c.robot_base_z != 0.912:
+            self.robots[0].robot_model.set_base_xpos([*c.robot_base_xy, c.robot_base_z - 0.912])
+            self.robots[0].robot_model.set_base_ori([0, 0, np.deg2rad(c.robot_yaw_deg)])
 
         arena = TableArena(table_full_size=self.table_full_size, table_friction=self.table_friction,
                            table_offset=self.table_offset)
@@ -106,10 +111,12 @@ class ThinLift(Lift):
             self._texture_table(arena)
 
         # Stereo kamera cifti (paralel eksenler, baseline kadar ayrik)
-        quat, right = look_at_quat(c.stereo_pos, c.stereo_target)
+        cam_pos = np.asarray(c.stereo_pos, float) + [0, 0, dz]
+        cam_tgt = np.asarray(c.stereo_target, float) + [0, 0, dz]
+        quat, right = look_at_quat(cam_pos, cam_tgt)
         half = c.stereo_baseline / 2
         for name, sgn in (("stereo_left", -1), ("stereo_right", 1)):
-            arena.set_camera(name, np.asarray(c.stereo_pos) + sgn * half * right, quat,
+            arena.set_camera(name, cam_pos + sgn * half * right, quat,
                              camera_attribs={"fovy": str(c.stereo_fovy)})
         self.stereo_right_axis = right
 
@@ -148,6 +155,10 @@ class ThinLift(Lift):
     def _reset_internal(self):
         super()._reset_internal()
         self._air_counter = 0
+        if len(self.thin.home_q) == 7:      # alcak tabanli kurulumda varsayilan poz el masanin altinda; guvenli baslangic
+            r = self.robots[0]
+            self.sim.data.qpos[r._ref_joint_pos_indexes] = np.asarray(self.thin.home_q, float)
+            self.sim.forward()
 
     # ------------------------------------------------------------ gozlemler
     def _setup_observables(self):
