@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+runs/
+logs/
+*.mp4
+*.h5
+*.npz
+*.pt
+.env
