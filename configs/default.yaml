@@ -1,0 +1,26 @@
+name: debug
+seed: 0
+num_episodes: 1
+
+env:
+  task: Lift
+  robot: Panda
+  horizon: 200
+  control_freq: 20
+  camera_names: [agentview]
+  camera_height: 256
+  camera_width: 256
+
+# Ablasyon anahtarlari (Faz 8'de bunlarla deney matrisi kosulur)
+ablation:
+  recovery_on: true        # duzeltme acik/kapali
+  use_torque: true         # eklem torklari izleyiciye/kayda girsin mi
+  use_gripper_width: true  # gripper acikligi girsin mi
+  perception: oracle       # oracle | noisy_depth | stereo
+  monitor: rule            # rule | learned
+  planner: rule            # rule | vlm
+
+log:
+  root: runs
+  video: true
+  video_fps: 20

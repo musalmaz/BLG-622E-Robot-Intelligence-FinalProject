@@ -1,0 +1,1 @@
+"""Ince nesne kavrama projesi."""
