@@ -1,50 +1,10 @@
 [
  {
-  "shape": "box",
-  "thickness_mm": 2,
-  "success": 29,
-  "n": 30,
-  "ci_lo": 0.8332924860304112,
-  "ci_hi": 0.9940915620051425
- },
- {
   "shape": "disk",
-  "thickness_mm": 2,
-  "success": 26,
-  "n": 30,
-  "ci_lo": 0.7031831605558306,
-  "ci_hi": 0.9469043057578189
- },
- {
-  "shape": "box",
-  "thickness_mm": 5,
-  "success": 29,
-  "n": 30,
-  "ci_lo": 0.8332924860304112,
-  "ci_hi": 0.9940915620051425
- },
- {
-  "shape": "disk",
-  "thickness_mm": 5,
-  "success": 30,
-  "n": 30,
-  "ci_lo": 0.8864829086095221,
-  "ci_hi": 1
- },
- {
-  "shape": "box",
-  "thickness_mm": 10,
-  "success": 27,
-  "n": 30,
-  "ci_lo": 0.7437855868473339,
-  "ci_hi": 0.9654007400402839
- },
- {
-  "shape": "disk",
-  "thickness_mm": 10,
-  "success": 30,
-  "n": 30,
-  "ci_lo": 0.8864829086095221,
-  "ci_hi": 1
+  "thickness_mm": 2.0,
+  "success": 7,
+  "n": 10,
+  "ci_lo": 0.39677321997956516,
+  "ci_hi": 0.892210712513788
  }
 ]

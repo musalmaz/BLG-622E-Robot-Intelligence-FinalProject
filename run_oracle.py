@@ -19,6 +19,7 @@ p.add_argument("--seed0", type=int, default=0)
 p.add_argument("--video", action="store_true")
 p.add_argument("--live", action="store_true")
 p.add_argument("--config", default="configs/oracle.yaml")
+p.add_argument("--out", default="results/faz2_oracle.json")
 p.add_argument("overrides", nargs="*")
 a = p.parse_args()
 if not a.live:
@@ -52,6 +53,9 @@ for th in a.thickness:
             logger.close()
         k = sum(r["success"] for r in res)
         rows.append((sh, th, k, len(res)))
+        fails = [(r.get('seed'), r['result']) for r in res if not r['success']]
+        if fails:
+            print('  basarisiz:', fails)
 def wilson(k, n, z=1.96):
     p = k / n
     d = 1 + z * z / n
@@ -68,5 +72,6 @@ for sh, th, k, n in rows:
     print(f"  {sh:4s} {th:g} mm: {k}/{n} = {100*k/n:.0f}%  [{100*lo:.0f}-{100*hi:.0f}%]")
     out.append(dict(shape=sh, thickness_mm=th, success=k, n=n, ci_lo=lo, ci_hi=hi))
 os.makedirs("results", exist_ok=True)
-json.dump(out, open("results/faz2_oracle.json", "w"), indent=1)
-print("kaydedildi: results/faz2_oracle.json")
+os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
+json.dump(out, open(a.out, "w"), indent=1)
+print("kaydedildi:", a.out)

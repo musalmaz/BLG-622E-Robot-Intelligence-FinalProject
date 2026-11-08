@@ -26,3 +26,22 @@ Robot-masa temas kuvveti > `f_table_max` (40 N) veya nesne disindaki herhangi bi
 - Basari orani her kalinlikta olculdu (`results/faz2_oracle.json`, 30 tohum, %95 Wilson araligi). Basarisizlik nedenleri:
   `close` (kavrama bos), `hold` (nesne dustu), `pusher_passed_object` (2 mm disk ustunden gecti).
 - Itme mesafesi sinirli: kol erisimi nedeniyle nesne kenara en fazla ~9 cm baslangic mesafesinde (`edge_dist_range`).
+
+## Tasma hedefi: fixed ve adaptive (30 tohum, ayni tohumlar)
+
+`control.overhang_mode=fixed` (1,4 cm) ve `adaptive` (hedef = 0,5 x merkezden uca mesafe, en az 1,0 cm,
+en fazla merkezden uca mesafe - 2 mm). Sonuc: `results/faz2_fixed.json`, `results/faz2_adaptive.json`.
+
+| Nesne | fixed | adaptive |
+|---|---|---|
+| kutu 2 mm | 29/30 | 28/30 |
+| disk 2 mm | 26/30 | 28/30 |
+| kutu 5 mm | 29/30 | 29/30 |
+| disk 5 mm | 30/30 | 30/30 |
+| kutu 10 mm | 27/30 | 25/30 |
+| disk 10 mm | 30/30 | 30/30 |
+| toplam | 171/180 | 170/180 |
+
+Fark istatistiksel olarak anlamli degil (guven araliklari buyuk olcude ortusuyor). Adaptive, itici-gecme hatasini
+(2 mm disk) azaltti ama ince kutuda (10 mm) kavrama kacirmayi artirdi (close hatasi 5, fixed'de 3).
+Varsayilan `fixed` kaldi; adaptive ablasyon anahtari olarak duruyor. Frac/min ayari ayri bir tarama gerektirir.

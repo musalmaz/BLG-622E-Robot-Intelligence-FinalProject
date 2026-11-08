@@ -78,7 +78,10 @@ class ControlCfg:
     transit_dz: float = 0.04           # masa uzerinde yanal hareket yuksekligi (uc islevci, masadan, m)
     rot_dz: float = 0.15               # masa disinda yonelim degistirme yuksekligi (masadan, m)
     push_height: float = 0.0099        # itme: uc islevci z = masa + bu
-    overhang_target: float = 0.014     # nesnenin masa kenarindan tasma hedefi (m)
+    overhang_mode: str = "fixed"       # fixed | adaptive
+    overhang_target: float = 0.014     # fixed: nesnenin masa kenarindan tasma hedefi (m)
+    overhang_min: float = 0.010        # adaptive: gripper'in kavrayabilmesi icin asgari tasma (m)
+    overhang_frac: float = 0.5         # adaptive: hedef = frac * (agirlik merkezinden en uc noktaya mesafe)
     overhang_max_com: float = 0.002    # agirlik merkezi kenarin bu kadar iceride kalmali
     pad_tcp_offset: float = 0.009      # pinch: uc islevci y = kenar + bu
     close_steps: int = 25

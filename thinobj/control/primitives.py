@@ -62,6 +62,16 @@ def _back_radius(s) -> float:
     return float(s.size[0] if s.shape == "disk" else np.hypot(*s.size))
 
 
+def overhang_goal(c, s) -> float:
+    """Itme hedefi (tasma, m). fixed: sabit; adaptive: nesne boyutuna gore, agirlik merkezi
+    kenarin icinde kalacak sekilde (tasma < merkezden uca mesafe - overhang_max_com)."""
+    if c.overhang_mode == "fixed":
+        return c.overhang_target
+    half = s.back_extent()                       # merkezden +y ucuna mesafe
+    cap = half - c.overhang_max_com              # bundan fazlasinda agirlik merkezi kenari asar
+    return float(min(max(c.overhang_min, c.overhang_frac * half), cap))
+
+
 # ---------------------------------------------------------------- kaydirma
 def slide(ctx):
     """Nesneyi +y'de masa kenarina dogru it, hedef tasma saglanana dek."""
@@ -75,11 +85,13 @@ def slide(ctx):
         return False
     y_cmd = ctx.obs["robot0_eef_pos"][1]
     ctx.info["push_steps"] = 0
+    goal = overhang_goal(c, s)
+    ctx.info["overhang_goal"] = goal
     for _ in range(300):
         s = oracle_state(ctx.env)
         xs, depth = s.best_pinch()
         ctx.info.update(overhang=depth, pinch_x=xs)
-        if depth >= c.overhang_target:
+        if depth >= goal:
             return True
         if s.pos[1] > s.edge_y - c.overhang_max_com:   # agirlik merkezi kenara cok yakin
             ctx.info["fail_reason"] = "com_past_edge"

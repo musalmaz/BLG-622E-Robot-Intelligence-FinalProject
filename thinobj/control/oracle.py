@@ -30,5 +30,5 @@ def run_oracle_episode(env, cfg, logger=None, seed=None, max_steps=1500):
             logger.frame(env.sim.render(camera_name=cfg.log.video_camera or "frontview", width=640, height=480)
                          ) if cfg.log.video else None
     success = bool(env._check_success())
-    return dict(success=success, result=fsm.result, steps=steps, **{k: v for k, v in ctx.info.items()
+    return dict(success=success, result=fsm.result, steps=steps, seed=seed, **{k: v for k, v in ctx.info.items()
                                                                      if isinstance(v, (int, float, str, bool))})
