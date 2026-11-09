@@ -57,3 +57,25 @@ Ince diskte adaptive daha iyi (hold hatasi 15 -> 7), kalin kutuda daha kotu (clo
 "fark yok" sonucu orneklem yetersizliginden. Ikisi nesneye gore ters etkili: tek bir hedef iki durumu da karsilamiyor.
 Sonraki adim: overhang_min / overhang_frac taramasi (ozellikle kutuda min arttirmak: kutu y-yarisi ~2 cm, hedef ~1.0 cm kaliyor).
 Varsayilan fixed kaldi.
+
+## overhang_min x overhang_frac taramasi (adaptive, 100 tohum, seed0=0)
+
+Sonuclar `results/sweep/s0_*.json`, betik `run_sweep.sh`. Basari %:
+
+| nesne | min | frac 0.4 | frac 0.6 | frac 0.8 |
+|---|---|---|---|---|
+| disk 2 mm | 0.010 / 0.012 / 0.014 | 72 / 72 / 77 | 90 / 90 / 90 | 88 / 88 / 88 |
+| kutu 10 mm | 0.010 / 0.012 / 0.014 | 100 / 99 / 90 | 59 / (cokti, 91 tohumda 51) / 58 | 5 / 5 / 5 |
+
+Hata modlari (kutu 10 mm): frac 0.8 -> 58x `com_past_edge` + 37x `close` (3 min degerinde de ayni);
+frac 0.6 (min 0.010) -> 16x `com_past_edge` + 25x `close`; frac 0.4 -> neredeyse hic hata yok.
+`overhang_min` neredeyse etkisiz; sabit tek frac iki nesneyi birden cozmuyor (disk frac>=0.6, kutu frac=0.4).
+`com_past_edge` itme dongusunde `s.pos[1] > edge_y - overhang_max_com` kosulundan geliyor: hedef tasma
+(`best_pinch` ile olculen GARANTILI tasma) saglanmadan agirlik merkezi kenara varmis oluyor.
+`close` hatasinin nedeni dogrulanmadi.
+
+## ACIK GOZLEM (sonra incelenecek)
+Kullanici gozlemi: kutuyu iterken kutunun YAW acisi degisiyor (donuyor); bu yuzden garantili tasma
+(`best_pinch`) hedefe ulasmadan agirlik merkezi kenari asip kutu dusuyor. Yani `frac` buyudukce kutuda
+com_past_edge artmasi, itme sirasindaki donmeyle aciklanabilir. Henuz dogrulanmadi; incelenecek:
+itme sirasinda yaw(t) kaydi, itici temas noktasini (x) nesnenin agirlik merkezine hizalama, adim buyuklugu.
