@@ -6,6 +6,7 @@
 Cikti: mp4 + kare PNG'leri (ekran gerekmez).
 
   python viz_perception.py --thickness 5 --shape box --seed 0
+  python viz_perception.py --source ffs --no-object-texture --thickness 2   # stereo, dokusuz nesne
 """
 import argparse
 import os
@@ -20,6 +21,9 @@ p.add_argument("--seed", type=int, default=0)
 p.add_argument("--every", type=int, default=4, help="kac adimda bir kare")
 p.add_argument("--max-steps", type=int, default=1500)
 p.add_argument("--sigma", type=float, default=0.25)
+p.add_argument("--source", default="noisy", choices=["noisy", "sgbm", "ffs"],
+               help="noisy: sim derinligi+gurultu | sgbm / ffs: sol-sag RGB cifti ile stereo (kontrol de bu algiyi kullanir)")
+p.add_argument("--no-object-texture", action="store_true", help="nesne dokusuz (stereo icin zor durum)")
 p.add_argument("--out", default="results/faz3/viz")
 p.add_argument("overrides", nargs="*")
 a = p.parse_args()
@@ -36,15 +40,17 @@ from thinobj.perception.state import oracle_state
 
 PW, PH = 480, 360          # panel boyutu
 cfg = load_config("configs/oracle.yaml", [f"env.thin.thickness_mm={a.thickness}", f"env.thin.shape={a.shape}",
-                                          "ablation.perception=noisy_depth", "control.overhang_mode=adaptive",
-                                          f"perception.sigma_disp_px={a.sigma}"] + a.overrides)
+                                          "control.overhang_mode=adaptive", f"perception.sigma_disp_px={a.sigma}"]
+                  + (["ablation.perception=noisy_depth"] if a.source == "noisy"
+                     else ["ablation.perception=stereo", f"perception.stereo_method={a.source}"])
+                  + (["env.thin.object_texture=false"] if a.no_object_texture else []) + a.overrides)
 env = make_env(cfg)
 env.reseed(a.seed)
 obs = env.reset()
 arm = ArmController(env, cfg)
 ctx = Ctx(env, cfg, arm, obs, seed=a.seed)
 fsm = StrategyFSM(ctx, cfg.control.strategy)
-dc = DepthCfg(width=cfg.perception.width, height=cfg.perception.height, sigma_disp_px=a.sigma)
+dc = DepthCfg(width=cfg.perception.width, height=cfg.perception.height, sigma_disp_px=a.sigma, source=a.source)
 rng = np.random.default_rng(a.seed + 1000)
 
 
@@ -90,7 +96,19 @@ def frame(step, state_name):
     try:
         depth, mask, ok = render_rgbd(env, dc)
         f = 0.5 * dc.height / np.tan(np.deg2rad(fovy) / 2)
-        depth = depth + rng.normal(size=depth.shape) * depth ** 2 / (f * env.thin.stereo_baseline) * a.sigma
+        if a.source == "noisy":
+            depth = depth + rng.normal(size=depth.shape) * depth ** 2 / (f * env.thin.stereo_baseline) * a.sigma
+        else:                                              # panel 2: stereo ciftinden uretilen derinlik
+            from thinobj.perception.stereo import StereoCfg, ffs_depth, sgbm_depth
+            pr, _, _ = camera_pose(env, "stereo_right")
+            Bl = float(np.linalg.norm(pr - P))
+            rr = _renderer(env, dc)
+            def _rgb(n):
+                rr.update_scene(env.sim.data._data, camera=n)
+                return rr.render().copy()
+            fn = ffs_depth if a.source == "ffs" else sgbm_depth
+            depth, sok, _ = fn(_rgb("stereo_left"), _rgb("stereo_right"), f, Bl, StereoCfg(block=3))
+            ok = ok & sok
         raw = perceive_depth(env, dc, rng)
     except PerceptionError:
         return None
@@ -111,7 +129,7 @@ def frame(step, state_name):
     vis = float(mask.sum() / max(ctx._full_px or mask.sum(), 1))
     panels = [cv2.resize(x, (PW, PH)) for x in (p1, p2, p3)]
     label(panels[0], [f"adim {step}  durum: {state_name}", "yesil=gercek kirmizi=ham algi sari=kontrol"])
-    label(panels[1], ["gurultulu derinlik (sigma_d=%.2f px)" % a.sigma])
+    label(panels[1], ["gurultulu derinlik (sigma_d=%.2f px)" % a.sigma] if a.source == "noisy" else ["stereo derinligi: %s" % a.source.upper()])
     label(panels[2], ["maske %d px  gorunurluk %.0f%%" % (mask.sum(), 100 * vis),
                       "kalinlik hata %+.2f mm" % ((raw.thickness - o.thickness) * 1e3),
                       "konum hata %.1f mm" % (np.linalg.norm(raw.pos[:2] - o.pos[:2]) * 1e3),
@@ -120,7 +138,7 @@ def frame(step, state_name):
 
 
 os.makedirs(a.out, exist_ok=True)
-tag = f"{a.shape}{a.thickness:g}mm_seed{a.seed}"
+tag = f"{a.shape}{a.thickness:g}mm_seed{a.seed}_{a.source}" + ("_dokusuz" if a.no_object_texture else "")
 vw = cv2.VideoWriter(f"{a.out}/{tag}.mp4", cv2.VideoWriter_fourcc(*"mp4v"), 10, (3 * PW, PH))
 steps, saved = 0, 0
 while steps < a.max_steps:

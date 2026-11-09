@@ -104,6 +104,29 @@ hat (RANSAC, kalinlik, poz) noisy_depth ile ayni. Maske hala simulasyon segmenta
   Farklar 20 tohumda gurultu duzeyinde. Bu sahne kolay (dokulu masa ve nesne, iyi aydinlatma); FFS'nin SGBM'e ustunlugu dokusuz/zor sahnede beklenir ama
   OLCULMEDI. SGBM hata modlari: 4 hold, 2 push_verify_failed, 2 push_timeout, 1 insert, 1 push. FFS: 4 hold, 3 push_timeout, 3 push_verify_failed.
 
+## Dokusuz nesne (stereo icin zor durum): SGBM vs Fast-FoundationStereo
+`env.thin.object_texture=false` (nesne duz renk; masa dokulu kalir). Sonuclar: `results/faz3/algi_{sgbm,ffs}_dokusuz.json`, `stereo_{sgbm,ffs}_dokusuz_n10.json`.
+- **Kalinlik RMSE (12 tohum, mm)**: SGBM 1,0-1,2 / 1,9-2,0 / 2,0-2,6 (2/5/10 mm; olcutu ~1 mm asiyor);
+  FFS 0,74-0,82 / 0,41-0,43 / 0,35-0,42 (olcutun altinda; 2 mm en zayifi). SGBM nesne ustunde ve masada yatay serit hatasi yapiyor (viz_stereo goruntusu).
+- **Basari (10 tohum, adaptive, tohum 0-9)**:
+
+| nesne | SGBM | FFS |
+|---|---|---|
+| kutu 2 mm | 10 | 10 |
+| disk 2 mm | 8 | 10 |
+| kutu 5 mm | 6 | 10 |
+| disk 5 mm | 0 | 10 |
+| kutu 10 mm | 10 | 10 |
+| disk 10 mm | 10 | 10 |
+| toplam /60 | 44 | 60 |
+
+  SGBM hatalari: 12 push_timeout, 2 hold, 2 push_verify_failed; FFS'te hata yok. Nedeni dogrulanmadi: SGBM kalinlik/konumu yanlis olcunce
+  it-bak dongusu hedefe varamiyor olabilir. Her biri yalniz 10 tohum; oracle ile dogrudan karsilastirma yok (oracle 20 tohumla 112/120). Dokulu nesneyle fark yoktu (110 vs 110).
+- **GPU bellegi**: bir FFS sunucusu ~1 GB tutuyor (nvidia-smi, 1004 MiB). Iki kontrol kosusu birlikte calisirken toplam 3,5/4 GB doldu ve ucuncu bir sunucu
+  `CUDA out of memory` verdi. Ayni anda yalniz BIR FFS sureci calistirin (`run_oracle`, `viz_*`, `eval_perception` hepsi kendi sunucusunu acar).
+- **Gorsellestirme**: `viz_stereo.py` (tek sahne: sol/sag RGB, gercek derinlik, SGBM ve FFS derinlik hata haritalari, kalinlik tahmini; `--no-object-texture`),
+  `viz_perception.py --source noisy|sgbm|ffs` (bolum boyunca mp4/PNG). Robosuite'un canli penceresi (`run_oracle.py --live`) algi renderer'i ile birlikte denenmedi.
+
 ## Yeni ayarlar
 `perception.{sigma_disp_px, dropout, refresh_every, push_contact_gap, stereo_method, stereo_block, stereo_mode, width, height}`, `env.thin.object_texture`,
 `control.{push_retries, verify_frac, push_gain, push_min_travel, push_follow_offset_thin, thin_threshold}`, `env.camera_obs`.
@@ -111,6 +134,6 @@ hat (RANSAC, kalinlik, poz) noisy_depth ile ayni. Maske hala simulasyon segmenta
 
 ## Acik isler
 - Algi gecikmesini olcup yapay ekle; sigma_d ve dropout taramasi.
-- Gercek RGB bolutleme (simulasyon maskesi yerine). Zor stereo sahneleri (dokusuz nesne, parlama, az isik) ve FFS tepe GPU bellegi / hiz-dogruluk (valid_iters, olcek) olcumu.
+- Gercek RGB bolutleme (simulasyon maskesi yerine). Daha zor stereo sahneleri (masa dokusuz, parlama, az isik, kamera gurultusu) ve FFS hiz-dogruluk dengesi (valid_iters, olcek, kucuk model).
 - Disk konum hatasi (yan yuz) ve kutu yaw gozlemi (Faz 2 notlari).
 - Algi icin birim testi yok (`eval_perception.py` ile olculuyor).

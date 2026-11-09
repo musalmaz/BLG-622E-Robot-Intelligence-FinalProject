@@ -21,6 +21,7 @@ p.add_argument("--source", default="noisy", choices=["noisy", "sgbm", "ffs"])
 p.add_argument("--erode", type=int, default=2)
 p.add_argument("--block", type=int, default=3)
 p.add_argument("--mode", default="3way")
+p.add_argument("--set", nargs="*", default=[], help="ek ayar override'lari, ornek: env.thin.object_texture=false")
 p.add_argument("--noise-free", action="store_true")
 p.add_argument("--out", default="results/faz3/algi.json")
 a = p.parse_args()
@@ -57,7 +58,7 @@ rows = []
 c = DepthCfg(sigma_disp_px=a.sigma, dropout=a.dropout, source=a.source, erode_px=a.erode, stereo_block=a.block, stereo_mode=a.mode)
 for th in a.thickness:
     for sh in a.shape:
-        cfg = load_config("configs/oracle.yaml", [f"env.thin.thickness_mm={th}", f"env.thin.shape={sh}"])
+        cfg = load_config("configs/oracle.yaml", [f"env.thin.thickness_mm={th}", f"env.thin.shape={sh}"] + a.set)
         env = make_env(cfg)
         errs = []
         for seed in range(a.n):
@@ -74,7 +75,7 @@ for th in a.thickness:
                              sigma_mm=s.sigma_thickness * 1e3))
         env.close()
         e = lambda k: np.array([r[k] for r in errs])
-        row = dict(shape=sh, thickness_mm=th, n=a.n, sigma_px=a.sigma, source=a.source,
+        row = dict(shape=sh, thickness_mm=th, n=a.n, sigma_px=a.sigma, source=a.source, overrides=a.set,
                    thick_bias_mm=float(e("d_thick_mm").mean()), thick_rmse_mm=float(np.sqrt((e("d_thick_mm") ** 2).mean())),
                    thick_max_abs_mm=float(np.abs(e("d_thick_mm")).max()),
                    pos_err_mm=float(e("d_pos_mm").mean()), edge_err_rmse_mm=float(np.sqrt((e("d_edge_mm") ** 2).mean())),
