@@ -82,6 +82,12 @@ class ControlCfg:
     overhang_target: float = 0.014     # fixed: nesnenin masa kenarindan tasma hedefi (m)
     overhang_min: float = 0.010        # adaptive: gripper'in kavrayabilmesi icin asgari tasma (m)
     overhang_frac: float = 0.5         # adaptive: hedef = frac * (agirlik merkezinden en uc noktaya mesafe)
+    push_retries: int = 4              # algi modu: itme sonrasi dogrulama basarisizsa en fazla bu kadar yeniden it
+    push_min_travel: float = 0.015         # it-bak: her itmede iticinin en az ilerleyecegi yol (m)
+    push_follow_offset_thin: float = 0.007 # it-bak: ince nesnede (nesne merkezi y - itici y); itici ustten surtunerek tasir (sd ~5 mm). Kalinda: back_extent + temas payi
+    thin_threshold: float = 0.0035         # ince/kalin ayrimi (m)
+    push_gain: float = 0.9             # it-bak: kalan tasmanin bu orani kadar ilerle (asiri itmeyi onler)
+    verify_frac: float = 0.8           # dogrulamada olculen tasma >= verify_frac * hedef olmali
     overhang_max_com: float = 0.002    # agirlik merkezi kenarin bu kadar iceride kalmali
     pad_tcp_offset: float = 0.009      # pinch: uc islevci y = kenar + bu
     close_steps: int = 25
@@ -103,6 +109,18 @@ class EnvCfg:
     camera_names: list = field(default_factory=lambda: ["stereo_left", "stereo_right"])
     camera_height: int = 256
     camera_width: int = 256
+    camera_obs: bool = True            # False: adim basina kamera gozlemi render edilmez (algi kendi render'ini alir)
+
+
+@dataclass
+class PerceptionCfg:
+    """ablation.perception != oracle iken kullanilir (noisy_depth)."""
+    sigma_disp_px: float = 0.25        # stereo disparite belirsizligi (px): sigma_z = z^2/(f B) sigma_d
+    dropout: float = 0.0               # gecersiz piksel orani
+    push_contact_gap: float = 0.0087   # itici yuzu ile nesne arka kenari arasi temas mesafesi (m, oracle ile olculdu)
+    refresh_every: int = 5             # itme dongusunde algiyi kac adimda bir yenile
+    width: int = 640
+    height: int = 480
 
 
 @dataclass
@@ -121,6 +139,7 @@ class Config:
     env: EnvCfg = field(default_factory=EnvCfg)
     control: ControlCfg = field(default_factory=ControlCfg)
     ablation: AblationCfg = field(default_factory=AblationCfg)
+    perception: PerceptionCfg = field(default_factory=PerceptionCfg)
     log: LogCfg = field(default_factory=LogCfg)
 
     def to_dict(self) -> dict:

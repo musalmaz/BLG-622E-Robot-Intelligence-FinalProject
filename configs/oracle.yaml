@@ -7,6 +7,7 @@ env:
   horizon: 1800
   camera_height: 128
   camera_width: 128
+  camera_obs: false     # oracle/algi kamera gozlemini kullanmaz; adim basina render maliyetini ve tampon karisikligini onler
   thin:
     robot_base_xy: [0.0, 0.72]
     robot_base_z: 0.22
@@ -15,5 +16,9 @@ env:
     x_range: [-0.08, 0.08]
     edge_dist_range: [0.03, 0.09]
     table_texture: false
+    # Algi kamerasi: -x yanindan bakis. Itme sirasinda kol varsayilan (on-ust) bakista nesneyi kapatiyordu
+    # (gorunurluk min %0); yandan bakista ortalama %97, en kotu %81 (bkz. docs/faz3_notlar.md).
+    stereo_pos: [-0.55, 0.20, 1.10]
+    stereo_target: [0.0, 0.2, 0.8]
 control:
   strategy: slide_pinch

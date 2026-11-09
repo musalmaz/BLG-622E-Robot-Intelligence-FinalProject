@@ -13,7 +13,7 @@ def run_oracle_episode(env, cfg, logger=None, seed=None, max_steps=1500):
         env.reseed(seed)
     obs = env.reset()
     arm = ArmController(env, cfg)
-    ctx = Ctx(env, cfg, arm, obs)
+    ctx = Ctx(env, cfg, arm, obs, seed=seed)
     log = (lambda name, **kw: logger.event(name, **kw)) if logger else (lambda *a, **k: None)
     fsm = StrategyFSM(ctx, cfg.control.strategy, on_event=log)
     steps, dropped = 0, False

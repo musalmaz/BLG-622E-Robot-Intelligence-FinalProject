@@ -17,7 +17,7 @@ def make_env(cfg: Config, render: bool = False):
     e = cfg.env
     common = dict(
         robots=e.robot, has_renderer=render, render_camera=cfg.log.video_camera, has_offscreen_renderer=True,
-        use_camera_obs=True, camera_names=e.camera_names,
+        use_camera_obs=e.camera_obs, camera_names=e.camera_names,
         camera_heights=e.camera_height, camera_widths=e.camera_width,
         control_freq=e.control_freq, horizon=e.horizon, ignore_done=True,
     )

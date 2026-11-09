@@ -1,7 +1,13 @@
 """Strateji durum makinesi: Yaklas -> It -> Hizalan -> Kapat -> Kaldir -> Tut, guvenlik oncelikli."""
 from __future__ import annotations
 
+from dataclasses import replace
+
+import numpy as np
+
 from . import primitives as P
+from ..perception.depth import DepthCfg, PerceptionError, perceive_depth
+from ..perception.state import oracle_state
 from .safety import SafetyLayer
 
 # strateji = (durum_adi, primitif) listesi (roadmap sirasi)
@@ -18,9 +24,55 @@ STRATEGIES = {
 
 
 class Ctx:
-    def __init__(self, env, cfg, arm, obs):
+    def __init__(self, env, cfg, arm, obs, seed=None):
         self.env, self.cfg, self.arm, self.obs = env, cfg, arm, obs
         self.info: dict = {}
+        self.rng = np.random.default_rng(cfg.seed if seed is None else seed)
+        self._state = None
+        self._full_px = None
+        self.fresh = True                  # son state() olcumu kapanmasiz yeni bir goruntuden mi (True) yoksa kestirim mi
+
+    def _perceive(self):
+        pc = self.cfg.perception
+        return perceive_depth(self.env, DepthCfg(width=pc.width, height=pc.height, sigma_disp_px=pc.sigma_disp_px,
+                                                 dropout=pc.dropout), self.rng)
+
+    def state(self, refresh: bool = True, pushing: bool = False):
+        """Nesne durumu. ablation.perception = oracle | noisy_depth.
+
+        noisy_depth: kol nesneyi kameradan kapatabilir (itme sirasinda maske 2300 -> <150 piksel). Maske ilk (kapanmasiz)
+        gorunurlugun >= %90'i ise yeni tahmin kabul edilir; degilse son kabul edilen tahmin kullanilir. `pushing=True`
+        iken kapali durumda nesnenin ittirici ile birlikte ilerledigi varsayilir (arka kenar = itici yuzu).
+        refresh=False: yeniden algilamadan son tahmini (varsa itme kestirimiyle) dondurur."""
+        mode = self.cfg.ablation.perception
+        if mode == "oracle":
+            self._state = oracle_state(self.env)
+            self.fresh = True
+            return self._state
+        if mode != "noisy_depth":
+            raise NotImplementedError(f"perception={mode}")
+        if self._state is None or refresh:
+            self.fresh = False
+            try:
+                new = self._perceive()
+                if self._full_px is None:
+                    self._full_px = new.extra["mask_px"]
+                    self._state, self.fresh = new, True
+                elif new.extra["mask_px"] >= 0.9 * self._full_px:
+                    self._state, self.fresh = new, True
+                else:
+                    self.info["occluded_frames"] = self.info.get("occluded_frames", 0) + 1
+            except PerceptionError:
+                if self._state is None:
+                    raise
+                self.info["perception_fallbacks"] = self.info.get("perception_fallbacks", 0) + 1
+        s = self._state
+        if pushing:
+            face = self.obs["robot0_eef_pos"][1] + self.cfg.perception.push_contact_gap
+            shift = face - (s.pos[1] - s.back_extent())
+            if shift > 0:                                   # itici nesneye degiyor: nesne onunla ilerler
+                s = self._state = replace(s, pos=s.pos + np.array([0.0, shift, 0.0]))   # kalici
+        return s
 
 
 class StrategyFSM:

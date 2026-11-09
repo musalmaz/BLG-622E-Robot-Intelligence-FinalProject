@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..perception.state import oracle_state
 from .arm import R_DOWN, R_MID, R_PINCH
 
 
@@ -76,35 +75,82 @@ def overhang_goal(c, s) -> float:
 def slide(ctx):
     """Nesneyi +y'de masa kenarina dogru it, hedef tasma saglanana dek."""
     c = ctx.cfg.control
-    s = oracle_state(ctx.env)
-    x0 = s.pos[0]
-    z = s.table_z + c.push_height
-    start = np.array([x0, s.pos[1] - s.back_extent() - 0.020, z])
-    ok = yield from move_safe(ctx, start, R_DOWN, 1.0, tol=0.006)
-    if not ok:
-        return False
-    y_cmd = ctx.obs["robot0_eef_pos"][1]
-    ctx.info["push_steps"] = 0
-    goal = overhang_goal(c, s)
-    ctx.info["overhang_goal"] = goal
-    for _ in range(300):
-        s = oracle_state(ctx.env)
-        xs, depth = s.best_pinch()
-        ctx.info.update(overhang=depth, pinch_x=xs)
-        if depth >= goal:
+    if ctx.cfg.ablation.perception != "oracle":       # reset sonrasi nesne yerlessin, sonra algila
+        pos0 = ctx.obs["robot0_eef_pos"].copy()
+        R0 = _cur_R(ctx)
+        for _ in range(15):
+            a, *_ = ctx.arm.action(ctx.obs, pos0, R0, 1.0)
+            yield a
+    verify = ctx.cfg.ablation.perception != "oracle"
+    for attempt in range(1 + (c.push_retries if verify else 0)):
+        s = ctx.state(refresh=True)
+        x0 = s.pos[0]
+        z = s.table_z + c.push_height
+        start = np.array([x0, s.pos[1] - s.back_extent() - 0.020, z])
+        ok = yield from move_safe(ctx, start, R_DOWN, 1.0, tol=0.006)
+        if not ok:
+            return False
+        y_cmd = ctx.obs["robot0_eef_pos"][1]
+        ctx.info["push_steps"] = ctx.info.get("push_steps", 0)
+        goal = overhang_goal(c, s)
+        ctx.info["overhang_goal"] = goal
+        reached = False
+        xs, depth0 = s.best_pinch()
+        # algi modu: it-bak. Itici nesneyi kapattigi icin itme sirasinda olcum yok; temiz goruntuden kalan tasma
+        # (hedef - mevcut) olculur, iticinin duracagi konum "nesne merkezi + push_gain*kalan - takip ofseti" ile
+        # hesaplanir (ofset oracle ile olculdu: kalin nesnede ~3,6 cm, ince nesnede itici ustten surtunerek ~0,7 cm),
+        # sonra geri cekilip yeniden olculur.
+        if verify:
+            follow = (c.push_follow_offset_thin if s.thickness < c.thin_threshold
+                      else s.back_extent() + ctx.cfg.perception.push_contact_gap)
+            y_eef0 = ctx.obs["robot0_eef_pos"][1]
+            y_stop = max(s.pos[1] + c.push_gain * max(goal - depth0, 0.0) - follow, y_eef0 + c.push_min_travel)
+        for i in range(300):
+            if verify:
+                if ctx.obs["robot0_eef_pos"][1] >= y_stop:        # olculen itici konumu (komut, temasta geride kalir)
+                    reached = True
+                    break
+            else:
+                s = ctx.state()
+                xs, depth = s.best_pinch()
+                ctx.info.update(overhang=depth, pinch_x=xs)
+                if depth >= goal:
+                    reached = True
+                    break
+                if s.pos[1] > s.edge_y - c.overhang_max_com:   # agirlik merkezi kenara cok yakin
+                    ctx.info["fail_reason"] = "com_past_edge"
+                    return False
+                if ctx.obs["robot0_eef_pos"][1] > s.pos[1] + 0.02:          # itici nesnenin ustunden gecti
+                    ctx.info["fail_reason"] = "pusher_passed_object"
+                    return False
+            y_cmd += c.push_step
+            target = np.array([x0, y_cmd, z])
+            a, *_ = ctx.arm.action(ctx.obs, target, R_DOWN, 1.0, speed=c.push_speed)
+            ctx.info["push_steps"] += 1
+            yield a
+        if not reached:
+            ctx.info["fail_reason"] = "push_timeout"
+            return False
+        if not verify:
             return True
-        if s.pos[1] > s.edge_y - c.overhang_max_com:   # agirlik merkezi kenara cok yakin
+        ctx.info["push_y_stop"] = float(y_stop)
+        # algi modu: itici nesneyi kapatirken kestirim yaniltabilir; iticiyi yukari-geri cekip temiz goruntuyle dogrula
+        cur = ctx.obs["robot0_eef_pos"]
+        away = np.array([cur[0], cur[1] - 0.04, s.table_z + c.transit_dz])
+        yield from move(ctx, away, R_DOWN, 1.0, tol=0.01, max_steps=80)
+        for _ in range(3):                                     # temiz (kapanmasiz) bir olcum gelene dek
+            s = ctx.state(refresh=True)
+            if ctx.fresh:
+                break
+            yield from move(ctx, away + np.array([0, -0.04, 0.05]), R_DOWN, 1.0, tol=0.02, max_steps=40)
+        xs, depth = s.best_pinch()
+        ctx.info.update(overhang=depth, pinch_x=xs, verify_depth=depth, push_attempts=attempt + 1)
+        if ctx.fresh and depth >= c.verify_frac * goal:
+            return True
+        if s.pos[1] > s.edge_y - c.overhang_max_com:
             ctx.info["fail_reason"] = "com_past_edge"
             return False
-        if ctx.obs["robot0_eef_pos"][1] > s.pos[1] + 0.02:          # itici nesnenin ustunden gecti
-            ctx.info["fail_reason"] = "pusher_passed_object"
-            return False
-        y_cmd += c.push_step
-        target = np.array([x0, y_cmd, z])
-        a, *_ = ctx.arm.action(ctx.obs, target, R_DOWN, 1.0, speed=c.push_speed)
-        ctx.info["push_steps"] += 1
-        yield a
-    ctx.info["fail_reason"] = "push_timeout"
+    ctx.info["fail_reason"] = "push_verify_failed"
     return False
 
 
@@ -112,7 +158,7 @@ def slide(ctx):
 def align(ctx):
     """Itici geri cekilir; kenar disinda once don (R_DOWN -> R_MID -> R_PINCH), sonra kavrama noktasina in."""
     c = ctx.cfg.control
-    s = oracle_state(ctx.env)
+    s = ctx.state()
     xs, depth = s.best_pinch()
     zc = s.table_z + s.thickness / 2
     ctx.info["pinch_x"] = xs
@@ -138,7 +184,7 @@ def align(ctx):
 def insert(ctx):
     """Acik parmaklari nesnenin tasan seridine -y yonunde sok."""
     c = ctx.cfg.control
-    s = oracle_state(ctx.env)
+    s = ctx.state()
     xs, depth = s.best_pinch()
     zc = s.table_z + s.thickness / 2
     target = np.array([xs, s.edge_y + c.pad_tcp_offset, zc])
@@ -149,7 +195,7 @@ def insert(ctx):
 
 def close(ctx):
     c = ctx.cfg.control
-    s0 = oracle_state(ctx.env)
+    s0 = ctx.state()
     pos = ctx.obs["robot0_eef_pos"].copy()
     for _ in range(c.close_steps):
         a, *_ = ctx.arm.action(ctx.obs, pos, ctx.R_pinch, 1.0)
