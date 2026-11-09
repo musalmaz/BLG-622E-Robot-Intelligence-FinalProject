@@ -56,6 +56,7 @@ class ThinCfg:
     home_q: list = field(default_factory=list)  # bos: robosuite varsayilani; doluysa baslangic eklem acilari (7)
     robot_base_xy: list = field(default_factory=lambda: [-0.56, 0.0])  # robot tabani (dunya, m)
     robot_yaw_deg: float = 0.0         # tabanin z donusu (0: +x'e bakar)
+    object_texture: bool = True        # nesne ust yuzune doku (stereo icin); yalniz gorunum
     table_texture: bool = True         # stereo icin dokulu masa
     # Cift RGB kamera (stereo): paralel eksenli, baseline metre
     stereo_baseline: float = 0.12
@@ -114,11 +115,14 @@ class EnvCfg:
 
 @dataclass
 class PerceptionCfg:
-    """ablation.perception != oracle iken kullanilir (noisy_depth)."""
+    """ablation.perception != oracle iken kullanilir (noisy_depth | stereo)."""
     sigma_disp_px: float = 0.25        # stereo disparite belirsizligi (px): sigma_z = z^2/(f B) sigma_d
     dropout: float = 0.0               # gecersiz piksel orani
     push_contact_gap: float = 0.0087   # itici yuzu ile nesne arka kenari arasi temas mesafesi (m, oracle ile olculdu)
     refresh_every: int = 5             # itme dongusunde algiyi kac adimda bir yenile
+    stereo_method: str = "sgbm"        # perception=stereo: sgbm | ffs (Fast-FoundationStereo, ayri surec)
+    stereo_block: int = 3              # perception=stereo: SGBM blok boyutu (3: en dusuk kalinlik hatasi)
+    stereo_mode: str = "3way"          # 3way (hizli) | hh (dogruluk)
     width: int = 640
     height: int = 480
 

@@ -25,6 +25,9 @@ class DepthCfg:
     dropout: float = 0.0             # rastgele gecersiz piksel orani
     ransac_iters: int = 200
     ransac_thresh: float = 0.003     # m
+    source: str = "noisy"             # noisy: sim derinligi + gurultu | sgbm: klasik stereo | ffs: Fast-FoundationStereo (ayri surec)
+    stereo_block: int = 3
+    stereo_mode: str = "3way"
     erode_px: int = 2                # kenar piksellerini ele (yan yuz / arka plan karisimi)
 
 
@@ -118,11 +121,21 @@ def perceive_depth(env, c: DepthCfg | None = None, rng: np.random.Generator | No
     depth, mask, ok = render_rgbd(env, c)
     p, R, fovy = camera_pose(env, c.camera)
     f = 0.5 * c.height / np.tan(np.deg2rad(fovy) / 2)
-    if noise:
-        B = float(env.thin.stereo_baseline)
+    B = float(env.thin.stereo_baseline)
+    valid = ok.copy()
+    if c.source in ("sgbm", "ffs"):
+        from .stereo import StereoCfg, ffs_depth, sgbm_depth
+        r = _renderer(env, c)
+        def rgb(name):
+            r.update_scene(env.sim.data._data, camera=name)
+            return r.render().copy()
+        match = ffs_depth if c.source == "ffs" else sgbm_depth
+        depth, ok_s, _ = match(rgb("stereo_left"), rgb("stereo_right"), f, B,
+                               StereoCfg(block=c.stereo_block, mode=c.stereo_mode))
+        valid &= ok_s
+    elif noise:
         sig = depth ** 2 / (f * B) * c.sigma_disp_px
         depth = depth + rng.normal(size=depth.shape) * sig
-    valid = ok.copy()
     if c.dropout > 0:
         valid &= rng.random(mask.shape) > c.dropout
     P, _ = backproject(depth, R, p, fovy, c.height, c.width)

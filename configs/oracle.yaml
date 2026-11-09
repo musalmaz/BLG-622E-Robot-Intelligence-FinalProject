@@ -15,7 +15,7 @@ env:
     home_q: [0.037, -0.316, 0.067, -1.36, 0.024, 1.074, 0.899]   # el masanin ~10 cm ustunde, kenarin disinda, asagi bakar
     x_range: [-0.08, 0.08]
     edge_dist_range: [0.03, 0.09]
-    table_texture: false
+    table_texture: true   # stereo eslestirme icin dokulu masa (yalniz gorunum; fizigi etkilemez)
     # Algi kamerasi: -x yanindan bakis. Itme sirasinda kol varsayilan (on-ust) bakista nesneyi kapatiyordu
     # (gorunurluk min %0); yandan bakista ortalama %97, en kotu %81 (bkz. docs/faz3_notlar.md).
     stereo_pos: [-0.55, 0.20, 1.10]

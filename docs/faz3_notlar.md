@@ -1,7 +1,7 @@
 # Faz 3 notlari: algi (gurultulu derinlik)
 
-Durum: `ablation.perception=noisy_depth` modu bitti ve kontrole bagli. Gercek RGB bolutleme ve stereo (Fast-FoundationStereo)
-ile algi gecikmesi HENUZ YAPILMADI.
+Durum: `ablation.perception=noisy_depth` ve `stereo` (SGBM + Fast-FoundationStereo) modlari bitti ve kontrole bagli.
+Gercek RGB bolutleme (maske hala simulasyondan) ve algi gecikmesi HENUZ YAPILMADI.
 
 ## Ne yapildi
 - `thinobj/perception/depth.py`: simulasyon derinligi + segmentasyon -> stereo benzeri gurultu
@@ -61,13 +61,56 @@ Daha once koşulan ilk oracle karsilastirmasi (93/120) guvenilmez cikti (yapilan
    Ilk surumde sabit 3,6 cm ofset kucuk nesnelerde temas noktasinin gerisinde kaldi (kutu 5 mm 5/6 -> 2/6); ofset `back_extent + temas payi` yapildi.
 7. Ters yon: bu sistemde algi hatasi basariyi sinirlamiyor; asil sinir itme/kavrama (oracle da 112/120).
 
+## Stereo (gercek sol/sag RGB cifti)
+`ablation.perception=stereo`; yontem `perception.stereo_method=sgbm|ffs`. Derinlik sol kamera ekseninde `f B / disparite`; geri kalan
+hat (RANSAC, kalinlik, poz) noisy_depth ile ayni. Maske hala simulasyon segmentasyonundan. Kod: `thinobj/perception/stereo.py`, `ffs_server.py`.
+- **Geometri**: `stereo_left/right` ayni donusum, baseline kamera x ekseni boyunca (12 cm) -> rektifiye cift; f = 579 px (640x480, fovy 45).
+  SGBM derinligi simulasyon derinligiyle ortanca 0,2 mm uyustu.
+- **Doku sart**: nesneler duz renkliyken SGBM nesne ust yuzunde ozellik bulamayip disparitiyi masadan enterpole etti: kalinlik 1-3 mm dusuk
+  (RMSE 1,1-3,3 mm). `env.thin.object_texture=true` (gorsel geom'a 64x64 gurultu dokusu; carpisma/kutle/surtunme ayni) ile 0,14-0,39 mm'ye indi.
+  Ilk deneme 512x512 dokuydu; 6 cm'lik yuzde texel ~0,1 mm oldugu icin kamera cozunurlugunde ortalamasi gri cikti -> 64x64 (texel ~1 mm).
+  `configs/oracle.yaml`: `table_texture: true`. Not: nesne dokusu masaya cok benziyor; RGB bolutlemede nesneyi masadan ayiran bir gorunum gerekecek.
+- **SGBM ayari**: blok 3 > 5 (RMSE 0,13-0,5 vs 0,36-0,5 mm); `hh` modu kotu; erozyon 2-3 px yeterli. Varsayilan: `stereo_block=3`, mod `3way`.
+- **Fast-FoundationStereo** (NVlabs, CVPR 2026): `third_party/Fast-FoundationStereo` (git'te YOK, `.gitignore`), agirlik `weights/23-36-37` (71 MB, Google Drive).
+  Ayri conda ortami `ffs` (Python 3.12, torch 2.6.0+cu124; robosuite_env bozulmasin diye). Sunucu surec + boru protokolu (`ffs_server.py`).
+  Kurulum: `conda create -n ffs python=3.12`; `~/miniconda3/envs/ffs/bin/pip install torch==2.6.0 torchvision==0.21.0 xformers --index-url https://download.pytorch.org/whl/cu124`;
+  `pip install timm einops omegaconf scipy scikit-image opencv-contrib-python imageio pyyaml numpy gdown`; depo `git clone https://github.com/NVlabs/Fast-FoundationStereo`;
+  agirlik klasoru `https://drive.google.com/drive/folders/1HuTt7UIp7gQsMiDvJwVuWmKpvFzIIMap` icinden `23-36-37/{cfg.yaml,model_best_bp2_serialize.pth}` (`gdown`).
+  `.pth` pickle bicimli (`weights_only=False`); resmi NVlabs kaynagindan oldugu icin kabul edildi.
+  Cikarim 640x480, 8 iterasyon: ~195 ms (SGBM ~40 ms), ilk cagri 6 s (yukleme). Piksellerin %100'unde gecerli disparite (SGBM: %62).
+  Tepe GPU bellegi OLCULMEDI (README 650 MB diyor; is bitince nvidia-smi 288 MiB). 4 GB'a sigdi.
+- **Algi dogrulugu** (20 tohum, kalinlik RMSE mm; `results/faz3/algi_stereo_{sgbm,ffs}.json`):
+
+| yontem | 2 mm | 5 mm | 10 mm | sekil dogrulugu (kutu) |
+|---|---|---|---|---|
+| noisy_depth (sigma_d 0,25 px) | 0,03 | 0,08-0,10 | 0,25-0,31 | %100 |
+| SGBM (blok 3) | 0,14-0,15 | 0,25-0,27 | 0,35-0,39 | %100 / %100 / %70 (2/5/10 mm) |
+| Fast-FoundationStereo | 0,27-0,32 | 0,12-0,30 | 0,20-0,35 | %30 / %85 / %85 |
+
+  Ikisi de ~1 mm olcutunun cok altinda. FFS kenarlari daha yumusak buluyor: konum hatasi biraz buyuk, kutu 2 mm'de sekil siniflandirma %30.
+  Kalinlik hatasi her yontemde eksi yonlu (-0,1..-0,4 mm) ve kalinlikla artiyor.
+- **Basari** (20 tohum, ayni tohumlar, adaptive; `results/faz3/stereo_{sgbm,ffs}_n20.json`):
+
+| nesne | oracle | noisy_depth | stereo SGBM | stereo FFS |
+|---|---|---|---|---|
+| kutu 2 mm | 20 | 18 | 17 | 19 |
+| disk 2 mm | 18 | 19 | 19 | 18 |
+| kutu 5 mm | 19 | 19 | 19 | 17 |
+| disk 5 mm | 20 | 20 | 20 | 20 |
+| kutu 10 mm | 15 | 16 | 15 | 16 |
+| disk 10 mm | 20 | 20 | 20 | 20 |
+| toplam /120 | 112 | 112 | 110 | 110 |
+
+  Farklar 20 tohumda gurultu duzeyinde. Bu sahne kolay (dokulu masa ve nesne, iyi aydinlatma); FFS'nin SGBM'e ustunlugu dokusuz/zor sahnede beklenir ama
+  OLCULMEDI. SGBM hata modlari: 4 hold, 2 push_verify_failed, 2 push_timeout, 1 insert, 1 push. FFS: 4 hold, 3 push_timeout, 3 push_verify_failed.
+
 ## Yeni ayarlar
-`perception.{sigma_disp_px, dropout, refresh_every, push_contact_gap, width, height}`,
+`perception.{sigma_disp_px, dropout, refresh_every, push_contact_gap, stereo_method, stereo_block, stereo_mode, width, height}`, `env.thin.object_texture`,
 `control.{push_retries, verify_frac, push_gain, push_min_travel, push_follow_offset_thin, thin_threshold}`, `env.camera_obs`.
 `perception.refresh_every` ve `Ctx.state(pushing=True)` oracle disi modda artik itme dongusunde kullanilmiyor (it-bak oncesi tasarimdan kaldi).
 
 ## Acik isler
 - Algi gecikmesini olcup yapay ekle; sigma_d ve dropout taramasi.
-- Gercek RGB bolutleme (simulasyon maskesi yerine) ve stereo (Fast-FoundationStereo, 4 GB VRAM) denemesi.
+- Gercek RGB bolutleme (simulasyon maskesi yerine). Zor stereo sahneleri (dokusuz nesne, parlama, az isik) ve FFS tepe GPU bellegi / hiz-dogruluk (valid_iters, olcek) olcumu.
 - Disk konum hatasi (yan yuz) ve kutu yaw gozlemi (Faz 2 notlari).
 - Algi icin birim testi yok (`eval_perception.py` ile olculuyor).

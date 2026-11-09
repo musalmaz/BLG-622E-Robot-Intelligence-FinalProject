@@ -1,0 +1,50 @@
+[
+ {
+  "shape": "box",
+  "thickness_mm": 2,
+  "success": 19,
+  "n": 20,
+  "ci_lo": 0.7638641064874331,
+  "ci_hi": 0.9911187805671268
+ },
+ {
+  "shape": "disk",
+  "thickness_mm": 2,
+  "success": 18,
+  "n": 20,
+  "ci_lo": 0.6989617935882066,
+  "ci_hi": 0.9721341060158468
+ },
+ {
+  "shape": "box",
+  "thickness_mm": 5,
+  "success": 17,
+  "n": 20,
+  "ci_lo": 0.6395767041130426,
+  "ci_hi": 0.9476322080405041
+ },
+ {
+  "shape": "disk",
+  "thickness_mm": 5,
+  "success": 20,
+  "n": 20,
+  "ci_lo": 0.8388698745050667,
+  "ci_hi": 1
+ },
+ {
+  "shape": "box",
+  "thickness_mm": 10,
+  "success": 16,
+  "n": 20,
+  "ci_lo": 0.5839782779742401,
+  "ci_hi": 0.9193436467288
+ },
+ {
+  "shape": "disk",
+  "thickness_mm": 10,
+  "success": 20,
+  "n": 20,
+  "ci_lo": 0.8388698745050667,
+  "ci_hi": 1
+ }
+]

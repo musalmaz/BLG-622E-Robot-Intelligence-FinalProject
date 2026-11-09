@@ -88,9 +88,24 @@ class ThinLift(Lift):
                                  friction=(mu, 5e-3, 1e-4), rgba=[0.2, 0.4, 0.9, 1],
                                  solref=(0.002, 1.0), solimp=(0.95, 0.99, 0.0005), rng=rng)
             radius = float(r)
+        if c.object_texture:
+            self._texture_object(obj)
         self.obj_info = dict(shape=shape, thickness=t, mass=float(mass), friction=float(mu),
                              scale=float(k), radius=radius)
         return obj
+
+    @staticmethod
+    def _texture_object(obj):
+        """Nesnenin gorsel geom'una dokulu materyal ver (stereo eslestirme dokusuz yuzde calismaz).
+        Yalniz gorunum: carpisma geom'u, kutle ve surtunme degismez; rgba dokuyla carpilir."""
+        import xml.etree.ElementTree as ET
+        tex_path = _noise_texture(ASSET_DIR / "object_noise.png", size=64, seed=1)
+        ET.SubElement(obj.asset, "texture", name="tex", type="2d", file=str(tex_path))
+        ET.SubElement(obj.asset, "material", name="mat", texture="tex", texrepeat="1 1", specular="0.1")
+        for g in obj.get_obj().iter("geom"):
+            if g.get("group") == "1":
+                g.set("material", "mat")
+                g.set("rgba", "1 1 1 1")
 
     def _load_model(self):
         # ManipulationEnv._load_model: robot yukler (Lift'i atlayip dogrudan ust sinif)

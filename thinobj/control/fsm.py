@@ -34,8 +34,10 @@ class Ctx:
 
     def _perceive(self):
         pc = self.cfg.perception
+        src = {"stereo": self.cfg.perception.stereo_method, "noisy_depth": "noisy"}[self.cfg.ablation.perception]
         return perceive_depth(self.env, DepthCfg(width=pc.width, height=pc.height, sigma_disp_px=pc.sigma_disp_px,
-                                                 dropout=pc.dropout), self.rng)
+                                                 dropout=pc.dropout, source=src, stereo_block=pc.stereo_block,
+                                                 stereo_mode=pc.stereo_mode), self.rng)
 
     def state(self, refresh: bool = True, pushing: bool = False):
         """Nesne durumu. ablation.perception = oracle | noisy_depth.
@@ -49,7 +51,7 @@ class Ctx:
             self._state = oracle_state(self.env)
             self.fresh = True
             return self._state
-        if mode != "noisy_depth":
+        if mode not in ("noisy_depth", "stereo"):
             raise NotImplementedError(f"perception={mode}")
         if self._state is None or refresh:
             self.fresh = False
