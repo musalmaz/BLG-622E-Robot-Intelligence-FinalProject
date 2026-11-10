@@ -183,13 +183,35 @@ Basarisizliklarin dagilimi: sigma 1.0'da 4 (hold 2, push_verify_failed 1, close 
 Kalinlik RMSE ~1 mm (2 mm nesne icin %50) civarinda kontrol belirgin bozuluyor.
 Algi gecikmesi MODELLENMEDI (olcum anlik; it-bak dongusu hareketsiz noktada olctugu icin gecikmenin etkisi ayri tasarim ister).
 
+## Gercek RGB bolutleme (`perception.mask_source=rgb`)
+Simulasyon maskesi yerine sol kamera RGB'sinden egitilmis kucuk U-Net (`thinobj/perception/segnet.py`, ~0.5 M parametre, ROI 352x256 kirpimi).
+Nesne dokusu masaya benzedigi icin klasik renk/doku ayirimi denenmedi; ag egitimi tercih edildi.
+- **Veri** (`collect_seg_data.py`): oracle bolumleri, her 8 adimda bir kare (kol kapatmasi ve kaldirma dahil), etiket = simulasyon nesne maskesi. 6 nesne (kutu/disk x 2/5/10 mm);
+  train 16 bolum/nesne (4303 kare, tohum 1000+), val 4 (1113 kare, 5000+), test 4 (1004 kare, 9000+): tohum araliklari ayrik. Sahne sabit (ayni masa/isik/kamera): ag yalniz bu sahne icin.
+- **Egitim** (`train_seg.py`): BCE+Dice, parlaklik/kontrast/gurultu artirma, 25 epoch, RTX 3050 Ti'de ~25 dk. Agirliklar `data/seg/segnet.pt` (`.gitignore`'da; veri ve agirlik repoda YOK:
+  `python collect_seg_data.py --split train|val|test` x3 paralel surec, sonra `python train_seg.py --epochs 25`).
+- **Test IoU** (`eval_seg.py`, gorulmemis tohumlar): ortalama 0.948, medyan 0.981; nesneye gore 0.926-0.971. Maske <300 px (cok kapali) yalniz 2 kare, IoU 0.47; 300-800 px: 0.887; >=800 px: 0.959.
+- **Algi** (`eval_perception.py --mask rgb`, 20 tohum): kalinlik RMSE ve konum hatasi sim maskesiyle ayni (fark <=0.01 mm kalinlik, ~0.1 mm konum; `results/faz3/rgbseg/acc_*.json`).
+- **Kontrol** (adaptive, 20 tohum x 6 nesne = /120, ayni tohumlar):
+
+| | sim maske | RGB maske |
+|---|---|---|
+| noisy_depth | 112 | 104 |
+| SGBM | 110 | 107 |
+| FFS | 110 | 108 |
+
+  RGB maskede basarisizlik dagilimi (noisy/sgbm/ffs): hold 5/2/5, push_timeout 4/2/3, push_verify_failed 2/4/2, close 3/2/1; ayrica sgbm'de 1 `fail:perception`, 1 `fail:push`, noisy ve ffs'de 1 `safety:robot_table_force`.
+  Dusus 2-8 bolum; her hucre icin binom hatasi ~±3 bolum, yani fark sinirda ve nedeni incelenmedi. Maske hatasinin itme sirasindaki kapanma karelerinde artmasi olasi bir aday ama dogrulanmadi.
+- **Kisit**: yalniz egitim sahnesinde gecerli; zor sahnelerde (az isik, parlama) test edilmedi ve ag bu kosullarla egitilmedi. Yeni nesne rengi/sekli icin yeniden egitim gerekir.
+- **Hata**: ilk kontrol kosusu `segid2output` IndexError ile coktu (MuJoCo segmentasyon render'i torch/CUDA ile ayni surecte cop deger dondurdu). RGB modunda sim segmentasyonu artik hic render edilmiyor; sonrasinda cokme olmadi.
+
 ## Yeni ayarlar
-`perception.{light, cam_noise, glare, blur_px, sigma_disp_px, dropout, refresh_every, push_contact_gap, stereo_method, stereo_block, stereo_mode, width, height}`, `env.thin.object_texture`,
+`perception.{mask_source, light, cam_noise, glare, blur_px, sigma_disp_px, dropout, refresh_every, push_contact_gap, stereo_method, stereo_block, stereo_mode, width, height}`, `env.thin.object_texture`,
 `control.{push_retries, verify_frac, push_gain, push_min_travel, push_follow_offset_thin, thin_threshold}`, `env.camera_obs`.
 `perception.refresh_every` ve `Ctx.state(pushing=True)` oracle disi modda artik itme dongusunde kullanilmiyor (it-bak oncesi tasarimdan kaldi).
 
 ## Acik isler
 - Algi gecikmesini olcup yapay ekle (sigma_d/dropout taramasi yapildi).
-- Gercek RGB bolutleme (simulasyon maskesi yerine). Daha zor stereo sahneleri (masa dokusuz, parlama, az isik, kamera gurultusu) ve FFS hiz-dogruluk dengesi (valid_iters, olcek, kucuk model).
+- RGB bolutleme zor sahnelere (isik/parlama) dayaniklilik. FFS hiz-dogruluk dengesi (valid_iters, olcek, kucuk model).
 - Disk konum hatasi (yan yuz) ve kutu yaw gozlemi (Faz 2 notlari).
 - Algi icin birim testi yok (`eval_perception.py` ile olculuyor).

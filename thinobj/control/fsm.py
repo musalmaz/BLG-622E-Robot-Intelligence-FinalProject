@@ -38,7 +38,7 @@ class Ctx:
         return perceive_depth(self.env, DepthCfg(width=pc.width, height=pc.height, sigma_disp_px=pc.sigma_disp_px,
                                                  dropout=pc.dropout, source=src, stereo_block=pc.stereo_block,
                                                  stereo_mode=pc.stereo_mode, light=pc.light, cam_noise=pc.cam_noise,
-                                                 glare=pc.glare, blur_px=pc.blur_px), self.rng)
+                                                 glare=pc.glare, blur_px=pc.blur_px, mask_source=pc.mask_source), self.rng)
 
     def state(self, refresh: bool = True, pushing: bool = False):
         """Nesne durumu. ablation.perception = oracle | noisy_depth.

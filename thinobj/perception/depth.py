@@ -29,6 +29,8 @@ class DepthCfg:
     stereo_block: int = 3
     stereo_mode: str = "3way"
     min_valid_frac: float = 0.5      # nesne piksellerinin bu orandan azi gecerliyse olcum reddedilir (stereo)
+    mask_source: str = "sim"         # sim: simulasyon maskesi | rgb: egitilmis U-Net (sol kamera RGB'sinden; segnet.py)
+    seg_weights: str = "data/seg/segnet.pt"
     erode_px: int = 2                # kenar piksellerini ele (yan yuz / arka plan karisimi)
     # zor stereo sahneleri: sol/sag RGB cifti uzerinde goruntu bozulmalari (yalniz sgbm/ffs)
     light: float = 1.0               # isik seviyesi carpani (<1 karanlik)
@@ -70,10 +72,15 @@ def render_rgbd(env, c: DepthCfg):
     r.enable_depth_rendering()
     depth = r.render().astype(np.float64)
     r.disable_depth_rendering()
-    r.enable_segmentation_rendering()
-    seg = r.render()
-    r.disable_segmentation_rendering()
-    mask = (seg[..., 1] == 5) & np.isin(seg[..., 0], _geom_ids(env))     # [...,0]=id, [...,1]=tip (geom=5)
+    if c.mask_source == "rgb":                       # gercek RGB bolutleme: simulasyon segmentasyonu hic kullanilmaz
+        from .segnet import get_model
+        r.update_scene(data, camera=c.camera)
+        mask = get_model(c.seg_weights).predict(r.render().copy())
+    else:
+        r.enable_segmentation_rendering()
+        seg = r.render()
+        r.disable_segmentation_rendering()
+        mask = (seg[..., 1] == 5) & np.isin(seg[..., 0], _geom_ids(env))     # [...,0]=id, [...,1]=tip (geom=5)
     ok = np.isfinite(depth) & (depth > 0)
     if mask.sum() < 50:
         raise PerceptionError(f"nesne maskesi bos/cok kucuk: {int(mask.sum())} piksel")

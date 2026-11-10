@@ -26,6 +26,7 @@ p.add_argument("--light", type=float, default=1.0, help="isik carpani (<1 karanl
 p.add_argument("--cam-noise", type=float, default=0.0, help="kamera gurultusu (8-bit seviye)")
 p.add_argument("--glare", type=float, default=0.0)
 p.add_argument("--blur", type=float, default=0.0)
+p.add_argument("--mask", default="sim", choices=["sim", "rgb"], help="nesne maskesi: simulasyon | egitilmis U-Net")
 p.add_argument("--noise-free", action="store_true")
 p.add_argument("--out", default="results/faz3/algi.json")
 a = p.parse_args()
@@ -60,7 +61,7 @@ def footprint_iou(s1, s2, res=0.0005):
 
 rows = []
 c = DepthCfg(sigma_disp_px=a.sigma, dropout=a.dropout, source=a.source, erode_px=a.erode, stereo_block=a.block, stereo_mode=a.mode,
-             light=a.light, cam_noise=a.cam_noise, glare=a.glare, blur_px=a.blur)
+             light=a.light, cam_noise=a.cam_noise, glare=a.glare, blur_px=a.blur, mask_source=a.mask)
 for th in a.thickness:
     for sh in a.shape:
         cfg = load_config("configs/oracle.yaml", [f"env.thin.thickness_mm={th}", f"env.thin.shape={sh}"] + a.set)
@@ -87,7 +88,7 @@ for th in a.thickness:
             print(f'{sh} {th} mm: {rejected}/{a.n} reddedildi, olcum yok', flush=True)
             continue
         e = lambda k: np.array([r[k] for r in errs])
-        row = dict(rejected=rejected, shape=sh, thickness_mm=th, n=a.n, sigma_px=a.sigma, source=a.source, scene=dict(light=a.light, cam_noise=a.cam_noise, glare=a.glare, blur=a.blur), overrides=a.set,
+        row = dict(rejected=rejected, shape=sh, thickness_mm=th, n=a.n, sigma_px=a.sigma, source=a.source, mask=a.mask, scene=dict(light=a.light, cam_noise=a.cam_noise, glare=a.glare, blur=a.blur), overrides=a.set,
                    thick_bias_mm=float(e("d_thick_mm").mean()), thick_rmse_mm=float(np.sqrt((e("d_thick_mm") ** 2).mean())),
                    thick_max_abs_mm=float(np.abs(e("d_thick_mm")).max()),
                    pos_err_mm=float(e("d_pos_mm").mean()), edge_err_rmse_mm=float(np.sqrt((e("d_edge_mm") ** 2).mean())),
