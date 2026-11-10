@@ -164,13 +164,32 @@ Parlama/isik/gurultu yalniz algi cifti uzerinde oldugu icin canli pencerede goru
 `run_oracle.py --live` dongude `env.render()` cagirmadigi icin pencere bos kalir; robosuite'un kendi penceresi (GLFW) algi renderer'iyla ayni surecte GLX `BadAccess` ile coktu, bu yuzden viewer ayri.
 Test: `--perception noisy_depth` bir bolum calisti (basari). Pencerelerin gorunumu ve sgbm/ffs modlari canli denenmedi.
 
+## sigma_d ve dropout taramasi (noisy_depth; `results/faz3/sweep/`)
+Algi (kutu, 15 tohum, kalinlik RMSE mm, 2/5/10 mm nesne):
+
+| sigma_d (px) | dropout 0 | dropout 0.3 | dropout 0.6 |
+|---|---|---|---|
+| 0.25 | 0.03 / 0.11 / 0.32 | 0.03 / 0.10 / 0.34 | 0.05 / 0.12 / 0.33 |
+| 0.5 | 0.07 / 0.16 / 0.57 | 0.08 / 0.14 / 0.59 | 0.11 / 0.19 / 0.57 |
+| 1.0 | 0.36 / 0.29 / 0.82 | 0.30 / 0.29 / 0.77 | 0.35 / 0.48 / 1.01 |
+| 2.0 | 1.54 / 0.87 / 1.31 | 1.36 / 1.40 / 1.26 | 1.23 / 1.67 / 1.51 |
+| 4.0 | 2.70 / 2.55 / 2.85 | 2.66 / 2.32 / 2.89 | 3.15 / 3.40 / 2.51 |
+
+Rastgele dropout neredeyse etkisiz (kalan pikseller medyani koruyor); kalinlik hatasini sigma_d belirliyor. Gercek dropout rastgele degil (yansima, kenar, dokusuz bolge), bu model onu temsil etmez.
+
+Kontrol basarisi (adaptive, dropout 0.3, 10 tohum x 6 nesne = /60): sigma 0.25 ~%93 (112/120, dropout 0) | sigma 1.0: 56/60 | sigma 2.0: 40/60 | sigma 4.0: 20/60.
+Basarisizliklarin dagilimi: sigma 1.0'da 4 (hold 2, push_verify_failed 1, close 1); sigma 2.0'da 20 (push_verify_failed 12); sigma 4.0'da 40 (push_verify_failed 32).
+`push_verify_failed` sigma ile baskin hale geliyor; muhtemel neden olculen kalinlik/asili uzunluk hatasinin dogrulama esigini (`verify_frac` x hedef) tutturamamasi, ama dogrulanmadi.
+Kalinlik RMSE ~1 mm (2 mm nesne icin %50) civarinda kontrol belirgin bozuluyor.
+Algi gecikmesi MODELLENMEDI (olcum anlik; it-bak dongusu hareketsiz noktada olctugu icin gecikmenin etkisi ayri tasarim ister).
+
 ## Yeni ayarlar
 `perception.{light, cam_noise, glare, blur_px, sigma_disp_px, dropout, refresh_every, push_contact_gap, stereo_method, stereo_block, stereo_mode, width, height}`, `env.thin.object_texture`,
 `control.{push_retries, verify_frac, push_gain, push_min_travel, push_follow_offset_thin, thin_threshold}`, `env.camera_obs`.
 `perception.refresh_every` ve `Ctx.state(pushing=True)` oracle disi modda artik itme dongusunde kullanilmiyor (it-bak oncesi tasarimdan kaldi).
 
 ## Acik isler
-- Algi gecikmesini olcup yapay ekle; sigma_d ve dropout taramasi.
+- Algi gecikmesini olcup yapay ekle (sigma_d/dropout taramasi yapildi).
 - Gercek RGB bolutleme (simulasyon maskesi yerine). Daha zor stereo sahneleri (masa dokusuz, parlama, az isik, kamera gurultusu) ve FFS hiz-dogruluk dengesi (valid_iters, olcek, kucuk model).
 - Disk konum hatasi (yan yuz) ve kutu yaw gozlemi (Faz 2 notlari).
 - Algi icin birim testi yok (`eval_perception.py` ile olculuyor).
