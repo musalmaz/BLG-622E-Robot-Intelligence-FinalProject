@@ -28,7 +28,13 @@ class DepthCfg:
     source: str = "noisy"             # noisy: sim derinligi + gurultu | sgbm: klasik stereo | ffs: Fast-FoundationStereo (ayri surec)
     stereo_block: int = 3
     stereo_mode: str = "3way"
+    min_valid_frac: float = 0.5      # nesne piksellerinin bu orandan azi gecerliyse olcum reddedilir (stereo)
     erode_px: int = 2                # kenar piksellerini ele (yan yuz / arka plan karisimi)
+    # zor stereo sahneleri: sol/sag RGB cifti uzerinde goruntu bozulmalari (yalniz sgbm/ffs)
+    light: float = 1.0               # isik seviyesi carpani (<1 karanlik)
+    cam_noise: float = 0.0           # kamera okuma gurultusu (8-bit seviye, sol/sag bagimsiz)
+    glare: float = 0.0               # nesne uzerinde doymus parlama lekesi (0..1 siddet; sol/sag farkli konumda)
+    blur_px: float = 0.0             # odak disi: gaussian sigma (piksel)
 
 
 def _geom_ids(env):
@@ -72,6 +78,44 @@ def render_rgbd(env, c: DepthCfg):
     if mask.sum() < 50:
         raise PerceptionError(f"nesne maskesi bos/cok kucuk: {int(mask.sum())} piksel")
     return np.where(ok, depth, 0.0), mask, ok
+
+
+def degrade_pair(L, R, mask, c: DepthCfg, rng):
+    """Sol/sag RGB'ye isik, kamera gurultusu, odak disi ve parlama uygular (uint8 doner)."""
+    if not (c.light != 1.0 or c.cam_noise > 0 or c.glare > 0 or c.blur_px > 0):
+        return L, R
+    out = []
+    ys, xs = np.nonzero(mask)
+    cy, cx = float(ys.mean()), float(xs.mean())
+    yy, xx = np.mgrid[0:L.shape[0], 0:L.shape[1]]
+    for k, im in enumerate((L, R)):
+        x = im.astype(np.float32)
+        if c.blur_px > 0:
+            x = cv2.GaussianBlur(x, (0, 0), c.blur_px)
+        x = x * c.light
+        if c.glare > 0:        # yansima gorus acisina bagli: iki gorunumde farkli yerde
+            gx, gy = cx + rng.uniform(-25, 25), cy + rng.uniform(-8, 8)
+            g = np.exp(-(((xx - gx) / 28.0) ** 2 + ((yy - gy) / 12.0) ** 2))
+            x = x + 255.0 * c.glare * g[..., None] * 1.5
+        if c.cam_noise > 0:
+            x = x + rng.normal(size=x.shape) * c.cam_noise
+        out.append(np.clip(x, 0, 255).astype(np.uint8))
+    return out[0], out[1]
+
+
+def saturated(L, R, mask, depth0, f, B, near=6, grow=3):
+    """Nesne ve yakin cevresindeki doymus (parlama) pikseller (sol goruntu cercevesinde): stereo eslestirme orada
+    anlamsiz -> gecersiz. Sag goruntudeki doygunluk, benzetim derinligiyle bulunan disparite kadar kaydirilarak sola tasinir.
+    (Dokusuz parlak masa tum goruntude doymus olabilir; masa icin gecerli bir sebep degil, bu yuzden yalniz nesne civari.)"""
+    H, W = mask.shape
+    satL = L.max(-1) >= 250
+    satR = R.max(-1) >= 250
+    disp = np.where(depth0 > 0, f * B / np.maximum(depth0, 1e-6), 0.0)
+    u = np.arange(W)[None, :] - np.rint(disp).astype(int)
+    satR_in_L = np.take_along_axis(satR, np.clip(u, 0, W - 1), axis=1) & (u >= 0)
+    near_obj = ndimage.binary_dilation(mask, iterations=near)
+    sat = (satL | satR_in_L) & near_obj
+    return ndimage.binary_dilation(sat, iterations=grow)
 
 
 def camera_pose(env, name: str):
@@ -123,6 +167,7 @@ def perceive_depth(env, c: DepthCfg | None = None, rng: np.random.Generator | No
     f = 0.5 * c.height / np.tan(np.deg2rad(fovy) / 2)
     B = float(env.thin.stereo_baseline)
     valid = ok.copy()
+    depth0 = depth
     if c.source in ("sgbm", "ffs"):
         from .stereo import StereoCfg, ffs_depth, sgbm_depth
         r = _renderer(env, c)
@@ -130,15 +175,19 @@ def perceive_depth(env, c: DepthCfg | None = None, rng: np.random.Generator | No
             r.update_scene(env.sim.data._data, camera=name)
             return r.render().copy()
         match = ffs_depth if c.source == "ffs" else sgbm_depth
-        depth, ok_s, _ = match(rgb("stereo_left"), rgb("stereo_right"), f, B,
+        Li, Ri = degrade_pair(rgb("stereo_left"), rgb("stereo_right"), mask, c, rng)
+        depth, ok_s, _ = match(Li, Ri, f, B,
                                StereoCfg(block=c.stereo_block, mode=c.stereo_mode))
-        valid &= ok_s
+        valid &= ok_s & ~saturated(Li, Ri, mask, depth0, f, B)
     elif noise:
         sig = depth ** 2 / (f * B) * c.sigma_disp_px
         depth = depth + rng.normal(size=depth.shape) * sig
     if c.dropout > 0:
         valid &= rng.random(mask.shape) > c.dropout
     P, _ = backproject(depth, R, p, fovy, c.height, c.width)
+
+    if c.source in ("sgbm", "ffs") and (mask & valid).sum() < c.min_valid_frac * mask.sum():
+        raise PerceptionError(f"nesne piksellerinin yalniz {(mask & valid).sum()}/{int(mask.sum())} kadari gecerli")
 
     # masa duzlemi: nesne (genisletilmis) disinda, masa yuksekligine yakin noktalar
     grown = ndimage.binary_dilation(mask, iterations=6)

@@ -1,0 +1,25 @@
+[
+ {
+  "rejected": 9,
+  "shape": "box",
+  "thickness_mm": 5.0,
+  "n": 12,
+  "sigma_px": 0.25,
+  "source": "sgbm",
+  "scene": {
+   "light": 1.0,
+   "cam_noise": 0.0,
+   "glare": 0.3,
+   "blur": 0.0
+  },
+  "overrides": [],
+  "thick_bias_mm": -0.9853600312010465,
+  "thick_rmse_mm": 1.0183763564894333,
+  "thick_max_abs_mm": 1.2692985958632175,
+  "pos_err_mm": 9.897783439231338,
+  "edge_err_rmse_mm": 8.907501264212055,
+  "iou_mean": 0.6426220600758129,
+  "shape_acc": 0.3333333333333333,
+  "sigma_est_mm": 0.07004998666856876
+ }
+]

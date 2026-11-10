@@ -127,8 +127,44 @@ hat (RANSAC, kalinlik, poz) noisy_depth ile ayni. Maske hala simulasyon segmenta
 - **Gorsellestirme**: `viz_stereo.py` (tek sahne: sol/sag RGB, gercek derinlik, SGBM ve FFS derinlik hata haritalari, kalinlik tahmini; `--no-object-texture`),
   `viz_perception.py --source noisy|sgbm|ffs` (bolum boyunca mp4/PNG). Robosuite'un canli penceresi (`run_oracle.py --live`) algi renderer'i ile birlikte denenmedi.
 
+## Zor stereo sahneleri (kutu, 12 tohum, kalinlik RMSE mm; `eval_perception.py --light/--cam-noise/--glare/--blur`, `results/faz3/zor/`)
+Bozulmalar sol/sag RGB cifti uzerinde (`degrade_pair`, depth.py); fizik ve nesne dokusu ayni. `light`=isik carpani, `cam_noise`=8-bit seviye.
+
+| Sahne | SGBM 2/5/10 mm | FFS 2/5/10 mm |
+|---|---|---|
+| temel (dokulu masa) | 0.14 / 0.27 / 0.41 | 0.33 / 0.32 / 0.36 |
+| masa dokusuz | 0.34 / 0.47 / 0.64 | 0.16 / 0.11 / 0.18 |
+| az isik (x0.25) | 0.28 / 0.39 / 0.48 | 0.30 / 0.26 / 0.25 |
+| kamera gurultusu 8 | 0.25 / 0.23 / 0.45 | 0.35 / 0.32 / 0.42 |
+| az isik + gurultu 6 | 0.68 / 0.62 / 1.43 | 0.76 / 0.49 / 0.72 |
+| odak disi (sigma 2 px) | 0.27 / 0.42 / 0.62 | 0.33 / 0.18 / 0.41 |
+
+Parlama (nesne ustunde doymus leke, sol/sag farkli yerde), kutu 5 mm, 12 tohum: SGBM siddet 0.1 -> RMSE 0.29 (red 0/12), 0.2 -> 1.13 (red 1/12), 0.3 -> 1.02 (red 9/12);
+FFS 0.1 -> 0.28, 0.2 -> 0.29, 0.3 -> 0.37 (red 0/12). Siddet 0.5-1.0'da (nesnenin buyuk kismi doymus) ilk filtreyle ikisi de olcemiyordu; yeni filtreyle yeniden olculmedi.
+- Ilk surumde parlama SGBM'de metre mertebesinde hata uretiyordu (cop derinlik gecerlilik testinden geciyordu). Duzeltme (`saturated`, depth.py): nesne ve 6 px cevresindeki
+  doymus pikseller (>=250; sag goruntudeki doygunluk simulasyon disparitesiyle sola kaydirilir) +3 px genisletilip gecersiz sayilir; nesne piksellerinin %50'sinden azi gecerliyse
+  `PerceptionError`. Ilk denemelerim iki hataliydi: (1) tum goruntude doymus dokusuz masa nesneyi yutuyordu (0/60 basari), (2) sag goruntude sol maskenin ayni piksel konumuna bakmak yanlis (disparite).
+- Ilk olcum alinamazsa `Ctx.state` 5 kez yeniden dener, olmazsa bolum `fail:perception` ile biter (onceden `PerceptionError` ile cokuyordu).
+- Parlama modeli basit (gauss leke); gercek yansima nesne yuzeyine ve isik yonune baglidir. Kutu 10 mm sekil dogrulugu temel sahnede bile SGBM'de 0.58 (kaynagi incelenmedi).
+- FFS masa dokusuz sahnede dokulu masadan daha iyi cikti (0.11-0.18 vs 0.32-0.36); nedeni dogrulanmadi.
+
+Kontrol basarisi (adaptive, 10 tohum, 6 nesne = /60; `results/faz3/zor/ctrl_*.json`; dokulu masa/nesne temel sahnede ~110/120 = %92):
+
+| Sahne | SGBM | FFS |
+|---|---|---|
+| masa dokusuz (nesne dokulu) | 58/60 | 57/60 |
+| az isik x0.25 + kamera gurultusu 6 | 54/60 | 54/60 |
+| parlama 0.2 | 33/60 | 58/60 |
+
+Parlama 0.2'de SGBM'in dusmesi algi tablosuyla tutarli (RMSE 1.13 mm); basarisizlik nedenleri tek tek incelenmedi. Her hucre 10 tohum, farklar kaba.
+
+## Canli izleme
+`run_live.py`: MuJoCo viewer penceresi (`launch_passive`) + OpenCV algi paneli (yesil=gercek, sari=kontrol, `--raw` kirmizi=ham algi). Tuslar q/ESC, bosluk, n.
+`run_oracle.py --live` dongude `env.render()` cagirmadigi icin pencere bos kalir; robosuite'un kendi penceresi (GLFW) algi renderer'iyla ayni surecte GLX `BadAccess` ile coktu, bu yuzden viewer ayri.
+Test: `--perception noisy_depth` bir bolum calisti (basari). Pencerelerin gorunumu ve sgbm/ffs modlari canli denenmedi.
+
 ## Yeni ayarlar
-`perception.{sigma_disp_px, dropout, refresh_every, push_contact_gap, stereo_method, stereo_block, stereo_mode, width, height}`, `env.thin.object_texture`,
+`perception.{light, cam_noise, glare, blur_px, sigma_disp_px, dropout, refresh_every, push_contact_gap, stereo_method, stereo_block, stereo_mode, width, height}`, `env.thin.object_texture`,
 `control.{push_retries, verify_frac, push_gain, push_min_travel, push_follow_offset_thin, thin_threshold}`, `env.camera_obs`.
 `perception.refresh_every` ve `Ctx.state(pushing=True)` oracle disi modda artik itme dongusunde kullanilmiyor (it-bak oncesi tasarimdan kaldi).
 

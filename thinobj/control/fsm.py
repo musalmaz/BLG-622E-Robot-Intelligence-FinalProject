@@ -37,7 +37,8 @@ class Ctx:
         src = {"stereo": self.cfg.perception.stereo_method, "noisy_depth": "noisy"}[self.cfg.ablation.perception]
         return perceive_depth(self.env, DepthCfg(width=pc.width, height=pc.height, sigma_disp_px=pc.sigma_disp_px,
                                                  dropout=pc.dropout, source=src, stereo_block=pc.stereo_block,
-                                                 stereo_mode=pc.stereo_mode), self.rng)
+                                                 stereo_mode=pc.stereo_mode, light=pc.light, cam_noise=pc.cam_noise,
+                                                 glare=pc.glare, blur_px=pc.blur_px), self.rng)
 
     def state(self, refresh: bool = True, pushing: bool = False):
         """Nesne durumu. ablation.perception = oracle | noisy_depth.
@@ -56,7 +57,13 @@ class Ctx:
         if self._state is None or refresh:
             self.fresh = False
             try:
-                new = self._perceive()
+                for k in range(5 if self._state is None else 1):     # ilk olcumde yeniden dene (gecici parlama/gurultu)
+                    try:
+                        new = self._perceive()
+                        break
+                    except PerceptionError:
+                        if k == 4 or self._state is not None:
+                            raise
                 if self._full_px is None:
                     self._full_px = new.extra["mask_px"]
                     self._state, self.fresh = new, True
@@ -126,6 +133,9 @@ class StrategyFSM:
                 return None
             try:
                 return next(self.gen)
+            except PerceptionError:                      # ilk olcum hic alinamadi (onceki tahmin yok)
+                self._finish("fail:perception")
+                return None
             except StopIteration as e:
                 ok = bool(e.value)
                 if self.retreating:

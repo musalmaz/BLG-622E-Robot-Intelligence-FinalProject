@@ -123,6 +123,10 @@ class PerceptionCfg:
     stereo_method: str = "sgbm"        # perception=stereo: sgbm | ffs (Fast-FoundationStereo, ayri surec)
     stereo_block: int = 3              # perception=stereo: SGBM blok boyutu (3: en dusuk kalinlik hatasi)
     stereo_mode: str = "3way"          # 3way (hizli) | hh (dogruluk)
+    light: float = 1.0                 # zor sahne: isik carpani
+    cam_noise: float = 0.0             # zor sahne: kamera gurultusu (8-bit)
+    glare: float = 0.0                 # zor sahne: parlama
+    blur_px: float = 0.0               # zor sahne: odak disi
     width: int = 640
     height: int = 480
 
