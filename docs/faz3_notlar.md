@@ -160,6 +160,7 @@ Parlama 0.2'de SGBM'in dusmesi algi tablosuyla tutarli (RMSE 1.13 mm); basarisiz
 
 ## Canli izleme
 `run_live.py`: MuJoCo viewer penceresi (`launch_passive`) + OpenCV algi paneli (yesil=gercek, sari=kontrol, `--raw` kirmizi=ham algi). Tuslar q/ESC, bosluk, n.
+Parlama/isik/gurultu yalniz algi cifti uzerinde oldugu icin canli pencerede gorunmez; gormek icin `viz_stereo.py --glare 0.2` (veya `--light`, `--cam-noise`, `--blur`).
 `run_oracle.py --live` dongude `env.render()` cagirmadigi icin pencere bos kalir; robosuite'un kendi penceresi (GLFW) algi renderer'iyla ayni surecte GLX `BadAccess` ile coktu, bu yuzden viewer ayri.
 Test: `--perception noisy_depth` bir bolum calisti (basari). Pencerelerin gorunumu ve sgbm/ffs modlari canli denenmedi.
 

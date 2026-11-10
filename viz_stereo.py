@@ -21,6 +21,10 @@ p.add_argument("--shape", default="box")
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--no-object-texture", action="store_true")
 p.add_argument("--no-table-texture", action="store_true")
+p.add_argument("--light", type=float, default=1.0)
+p.add_argument("--cam-noise", type=float, default=0.0)
+p.add_argument("--glare", type=float, default=0.0)
+p.add_argument("--blur", type=float, default=0.0)
 p.add_argument("--no-ffs", action="store_true")
 p.add_argument("--range-mm", type=float, default=8.0, help="hata renk araligi (+-mm)")
 p.add_argument("--out", default="results/faz3/viz")
@@ -32,7 +36,7 @@ import mujoco
 
 from thinobj.config import load_config
 from thinobj.experiments.runner import make_env
-from thinobj.perception.depth import DepthCfg, camera_pose, perceive_depth, render_rgbd
+from thinobj.perception.depth import DepthCfg, camera_pose, degrade_pair, perceive_depth, render_rgbd, saturated
 from thinobj.perception.state import oracle_state
 from thinobj.perception.stereo import StereoCfg, ffs_depth, sgbm_depth
 
@@ -58,6 +62,7 @@ def rgb(cam):
 
 
 L, R = rgb("stereo_left"), rgb("stereo_right")
+dcfg = DepthCfg(light=a.light, cam_noise=a.cam_noise, glare=a.glare, blur_px=a.blur)
 pl, Rl, fovy = camera_pose(env, "stereo_left")
 pr, _, _ = camera_pose(env, "stereo_right")
 f = 0.5 * H / np.tan(np.deg2rad(fovy) / 2)
@@ -65,6 +70,8 @@ B = float(np.linalg.norm(pr - pl))
 dep, mask, ok = render_rgbd(env, DepthCfg())
 o = oracle_state(env)
 
+L, R = degrade_pair(L, R, mask, dcfg, np.random.default_rng(a.seed))     # algi ile ayni bozulma (zor sahne)
+sat = saturated(L, R, mask, dep, f, B)
 methods = {"SGBM": lambda: sgbm_depth(L, R, f, B, StereoCfg(block=3))}
 if not a.no_ffs:
     methods["Fast-FoundationStereo"] = lambda: ffs_depth(L, R, f, B, StereoCfg())
@@ -97,6 +104,8 @@ def err_panel(z, valid, title):
 
 
 summary = [f"{a.shape} {a.thickness:g} mm, seed {a.seed}",
+           "isik %.2f gurultu %.1f parlama %.2f odakdisi %.1f" % (a.light, a.cam_noise, a.glare, a.blur),
+           "doymus (gecersiz) nesne pikseli: %d / %d" % ((sat & mask).sum(), mask.sum()),
            "nesne dokusu: %s  masa dokusu: %s" % ("YOK" if a.no_object_texture else "var", "YOK" if a.no_table_texture else "var"),
            "gercek kalinlik %.2f mm" % (o.thickness * 1e3), ""]
 panels_err = []
@@ -104,7 +113,13 @@ for name, fn in methods.items():
     z, valid, _ = fn()
     om = mask & valid
     e = (z - dep)[om] * 1e3 if om.any() else np.array([np.nan])
-    st = perceive_depth(env, DepthCfg(source="sgbm" if name == "SGBM" else "ffs"), np.random.default_rng(0))
+    from dataclasses import replace
+    try:
+        st = perceive_depth(env, replace(dcfg, source="sgbm" if name == "SGBM" else "ffs"), np.random.default_rng(a.seed))
+    except Exception as ex:
+        summary += [f"{name}: OLCUM REDDEDILDI", f"  {ex}", ""]
+        panels_err.append(err_panel(z, valid, f"{name}: derinlik hatasi (mm)"))
+        continue
     summary += [f"{name}:",
                 "  gecerli piksel (tum) %%%.0f  nesne ust yuz %%%.0f" % (100 * (valid & ok).mean(), 100 * om.sum() / mask.sum()),
                 "  nesne derinlik hatasi medyan %+.2f mm" % np.nanmedian(e),
@@ -114,7 +129,7 @@ for name, fn in methods.items():
 top = np.hstack([fit(cv2.cvtColor(L, cv2.COLOR_RGB2BGR)), fit(cv2.cvtColor(R, cv2.COLOR_RGB2BGR))])
 dz = np.clip((dep - (np.median(dep) - 0.25)) / 0.5, 0, 1)
 d_panel = fit(cv2.applyColorMap((dz * 255).astype(np.uint8), cv2.COLORMAP_TURBO))
-txt(top[:, :PW], ["sol RGB (stereo_left)"])
+txt(top[:, :PW], ["sol RGB (stereo_left)" + (" + bozulma" if dcfg.glare or dcfg.cam_noise or dcfg.blur_px or dcfg.light != 1 else "")])
 txt(top[:, PW:], ["sag RGB (stereo_right)"])
 txt(d_panel, ["simulasyon derinligi (gercek)"])
 sp = np.zeros((PH, PW, 3), np.uint8)
@@ -123,7 +138,7 @@ while len(panels_err) < 2:
     panels_err.append(np.zeros((PH, PW, 3), np.uint8))
 img = np.vstack([np.hstack([top, d_panel]), np.hstack(panels_err[:2] + [sp])])
 os.makedirs(a.out, exist_ok=True)
-tag = f"stereo_{a.shape}{a.thickness:g}mm_seed{a.seed}" + ("_dokusuz" if a.no_object_texture else "")
+tag = f"stereo_{a.shape}{a.thickness:g}mm_seed{a.seed}" + (f"_parlama{a.glare:g}" if a.glare else "") + (f"_isik{a.light:g}" if a.light != 1 else "") + (f"_gurultu{a.cam_noise:g}" if a.cam_noise else "") + ("_dokusuz" if a.no_object_texture else "")
 path = f"{a.out}/{tag}.png"
 cv2.imwrite(path, img)
 print("kaydedildi:", path)
