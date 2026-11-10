@@ -9,6 +9,7 @@ Tus: q / ESC = cik, bosluk = duraklat/devam, n = sonraki bolum.
 
   python run_live.py --thickness 5 --shape box                                   # oracle
   python run_live.py --perception noisy_depth --thickness 2 --shape disk
+  python run_live.py --perception sgbm --mask rgb --raw                          # gercek RGB bolutleme (mor kontur)
   python run_live.py --perception sgbm --no-object-texture --raw
   python run_live.py --perception ffs --speed 0.5 --panel-every 8                 # FFS: ayni anda baska FFS sureci calistirma (GPU)
   python run_live.py --no-panel --camera sideview                                  # yalniz robosuite penceresi
@@ -25,6 +26,7 @@ p.add_argument("--shape", default="box")
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--episodes", type=int, default=5, help="ardisik bolum sayisi (tohum seed, seed+1, ...)")
 p.add_argument("--perception", default="oracle", choices=["oracle", "noisy_depth", "sgbm", "ffs"])
+p.add_argument("--mask", default="sim", choices=["sim", "rgb"], help="nesne maskesi: simulasyon | egitilmis U-Net (panelde mor kontur)")
 p.add_argument("--no-object-texture", action="store_true")
 p.add_argument("--camera", default="frontview", help="viewer baslangic kamerasi (model kamera adi: frontview, agentview, stereo_left, ...)")
 p.add_argument("--speed", type=float, default=1.0, help="1 = gercek zaman (control_freq), 0 = sinirsiz hizli")
@@ -60,6 +62,8 @@ elif a.perception == "noisy_depth":
     ov.append("ablation.perception=noisy_depth")
 else:
     ov += ["ablation.perception=stereo", f"perception.stereo_method={a.perception}"]
+if a.mask == "rgb":
+    ov.append("perception.mask_source=rgb")
 if a.no_object_texture:
     ov.append("env.thin.object_texture=false")
 cfg = load_config(a.config, ov + a.overrides)
@@ -67,7 +71,8 @@ env = make_env(cfg, render=False)
 PW, PH = 640, 480
 panel_on = not a.no_panel
 src = {"oracle": "noisy", "noisy_depth": "noisy"}.get(a.perception, a.perception)
-dc = DepthCfg(width=cfg.perception.width, height=cfg.perception.height, sigma_disp_px=cfg.perception.sigma_disp_px, source=src)
+dc = DepthCfg(width=cfg.perception.width, height=cfg.perception.height, sigma_disp_px=cfg.perception.sigma_disp_px, source=src,
+               mask_source=a.mask)
 
 
 def footprint(s, z):
@@ -100,6 +105,11 @@ def panel(ctx, step, name, rng):
         r = env._live_renderer = mujoco.Renderer(model, dc.height, dc.width)
     r.update_scene(env.sim.data._data, camera=dc.camera)
     img = cv2.cvtColor(r.render().copy(), cv2.COLOR_RGB2BGR)
+    if a.mask == "rgb":                                   # U-Net maskesi: mor kontur
+        from thinobj.perception.segnet import get_model
+        m = get_model(dc.seg_weights).predict(cv2.cvtColor(img, cv2.COLOR_BGR2RGB)).astype(np.uint8)
+        cnt, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        cv2.drawContours(img, cnt, -1, (255, 0, 255), 1)
     o = oracle_state(env)
     draw(img, o, (0, 255, 0))
     if ctx._state is not None:
@@ -109,7 +119,7 @@ def panel(ctx, step, name, rng):
             draw(img, perceive_depth(env, dc, rng), (0, 0, 255))
         except PerceptionError:
             pass
-    txt = [f"adim {step}  durum: {name}", f"algi: {a.perception}   yesil=gercek sari=kontrol" + ("  kirmizi=ham" if a.raw else "")]
+    txt = [f"adim {step}  durum: {name}", f"algi: {a.perception}   yesil=gercek sari=kontrol" + ("  kirmizi=ham" if a.raw else "") + ("  mor=RGB maske" if a.mask == "rgb" else "")]
     if ctx._state is not None:
         txt.append("kalinlik tahmin %.2f mm (gercek %.2f)  konum hata %.1f mm" % (
             ctx._state.thickness * 1e3, o.thickness * 1e3, np.linalg.norm(ctx._state.pos[:2] - o.pos[:2]) * 1e3))
