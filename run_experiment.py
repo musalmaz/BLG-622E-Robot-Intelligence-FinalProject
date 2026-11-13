@@ -16,7 +16,7 @@ def main():
     a = p.parse_args()
     cfg = load_config(a.config, a.overrides)
     logger = run(cfg)
-    print(f"Kayit dizini: {logger.dir}")
+    print(f"Log directory: {logger.dir}")
 
 
 if __name__ == "__main__":

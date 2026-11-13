@@ -29,7 +29,7 @@ for f in sorted(glob.glob(f"{a.data}/{a.prefix}_*.npz")):
     allI.append(I); allS.append(S)
     print(f"  {os.path.basename(f)[len(a.prefix) + 1:-4]:10s} frames {len(I):4d}  IoU mean {I.mean():.3f} median {np.median(I):.3f}  frames <0.5: {(I < 0.5).sum()}")
 I, S = np.concatenate(allI), np.concatenate(allS)
-print(f"  TUMU       kare {len(I)}  IoU ort {I.mean():.3f}  medyan {np.median(I):.3f}")
+print(f"  ALL        frames {len(I)}  IoU mean {I.mean():.3f}  median {np.median(I):.3f}")
 for lo, hi in ((0, 300), (300, 800), (800, 3000)):
     m = (S >= lo) & (S < hi)
-    print(f"  maske boyutu [{lo},{hi}) px: kare {m.sum():4d}  IoU ort {I[m].mean():.3f}")
+    print(f"  mask size [{lo},{hi}) px: frames {m.sum():4d}  IoU mean {I[m].mean():.3f}")

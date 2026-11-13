@@ -83,7 +83,7 @@ def render_rgbd(env, c: DepthCfg):
         mask = (seg[..., 1] == 5) & np.isin(seg[..., 0], _geom_ids(env))     # [...,0]=id, [...,1]=tip (geom=5)
     ok = np.isfinite(depth) & (depth > 0)
     if mask.sum() < 50:
-        raise PerceptionError(f"nesne maskesi bos/cok kucuk: {int(mask.sum())} piksel")
+        raise PerceptionError(f"object mask empty/too small: {int(mask.sum())} px")
     return np.where(ok, depth, 0.0), mask, ok
 
 
@@ -194,7 +194,7 @@ def perceive_depth(env, c: DepthCfg | None = None, rng: np.random.Generator | No
     P, _ = backproject(depth, R, p, fovy, c.height, c.width)
 
     if c.source in ("sgbm", "ffs") and (mask & valid).sum() < c.min_valid_frac * mask.sum():
-        raise PerceptionError(f"nesne piksellerinin yalniz {(mask & valid).sum()}/{int(mask.sum())} kadari gecerli")
+        raise PerceptionError(f"only {(mask & valid).sum()}/{int(mask.sum())} object pixels are valid")
 
     # masa duzlemi: nesne (genisletilmis) disinda, masa yuksekligine yakin noktalar
     grown = ndimage.binary_dilation(mask, iterations=6)

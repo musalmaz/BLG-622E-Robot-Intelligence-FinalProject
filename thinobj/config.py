@@ -28,10 +28,10 @@ class AblationCfg:
         for k, allowed in CHOICES.items():
             v = getattr(self, k)
             if v not in allowed:
-                raise ValueError(f"ablation.{k}={v!r} gecersiz; secenekler: {allowed}")
+                raise ValueError(f"ablation.{k}={v!r} invalid; allowed: {allowed}")
         for k in ("recovery_on", "use_torque", "use_gripper_width"):
             if not isinstance(getattr(self, k), bool):
-                raise ValueError(f"ablation.{k} bool olmali")
+                raise ValueError(f"ablation.{k} must be bool")
 
 
 @dataclass
@@ -176,7 +176,7 @@ def _build(cls, d: dict):
     known = cls.__dataclass_fields__
     unknown = set(d) - set(known)
     if unknown:
-        raise KeyError(f"{cls.__name__}: bilinmeyen anahtar(lar) {sorted(unknown)}")
+        raise KeyError(f"{cls.__name__}: unknown key(s) {sorted(unknown)}")
     kwargs = {}
     for k, v in d.items():
         f = known[k]
@@ -189,7 +189,7 @@ def _parse_override(s: str) -> dict:
     """'ablation.recovery_on=false' -> {'ablation': {'recovery_on': False}}"""
     key, _, raw = s.partition("=")
     if not _:
-        raise ValueError(f"override 'anahtar=deger' bicimde olmali: {s!r}")
+        raise ValueError(f"override must have the form 'key=value': {s!r}")
     val = yaml.safe_load(raw)
     d: dict = {}
     cur = d

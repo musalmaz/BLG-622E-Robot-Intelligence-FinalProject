@@ -62,6 +62,6 @@ _cache: dict = {}
 def get_model(path="data/seg_flatlab/segnet.pt"):
     if path not in _cache:
         if not os.path.exists(path):
-            raise FileNotFoundError(f"{path} yok: once python train_seg.py")
+            raise FileNotFoundError(f"{path} not found: run python train_seg.py first")
         _cache[path] = SegModel(path)
     return _cache[path]

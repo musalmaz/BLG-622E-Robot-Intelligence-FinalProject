@@ -60,7 +60,7 @@ class FFSMatcher:
              "--model", model, "--valid-iters", str(valid_iters), "--max-disp", str(max_disp)],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None, bufsize=0)
         if self._read(4) is None or self._struct.unpack("<I", self._buf)[0] != 0:
-            raise RuntimeError("ffs_server baslatilamadi")
+            raise RuntimeError("ffs_server failed to start")
         import atexit
         atexit.register(self.close)
 
@@ -79,11 +79,11 @@ class FFSMatcher:
         self.proc.stdin.write(self._struct.pack("<II", H, W) + np.ascontiguousarray(left_rgb).tobytes()
                               + np.ascontiguousarray(right_rgb).tobytes())
         if self._read(4) is None:
-            raise RuntimeError("ffs_server kapandi")
+            raise RuntimeError("ffs_server exited")
         status = self._struct.unpack("<I", self._buf)[0]
         disp = np.frombuffer(self._read(H * W * 4), np.float32).reshape(H, W).copy()
         if status != 0:
-            raise RuntimeError("ffs_server cikarim hatasi")
+            raise RuntimeError("ffs_server inference error")
         return disp
 
     def close(self):

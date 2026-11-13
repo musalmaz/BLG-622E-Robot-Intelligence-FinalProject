@@ -141,4 +141,4 @@ os.makedirs(a.out, exist_ok=True)
 tag = f"stereo_{a.shape}{a.thickness:g}mm_seed{a.seed}" + (f"_parlama{a.glare:g}" if a.glare else "") + (f"_isik{a.light:g}" if a.light != 1 else "") + (f"_gurultu{a.cam_noise:g}" if a.cam_noise else "") + ("_dokusuz" if a.no_object_texture else "")
 path = f"{a.out}/{tag}.png"
 cv2.imwrite(path, img)
-print("kaydedildi:", path)
+print("saved:", path)

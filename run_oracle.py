@@ -47,7 +47,7 @@ for th in a.thickness:
             if logger:
                 logger.end_episode(**{k: v for k, v in r.items() if isinstance(v, (int, float, str, bool))})
             res.append(r)
-            print(f"  {sh:4s} {th:g} mm seed {seed}: {'OK ' if r['success'] else 'FAIL'} {r['result']}  ({r['steps']} adim)", flush=True)
+            print(f"  {sh:4s} {th:g} mm seed {seed}: {'OK ' if r['success'] else 'FAIL'} {r['result']}  ({r['steps']} steps)", flush=True)
         env.close()
         if logger:
             logger.close()
@@ -55,7 +55,7 @@ for th in a.thickness:
         rows.append((sh, th, k, len(res)))
         fails = [(r.get('seed'), r['result']) for r in res if not r['success']]
         if fails:
-            print('  basarisiz:', fails)
+            print('  failed:', fails)
 def wilson(k, n, z=1.96):
     p = k / n
     d = 1 + z * z / n
@@ -64,7 +64,7 @@ def wilson(k, n, z=1.96):
     return max(0, c - h), min(1, c + h)
 
 
-print("\nOZET (oracle basari orani, %95 Wilson guven araligi)")
+print("\nSUMMARY (oracle success rate, 95% Wilson confidence interval)")
 import json
 out = []
 for sh, th, k, n in rows:
@@ -74,4 +74,4 @@ for sh, th, k, n in rows:
 os.makedirs("results", exist_ok=True)
 os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
 json.dump(out, open(a.out, "w"), indent=1)
-print("kaydedildi:", a.out)
+print("saved:", a.out)

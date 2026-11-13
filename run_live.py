@@ -149,7 +149,7 @@ try:
             viewer.cam.type, viewer.cam.fixedcamid = mujoco.mjtCamera.mjCAMERA_FIXED, cid
         except KeyError:
             pass
-        print(f"bolum {ep + 1}/{a.episodes} seed {seed}: {a.shape} {a.thickness:g} mm, algi={a.perception}", flush=True)
+        print(f"episode {ep + 1}/{a.episodes} seed {seed}: {a.shape} {a.thickness:g} mm, perception={a.perception}", flush=True)
         while steps < a.max_steps and not quit_all and not next_ep:
             t0 = time.time()
             if not viewer.is_running():
@@ -178,7 +178,7 @@ try:
             if a.speed > 0 and not paused:
                 time.sleep(max(0.0, dt / a.speed - (time.time() - t0)))
         ok = bool(env._check_success())
-        print(f"  sonuc: {fsm.result}  basari={ok}  adim={steps}", flush=True)
+        print(f"  result: {fsm.result}  success={ok}  steps={steps}", flush=True)
         t_end = time.time() + 1.5                      # bolum sonunu bir an goster
         while time.time() < t_end and not quit_all and viewer.is_running():
             viewer.sync()

@@ -40,7 +40,7 @@ def load(split):
 
 Xtr, Ytr, _ = load("train")
 Xva, Yva, Tva = load("val")
-print(f"train {len(Xtr)} kare, val {len(Xva)} kare, nesne piksel orani {Ytr.mean():.4f}", flush=True)
+print(f"train {len(Xtr)} frames, val {len(Xva)} frames, object pixel ratio {Ytr.mean():.4f}", flush=True)
 net = UNet().to(dev)
 opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=1e-4)
 steps = a.epochs * (len(Xtr) // a.bs)
@@ -98,8 +98,8 @@ for ep in range(a.epochs):
         sched.step()
         tot += lo.item()
     iou = evaluate(Xva, Yva)
-    print(f"epoch {ep + 1}/{a.epochs} kayip {tot / (len(perm) // a.bs):.4f}  val IoU ort {iou.mean():.3f} medyan {np.median(iou):.3f}", flush=True)
+    print(f"epoch {ep + 1}/{a.epochs} loss {tot / (len(perm) // a.bs):.4f}  val IoU mean {iou.mean():.3f} median {np.median(iou):.3f}", flush=True)
     if iou.mean() > best:
         best = iou.mean()
         torch.save(net.state_dict(), a.out)
-print(f"en iyi val IoU {best:.3f} -> {a.out}")
+print(f"best val IoU {best:.3f} -> {a.out}")

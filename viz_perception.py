@@ -157,5 +157,5 @@ while steps < a.max_steps:
                 cv2.imwrite(f"{a.out}/{tag}_{steps:04d}.png", fr)
             saved += 1
 vw.release()
-print(f"sonuc: {fsm.result}  adim: {steps}  kare: {saved}")
+print(f"result: {fsm.result}  steps: {steps}  frames: {saved}")
 print(f"video: {a.out}/{tag}.mp4  (+ {a.out}/{tag}_*.png)")

@@ -76,7 +76,7 @@ if live:
     time.sleep(1.5)
 o0 = obs["cube_pos"].copy()
 r = env.obj_info["radius"]
-print("nesne:", {k: round(v, 4) if isinstance(v, float) else v for k, v in env.obj_info.items()})
+print("object:", {k: round(v, 4) if isinstance(v, float) else v for k, v in env.obj_info.items()})
 s = o0 + [0, -(r + 0.03), 0]
 s[2] = 0.83
 goto(env, s)                                   # nesnenin arkasina git
@@ -86,7 +86,7 @@ goto(env, s + [0, 0.10, 0], tol=0.002, max_steps=60)  # kenara dogru it
 for _ in range(30):
     env.step(np.r_[np.zeros(env.action_dim - 1), 1.0])
 o1 = env.sim.data.body_xpos[env.cube_body_id]
-print(f"kayma: {1000*(o1[1]-o0[1]):.0f} mm, kenara kalan mesafe: {1000*env.edge_distance():.0f} mm")
+print(f"slide: {1000*(o1[1]-o0[1]):.0f} mm, distance to edge: {1000*env.edge_distance():.0f} mm")
 if writer:
     writer.close()
-    print("kaydedildi:", a.video)
+    print("saved:", a.video)

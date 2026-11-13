@@ -85,7 +85,7 @@ for th in a.thickness:
                              sigma_mm=s.sigma_thickness * 1e3))
         env.close()
         if not errs:
-            print(f'{sh} {th} mm: {rejected}/{a.n} reddedildi, olcum yok', flush=True)
+            print(f'{sh} {th} mm: {rejected}/{a.n} rejected, no measurement', flush=True)
             continue
         e = lambda k: np.array([r[k] for r in errs])
         row = dict(rejected=rejected, shape=sh, thickness_mm=th, n=a.n, sigma_px=a.sigma, source=a.source, mask=a.mask, scene=dict(light=a.light, cam_noise=a.cam_noise, glare=a.glare, blur=a.blur), overrides=a.set,
