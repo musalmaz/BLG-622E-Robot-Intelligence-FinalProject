@@ -106,6 +106,20 @@ class ControlCfg:
 
 
 @dataclass
+class PerturbCfg:
+    """Faz 4: hata verisi icin kontrolu BILEREK bozma (varsayilanlar = bozma yok, davranis degismez)."""
+    push_dx: float = 0.0               # itici x ofseti (m): nesne merkezinden yana kayik itme -> donme
+    push_dz: float = 0.0               # itici yukseklik ofseti (m): nesnenin ustunden gecme -> temas yok
+    push_speed_scale: float = 1.0      # itme hizi carpani (adim basina ilerleme ve eylem siniri)
+    push_extra: float = 0.0            # hedef tasmanin otesinde ek itme (m) -> asiri tasma
+    pinch_dx: float = 0.0              # kavrama x ofseti (m)
+    pinch_dy: float = 0.0              # parmak sokma derinligi ofseti (m); + = daha sig
+    pinch_dz: float = 0.0              # kavrama yuksekligi ofseti (m)
+    grip_cmd: float = 1.0              # kapatma komutu buyuklugu (1 = tam kapat; kucuk = zayif tutus)
+    lift_speed: float = 1.0            # kaldirma hizi carpani
+
+
+@dataclass
 class EnvCfg:
     task: str = "ThinLift"             # ThinLift | Lift (eski)
     thin: ThinCfg = field(default_factory=ThinCfg)
@@ -155,6 +169,7 @@ class Config:
     control: ControlCfg = field(default_factory=ControlCfg)
     ablation: AblationCfg = field(default_factory=AblationCfg)
     perception: PerceptionCfg = field(default_factory=PerceptionCfg)
+    perturb: PerturbCfg = field(default_factory=PerturbCfg)
     log: LogCfg = field(default_factory=LogCfg)
 
     def to_dict(self) -> dict:

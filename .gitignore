@@ -9,4 +9,4 @@ logs/
 *.pt
 .env
 third_party/
-data/
+/data/

@@ -84,8 +84,10 @@ def slide(ctx):
     verify = ctx.cfg.ablation.perception != "oracle"
     for attempt in range(1 + (c.push_retries if verify else 0)):
         s = ctx.state(refresh=True)
-        x0 = s.pos[0]
-        z = s.table_z + c.push_height
+        pt = ctx.cfg.perturb
+        x0 = s.pos[0] + pt.push_dx
+        z = s.table_z + c.push_height + pt.push_dz
+        push_step, push_speed = c.push_step * pt.push_speed_scale, min(c.push_speed * pt.push_speed_scale, 1.0)
         start = np.array([x0, s.pos[1] - s.back_extent() - 0.020, z])
         ok = yield from move_safe(ctx, start, R_DOWN, 1.0, tol=0.006)
         if not ok:
@@ -104,7 +106,7 @@ def slide(ctx):
             follow = (c.push_follow_offset_thin if s.thickness < c.thin_threshold
                       else s.back_extent() + ctx.cfg.perception.push_contact_gap)
             y_eef0 = ctx.obs["robot0_eef_pos"][1]
-            y_stop = max(s.pos[1] + c.push_gain * max(goal - depth0, 0.0) - follow, y_eef0 + c.push_min_travel)
+            y_stop = max(s.pos[1] + c.push_gain * max(goal - depth0, 0.0) - follow, y_eef0 + c.push_min_travel) + pt.push_extra
         for i in range(300):
             if verify:
                 if ctx.obs["robot0_eef_pos"][1] >= y_stop:        # olculen itici konumu (komut, temasta geride kalir)
@@ -114,7 +116,7 @@ def slide(ctx):
                 s = ctx.state()
                 xs, depth = s.best_pinch()
                 ctx.info.update(overhang=depth, pinch_x=xs)
-                if depth >= goal:
+                if depth >= goal + pt.push_extra:
                     reached = True
                     break
                 if s.pos[1] > s.edge_y - c.overhang_max_com:   # agirlik merkezi kenara cok yakin
@@ -123,9 +125,9 @@ def slide(ctx):
                 if ctx.obs["robot0_eef_pos"][1] > s.pos[1] + 0.02:          # itici nesnenin ustunden gecti
                     ctx.info["fail_reason"] = "pusher_passed_object"
                     return False
-            y_cmd += c.push_step
+            y_cmd += push_step
             target = np.array([x0, y_cmd, z])
-            a, *_ = ctx.arm.action(ctx.obs, target, R_DOWN, 1.0, speed=c.push_speed)
+            a, *_ = ctx.arm.action(ctx.obs, target, R_DOWN, 1.0, speed=push_speed)
             ctx.info["push_steps"] += 1
             yield a
         if not reached:
@@ -160,7 +162,8 @@ def align(ctx):
     c = ctx.cfg.control
     s = ctx.state()
     xs, depth = s.best_pinch()
-    zc = s.table_z + s.thickness / 2
+    xs += ctx.cfg.perturb.pinch_dx
+    zc = s.table_z + s.thickness / 2 + ctx.cfg.perturb.pinch_dz
     ctx.info["pinch_x"] = xs
     transit = s.table_z + c.transit_dz
     top = s.table_z + c.rot_dz
@@ -186,8 +189,9 @@ def insert(ctx):
     c = ctx.cfg.control
     s = ctx.state()
     xs, depth = s.best_pinch()
-    zc = s.table_z + s.thickness / 2
-    target = np.array([xs, s.edge_y + c.pad_tcp_offset, zc])
+    xs += ctx.cfg.perturb.pinch_dx
+    zc = s.table_z + s.thickness / 2 + ctx.cfg.perturb.pinch_dz
+    target = np.array([xs, s.edge_y + c.pad_tcp_offset + ctx.cfg.perturb.pinch_dy, zc])
     ok = yield from move(ctx, target, ctx.R_pinch, -1.0, speed=0.5, tol=0.006, max_steps=120)
     ctx.info["insert_ok"] = ok
     return ok
@@ -198,7 +202,7 @@ def close(ctx):
     s0 = ctx.state()
     pos = ctx.obs["robot0_eef_pos"].copy()
     for _ in range(c.close_steps):
-        a, *_ = ctx.arm.action(ctx.obs, pos, ctx.R_pinch, 1.0)
+        a, *_ = ctx.arm.action(ctx.obs, pos, ctx.R_pinch, ctx.cfg.perturb.grip_cmd)
         yield a
     w = float(ctx.obs["gripper_width"])
     ctx.info["grip_width"] = w
@@ -211,9 +215,11 @@ def lift(ctx):
     c = ctx.cfg.control
     cur = ctx.obs["robot0_eef_pos"].copy()
     out = cur + np.array([0, 0.02, 0])
-    ok = yield from move(ctx, out, ctx.R_pinch, 1.0, speed=0.3, tol=0.006, max_steps=60)
+    g = ctx.cfg.perturb.grip_cmd
+    ls = ctx.cfg.perturb.lift_speed
+    ok = yield from move(ctx, out, ctx.R_pinch, g, speed=min(0.3 * ls, 1.0), tol=0.006, max_steps=60)
     top = out + np.array([0, 0, c.lift_height])
-    return (yield from move(ctx, top, ctx.R_pinch, 1.0, speed=0.5, tol=0.01, max_steps=120))
+    return (yield from move(ctx, top, ctx.R_pinch, g, speed=min(0.5 * ls, 1.0), tol=0.01, max_steps=120))
 
 
 def hold_grasp(ctx):
@@ -222,7 +228,7 @@ def hold_grasp(ctx):
     for _ in range(c.hold_steps):
         if ctx.env._check_success():
             return True
-        a, *_ = ctx.arm.action(ctx.obs, pos, ctx.R_pinch, 1.0)
+        a, *_ = ctx.arm.action(ctx.obs, pos, ctx.R_pinch, ctx.cfg.perturb.grip_cmd)
         yield a
     return bool(ctx.env._check_success())
 
