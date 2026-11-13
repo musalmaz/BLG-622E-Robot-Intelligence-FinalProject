@@ -30,7 +30,7 @@ class DepthCfg:
     stereo_mode: str = "3way"
     min_valid_frac: float = 0.5      # nesne piksellerinin bu orandan azi gecerliyse olcum reddedilir (stereo)
     mask_source: str = "sim"         # sim: simulasyon maskesi | rgb: egitilmis U-Net (sol kamera RGB'sinden; segnet.py)
-    seg_weights: str = "data/seg/segnet.pt"
+    seg_weights: str = "data/seg_flatlab/segnet.pt"
     erode_px: int = 2                # kenar piksellerini ele (yan yuz / arka plan karisimi)
     # zor stereo sahneleri: sol/sag RGB cifti uzerinde goruntu bozulmalari (yalniz sgbm/ffs)
     light: float = 1.0               # isik seviyesi carpani (<1 karanlik)

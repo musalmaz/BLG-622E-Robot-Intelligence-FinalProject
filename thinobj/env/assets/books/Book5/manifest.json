@@ -1,0 +1,30 @@
+{
+ "size": [
+  0.22,
+  0.275,
+  0.0175
+ ],
+ "source": "Book5",
+ "parts": [
+  {
+   "obj": "cover.obj",
+   "texture": "cover.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "obj": "pages.obj",
+   "texture": "pages.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

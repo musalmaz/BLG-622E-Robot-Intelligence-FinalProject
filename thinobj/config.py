@@ -58,6 +58,11 @@ class ThinCfg:
     robot_yaw_deg: float = 0.0         # tabanin z donusu (0: +x'e bakar)
     object_texture: bool = True        # nesne ust yuzune doku (stereo icin); yalniz gorunum
     table_texture: bool = True         # stereo icin dokulu masa
+    table_style: str = "wood"          # noise (gurultu dokusu) | wood (koyu ahsap, FlatLab videosundaki gibi)
+    object_style: str = "book"         # plain | book (FlatLab Book1-5) | flatlab (havuzdan herhangi bir FlatLab nesnesi); yalniz KUTU sekli, gorsel; carpisma kutu kalir
+    book_half_xy: list = field(default_factory=lambda: [0.034, 0.042])    # object_style=book: yari kenarlar (x, y; en-boy 0.8). daha buyuk kitaplarda itici baslangic noktasi kolun menzilini asti
+    object_pool: list = field(default_factory=list)   # object_style=flatlab: varlik adlari ('Book3', 'Magazine/Magazine2'); bos = hepsi
+    book_id: int = 0                   # 0 = her bolumde rastgele, 1-5 = FlatLab Book1-5
     # Cift RGB kamera (stereo): paralel eksenli, baseline metre
     stereo_baseline: float = 0.12
     stereo_pos: list = field(default_factory=lambda: [0.35, 0.10, 1.30])  # cift merkezi (dunya)
@@ -123,7 +128,8 @@ class PerceptionCfg:
     stereo_method: str = "sgbm"        # perception=stereo: sgbm | ffs (Fast-FoundationStereo, ayri surec)
     stereo_block: int = 3              # perception=stereo: SGBM blok boyutu (3: en dusuk kalinlik hatasi)
     stereo_mode: str = "3way"          # 3way (hizli) | hh (dogruluk)
-    mask_source: str = "sim"           # sim | rgb (egitilmis U-Net, data/seg/segnet.pt)
+    mask_source: str = "sim"           # sim | rgb (egitilmis U-Net, data/seg_flatlab/segnet.pt)
+    seg_weights: str = "data/seg_flatlab/segnet.pt"   # mask_source=rgb: U-Net agirliklari
     light: float = 1.0                 # zor sahne: isik carpani
     cam_noise: float = 0.0             # zor sahne: kamera gurultusu (8-bit)
     glare: float = 0.0                 # zor sahne: parlama

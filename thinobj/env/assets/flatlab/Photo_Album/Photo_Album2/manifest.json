@@ -1,0 +1,90 @@
+{
+ "size": [
+  0.25450798999518154,
+  0.3108959984779358,
+  0.03162299852818233
+ ],
+ "source": "Photo_Album/Photo_Album2",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": null,
+   "rgba": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "obj": "part1.obj",
+   "texture": null,
+   "rgba": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "obj": "part2.obj",
+   "texture": null,
+   "rgba": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "obj": "part3.obj",
+   "texture": "part3.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "obj": "part4.obj",
+   "texture": null,
+   "rgba": [
+    1.0,
+    0.7893137335777283,
+    0.3250369727611542,
+    1.0
+   ]
+  },
+  {
+   "obj": "part5.obj",
+   "texture": null,
+   "rgba": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ]
+  },
+  {
+   "obj": "part6.obj",
+   "texture": null,
+   "rgba": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "obj": "part7.obj",
+   "texture": null,
+   "rgba": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ ]
+}

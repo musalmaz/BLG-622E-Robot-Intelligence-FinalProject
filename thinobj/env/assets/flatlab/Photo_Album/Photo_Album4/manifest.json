@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.2883381197730572,
+  0.37151999787569034,
+  0.0421400008803606
+ ],
+ "source": "Photo_Album/Photo_Album4",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "shape": "box",
+  "thickness_mm": 2,
+  "success": 20,
+  "n": 20,
+  "ci_lo": 0.8388698745050667,
+  "ci_hi": 1
+ },
+ {
+  "shape": "box",
+  "thickness_mm": 5,
+  "success": 20,
+  "n": 20,
+  "ci_lo": 0.8388698745050667,
+  "ci_hi": 1
+ },
+ {
+  "shape": "box",
+  "thickness_mm": 10,
+  "success": 20,
+  "n": 20,
+  "ci_lo": 0.8388698745050667,
+  "ci_hi": 1
+ }
+]

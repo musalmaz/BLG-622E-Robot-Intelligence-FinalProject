@@ -1,0 +1,40 @@
+{
+ "size": [
+  0.0021409143923018627,
+  0.0027687919951500284,
+  0.00035783685838050697
+ ],
+ "source": "Magazine/Magazine1",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "obj": "part1.obj",
+   "texture": "part1.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "obj": "part2.obj",
+   "texture": "part2.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

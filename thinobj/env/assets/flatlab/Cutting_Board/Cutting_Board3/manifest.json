@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.0061444114272523895,
+  0.00753566200215749,
+  0.0005124068501057954
+ ],
+ "source": "Cutting_Board/Cutting_Board3",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

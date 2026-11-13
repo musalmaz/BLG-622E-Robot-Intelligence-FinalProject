@@ -40,7 +40,7 @@ class UNet(nn.Module):
 class SegModel:
     """Egitilmis agirliklari yukler; tam goruntu (H,W,3 uint8) -> bool maske (H,W). ROI disi = False."""
 
-    def __init__(self, path="data/seg/segnet.pt", device=None, thresh=0.5):
+    def __init__(self, path="data/seg_flatlab/segnet.pt", device=None, thresh=0.5):
         self.dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.net = UNet().to(self.dev).eval()
         self.net.load_state_dict(torch.load(path, map_location=self.dev))
@@ -59,7 +59,7 @@ class SegModel:
 _cache: dict = {}
 
 
-def get_model(path="data/seg/segnet.pt"):
+def get_model(path="data/seg_flatlab/segnet.pt"):
     if path not in _cache:
         if not os.path.exists(path):
             raise FileNotFoundError(f"{path} yok: once python train_seg.py")
