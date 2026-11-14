@@ -21,8 +21,32 @@ PH_OH = 6
 WINDOW = 16                      # 0.8 s at 20 Hz
 
 
+STALE_CAP, PTIME_CAP = 60, 200
+
+
+class Counters:
+    """Causal counters shared by the batch and the streaming path: steps the perception has been stale (valid estimate but not
+    refreshed: the object left the depth view) and steps spent in the current phase."""
+
+    def __init__(self):
+        self.stale, self.ptime, self.ph = 0, 0, -1
+
+    def update(self, x):
+        valid, fresh, ph = x[XI["p_valid"]] > 0.5, x[XI["p_fresh"]] > 0.5, int(x[XI["phase"]])
+        self.stale = self.stale + 1 if (valid and not fresh) else 0
+        self.ptime = self.ptime + 1 if ph == self.ph else 0
+        self.ph = ph
+        return [min(self.stale, STALE_CAP) / STALE_CAP, min(self.ptime, PTIME_CAP) / PTIME_CAP]
+
+
 def step_features(X: np.ndarray) -> np.ndarray:
     """(T, 32) raw -> (T, D) causal per-step features (NaN-free)."""
+    c = Counters()
+    extra = np.array([c.update(x) for x in X], np.float32)
+    return np.concatenate([_core_features(X), extra], 1)
+
+
+def _core_features(X: np.ndarray) -> np.ndarray:
     ph = X[:, XI["phase"]].astype(int).clip(0, PH_OH - 1)
     oh = np.eye(PH_OH, dtype=np.float32)[ph]
     valid = X[:, XI["p_valid"]:XI["p_valid"] + 1]
