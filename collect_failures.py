@@ -25,6 +25,8 @@ p.add_argument("--shard", default="a")
 p.add_argument("--p-nominal", type=float, default=0.25)
 p.add_argument("--perception", default="noisy_depth", choices=["oracle", "noisy_depth"])
 p.add_argument("--max-steps", type=int, default=1500)
+p.add_argument("--max-new", type=int, default=30,
+               help="exit after this many NEW episodes (process memory grows ~100 MB/episode; the caller restarts and resumes)")
 p.add_argument("--out", default="data/failure")
 a = p.parse_args()
 
@@ -39,8 +41,9 @@ from thinobj.experiments.runner import make_env
 
 UNSEEN = a.split == "test_unseen"
 THICK = [3, 7] if UNSEEN else [2, 5, 10]
-rng = np.random.default_rng(a.seed0)
 envs = {}
+part_dir = f"{a.out}/parts/{a.split}_{a.shard}"      # per-episode checkpoints: a restart resumes from here
+os.makedirs(part_dir, exist_ok=True)
 
 
 def get_env(shape, th):
@@ -56,10 +59,18 @@ def get_env(shape, th):
     return envs[k]
 
 
-Xs, Gs, starts, meta = [], [], [], []
 t0 = time.time()
+new = 0
 for e in range(a.n):
     seed = a.seed0 + e
+    part = f"{part_dir}/{seed}.npz"
+    if os.path.exists(part):
+        continue
+    if new >= a.max_new:
+        print(f"max-new {a.max_new} reached, exiting to free memory (rerun to resume)", flush=True)
+        os._exit(0)
+    new += 1
+    rng = np.random.default_rng([a.seed0, e])        # per-episode rng -> deterministic regardless of resume
     shape = str(rng.choice(["box", "disk"]))
     th = int(rng.choice(THICK))
     cfg, env, _ = get_env(shape, th)
@@ -83,16 +94,21 @@ for e in range(a.n):
     X, G = np.array(xs), np.array(gs)
     success = bool(env._check_success())
     lab = label_episode(X, G, success, shape)
-    starts.append(sum(len(x) for x in Xs))
-    Xs.append(X); Gs.append(G)
-    meta.append(dict(seed=seed, shape=shape, thickness_mm=th, split=a.split, families=fams,
+    m = (dict(seed=seed, shape=shape, thickness_mm=th, split=a.split, families=fams,
                      perturb={k: v for k, v in asdict(pert).items()}, fsm_result=fsm.result, success=success,
                      label=lab["label"], onset=lab["onset"], steps=len(X), feats=lab["feats"],
                      size_scale_unseen=UNSEEN, asset=env.obj_info.get("asset", "")))
+    np.savez_compressed(part + ".tmp.npz", X=X, G=G, meta=json.dumps(m))
+    os.replace(part + ".tmp.npz", part)               # atomic: a partial write never counts as done
     print(f"{a.split}/{a.shard} {e + 1}/{a.n} seed {seed} {shape} {th}mm {','.join(fams) or 'nominal':28s} "
           f"-> {fsm.result:26s} label={lab['label']}@{lab['onset']}  ({time.time() - t0:.0f}s)", flush=True)
 for _, env, _ in envs.values():
     env.close()
+Xs, Gs, starts, meta = [], [], [], []
+for e in range(a.n):
+    z = np.load(f"{part_dir}/{a.seed0 + e}.npz")
+    starts.append(sum(len(x) for x in Xs))
+    Xs.append(z["X"]); Gs.append(z["G"]); meta.append(json.loads(str(z["meta"])))
 os.makedirs(a.out, exist_ok=True)
 path = f"{a.out}/{a.split}_{a.shard}.npz"
 np.savez_compressed(path, X=np.concatenate(Xs), G=np.concatenate(Gs), ep_start=np.array(starts),
