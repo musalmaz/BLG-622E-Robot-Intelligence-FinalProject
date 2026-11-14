@@ -13,6 +13,8 @@ Tus: q / ESC = cik, bosluk = duraklat/devam, n = sonraki bolum.
   python run_live.py --perception sgbm --no-object-texture --raw
   python run_live.py --perception ffs --speed 0.5 --panel-every 8                 # FFS: ayni anda baska FFS sureci calistirma (GPU)
   python run_live.py --no-panel --camera sideview                                  # yalniz robosuite penceresi
+  python run_live.py --perception noisy_depth --perturb --monitor both --episodes 20 --seed 300000
+      # Faz 5: kontrol bilerek bozulur (--perturb), hata izleyicileri canli calisir (kural + ogrenilmis), panelde tahmin ve alarm
 """
 import argparse
 import os
@@ -33,6 +35,11 @@ p.add_argument("--speed", type=float, default=1.0, help="1 = gercek zaman (contr
 p.add_argument("--no-panel", action="store_true", help="algi panelini acma")
 p.add_argument("--raw", action="store_true", help="panelde ham algiyi da ciz (kirmizi)")
 p.add_argument("--panel-every", type=int, default=4, help="panel kac adimda bir guncellensin")
+p.add_argument("--monitor", default="none", choices=["none", "rule", "learned", "both"], help="Faz 5 hata izleyicisi")
+p.add_argument("--monitor-model", default="data/monitor/gru.pt")
+p.add_argument("--confirm", type=int, default=5, help="alarm icin ayni sinifin ardisik adim sayisi")
+p.add_argument("--perturb", action="store_true", help="Faz 4 bozucularini uygula (hata uretir); --p-nominal ile bozulmayan oran")
+p.add_argument("--p-nominal", type=float, default=0.25)
 p.add_argument("--max-steps", type=int, default=1500)
 p.add_argument("--config", default="configs/oracle.yaml")
 p.add_argument("overrides", nargs="*")
@@ -66,6 +73,8 @@ if a.mask == "rgb":
     ov.append("perception.mask_source=rgb")
 if a.no_object_texture:
     ov.append("env.thin.object_texture=false")
+if a.perturb or a.monitor != "none":
+    ov.append("ablation.recovery_on=false")           # failures are observed, not corrected (Phase 6 adds correction)
 cfg = load_config(a.config, ov + a.overrides)
 env = make_env(cfg, render=False)
 PW, PH = 640, 480
@@ -120,14 +129,51 @@ def panel(ctx, step, name, rng):
         except PerceptionError:
             pass
     txt = [f"adim {step}  durum: {name}", f"algi: {a.perception}   yesil=gercek sari=kontrol" + ("  kirmizi=ham" if a.raw else "") + ("  mor=RGB maske" if a.mask == "rgb" else "")]
+    for k in monitors:
+        st = mstate[k]
+        al = f"  ALARM {CLASSES[st['alarm'][1]]} @{st['alarm'][0]}" if st["alarm"] else ""
+        txt.append(f"izleyici {k}: {CLASSES[st['cur']]}{al}")
     if ctx._state is not None:
         txt.append("kalinlik tahmin %.2f mm (gercek %.2f)  konum hata %.1f mm" % (
             ctx._state.thickness * 1e3, o.thickness * 1e3, np.linalg.norm(ctx._state.pos[:2] - o.pos[:2]) * 1e3))
     img = cv2.resize(img, (PW, PH))
     for i, t in enumerate(txt):
+        col = (255, 255, 255)
+        if t.startswith("izleyici"):
+            col = (80, 80, 255) if "ALARM" in t else ((0, 200, 255) if "normal" not in t else (120, 255, 120))
         cv2.putText(img, t, (6, 18 + 18 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 3, cv2.LINE_AA)
-        cv2.putText(img, t, (6, 18 + 18 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+        cv2.putText(img, t, (6, 18 + 18 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.5, col, 1, cv2.LINE_AA)
     return img
+
+
+monitors = {}
+if a.monitor in ("rule", "both"):
+    from thinobj.monitor.rules import RuleMonitor
+    monitors["rule"] = RuleMonitor()
+if a.monitor in ("learned", "both"):
+    from thinobj.monitor.learned import load as load_learned
+    monitors["learned"] = load_learned(a.monitor_model)[0]
+from thinobj.monitor.dataset import CLASSES
+from thinobj.data.perturb import sample as sample_perturb
+from thinobj.data.signals import StepRecorder
+mstate = {}
+
+
+def monitor_reset():
+    for k, m in monitors.items():
+        m.reset()
+        mstate[k] = dict(cur=0, run=0, alarm=None)
+
+
+def monitor_step(x, step):
+    for k, m in monitors.items():
+        st = mstate[k]
+        c = m.step(x)
+        st["run"] = st["run"] + 1 if (c != 0 and c == st["cur"]) else (1 if c != 0 else 0)
+        st["cur"] = c
+        if st["alarm"] is None and st["run"] >= a.confirm:
+            st["alarm"] = (step, c)
+            print(f"  !! ALARM [{k}] step {step}: {CLASSES[c]}", flush=True)
 
 
 dt = 1.0 / cfg.env.control_freq
@@ -136,11 +182,16 @@ try:
     for ep in range(a.episodes):
         seed = a.seed + ep
         env.reseed(seed)
+        fams = []
+        if a.perturb:
+            cfg.perturb, fams = sample_perturb(np.random.default_rng([seed, 0]), a.p_nominal)
         obs = env.reset()
         arm = ArmController(env, cfg)
         ctx = Ctx(env, cfg, arm, obs, seed=seed)
         fsm = StrategyFSM(ctx, cfg.control.strategy)
         rng = np.random.default_rng(seed + 1000)
+        rec = StepRecorder(env, cfg) if monitors else None
+        monitor_reset()
         steps, next_ep = 0, False
         model, data = env.sim.model._model, env.sim.data._data
         viewer = mujoco.viewer.launch_passive(model, data)       # env.reset() modeli yeniden yukler: bolum basina yeni pencere
@@ -149,7 +200,8 @@ try:
             viewer.cam.type, viewer.cam.fixedcamid = mujoco.mjtCamera.mjCAMERA_FIXED, cid
         except KeyError:
             pass
-        print(f"episode {ep + 1}/{a.episodes} seed {seed}: {a.shape} {a.thickness:g} mm, perception={a.perception}", flush=True)
+        print(f"episode {ep + 1}/{a.episodes} seed {seed}: {a.shape} {a.thickness:g} mm, perception={a.perception}"
+              + (f", perturbations: {','.join(fams) or 'nominal'}" if a.perturb else ""), flush=True)
         while steps < a.max_steps and not quit_all and not next_ep:
             t0 = time.time()
             if not viewer.is_running():
@@ -157,12 +209,15 @@ try:
                 break
             if not paused:
                 name = fsm.states[fsm.idx][0] if fsm.idx < len(fsm.states) else "bitti"
+                ph = fsm.idx
                 act = fsm.step()
                 if act is None:
                     break
                 obs, *_ = env.step(act)
                 ctx.obs = obs
                 steps += 1
+                if monitors:
+                    monitor_step(rec.record(obs, act, ph, ctx._state, ctx.fresh)[0], steps)
                 viewer.sync()
             else:
                 viewer.sync()
@@ -179,6 +234,9 @@ try:
                 time.sleep(max(0.0, dt / a.speed - (time.time() - t0)))
         ok = bool(env._check_success())
         print(f"  result: {fsm.result}  success={ok}  steps={steps}", flush=True)
+        for k, st in mstate.items():
+            print(f"  monitor {k}: " + (f"alarm {CLASSES[st['alarm'][1]]} at step {st['alarm'][0]}" if st["alarm"] else "no alarm"),
+                  flush=True)
         t_end = time.time() + 1.5                      # bolum sonunu bir an goster
         while time.time() < t_end and not quit_all and viewer.is_running():
             viewer.sync()
