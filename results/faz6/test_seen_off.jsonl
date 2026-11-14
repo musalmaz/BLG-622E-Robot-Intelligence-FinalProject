@@ -1,0 +1,200 @@
+{"seed": 300000, "shape": "box", "thickness_mm": 5, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 338, "n_corrections": 0, "log": []}
+{"seed": 300001, "shape": "box", "thickness_mm": 10, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 454, "n_corrections": 0, "log": []}
+{"seed": 300002, "shape": "box", "thickness_mm": 2, "families": ["push_lateral"], "cond": "off", "success": true, "result": "success", "steps": 426, "n_corrections": 0, "log": []}
+{"seed": 300003, "shape": "box", "thickness_mm": 5, "families": ["pinch_shallow"], "cond": "off", "success": false, "result": "fail:hold", "steps": 598, "n_corrections": 0, "log": []}
+{"seed": 300004, "shape": "disk", "thickness_mm": 10, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 393, "n_corrections": 0, "log": []}
+{"seed": 300005, "shape": "box", "thickness_mm": 5, "families": ["push_far"], "cond": "off", "success": true, "result": "success", "steps": 413, "n_corrections": 0, "log": []}
+{"seed": 300006, "shape": "disk", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 605, "n_corrections": 0, "log": []}
+{"seed": 300007, "shape": "disk", "thickness_mm": 10, "families": ["pinch_shallow"], "cond": "off", "success": false, "result": "fail:close", "steps": 318, "n_corrections": 0, "log": []}
+{"seed": 300008, "shape": "disk", "thickness_mm": 5, "families": [], "cond": "off", "success": true, "result": "success", "steps": 395, "n_corrections": 0, "log": []}
+{"seed": 300009, "shape": "box", "thickness_mm": 5, "families": ["push_fast"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 294, "n_corrections": 0, "log": []}
+{"seed": 300010, "shape": "box", "thickness_mm": 10, "families": [], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300011, "shape": "box", "thickness_mm": 2, "families": ["fast_lift"], "cond": "off", "success": true, "result": "success", "steps": 403, "n_corrections": 0, "log": []}
+{"seed": 300012, "shape": "box", "thickness_mm": 5, "families": ["push_lateral", "weak_grip"], "cond": "off", "success": true, "result": "success", "steps": 574, "n_corrections": 0, "log": []}
+{"seed": 300013, "shape": "box", "thickness_mm": 2, "families": ["pinch_shallow"], "cond": "off", "success": true, "result": "success", "steps": 417, "n_corrections": 0, "log": []}
+{"seed": 300014, "shape": "disk", "thickness_mm": 10, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300015, "shape": "disk", "thickness_mm": 10, "families": ["pinch_z"], "cond": "off", "success": true, "result": "success", "steps": 454, "n_corrections": 0, "log": []}
+{"seed": 300016, "shape": "disk", "thickness_mm": 5, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 379, "n_corrections": 0, "log": []}
+{"seed": 300017, "shape": "disk", "thickness_mm": 2, "families": ["push_fast", "pinch_shallow"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300018, "shape": "disk", "thickness_mm": 5, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 357, "n_corrections": 0, "log": []}
+{"seed": 300019, "shape": "disk", "thickness_mm": 5, "families": ["pinch_z", "pinch_shallow"], "cond": "off", "success": false, "result": "fail:close", "steps": 374, "n_corrections": 0, "log": []}
+{"seed": 300020, "shape": "disk", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 401, "n_corrections": 0, "log": []}
+{"seed": 300021, "shape": "box", "thickness_mm": 5, "families": ["push_lateral"], "cond": "off", "success": true, "result": "success", "steps": 463, "n_corrections": 0, "log": []}
+{"seed": 300022, "shape": "disk", "thickness_mm": 10, "families": [], "cond": "off", "success": true, "result": "success", "steps": 378, "n_corrections": 0, "log": []}
+{"seed": 300023, "shape": "box", "thickness_mm": 10, "families": [], "cond": "off", "success": true, "result": "success", "steps": 445, "n_corrections": 0, "log": []}
+{"seed": 300024, "shape": "box", "thickness_mm": 5, "families": ["pinch_shallow"], "cond": "off", "success": false, "result": "fail:close", "steps": 372, "n_corrections": 0, "log": []}
+{"seed": 300025, "shape": "box", "thickness_mm": 2, "families": ["push_far", "pinch_z"], "cond": "off", "success": false, "result": "fail:hold", "steps": 508, "n_corrections": 0, "log": []}
+{"seed": 300026, "shape": "box", "thickness_mm": 10, "families": [], "cond": "off", "success": true, "result": "success", "steps": 476, "n_corrections": 0, "log": []}
+{"seed": 300027, "shape": "box", "thickness_mm": 10, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 344, "n_corrections": 0, "log": []}
+{"seed": 300028, "shape": "disk", "thickness_mm": 10, "families": ["pinch_z"], "cond": "off", "success": true, "result": "success", "steps": 440, "n_corrections": 0, "log": []}
+{"seed": 300029, "shape": "box", "thickness_mm": 10, "families": ["push_fast"], "cond": "off", "success": true, "result": "success", "steps": 445, "n_corrections": 0, "log": []}
+{"seed": 300030, "shape": "disk", "thickness_mm": 5, "families": ["weak_grip"], "cond": "off", "success": true, "result": "success", "steps": 373, "n_corrections": 0, "log": []}
+{"seed": 300031, "shape": "box", "thickness_mm": 5, "families": ["fast_lift"], "cond": "off", "success": true, "result": "success", "steps": 403, "n_corrections": 0, "log": []}
+{"seed": 300032, "shape": "disk", "thickness_mm": 2, "families": ["weak_grip", "pinch_z"], "cond": "off", "success": true, "result": "success", "steps": 399, "n_corrections": 0, "log": []}
+{"seed": 300033, "shape": "disk", "thickness_mm": 5, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 302, "n_corrections": 0, "log": []}
+{"seed": 300034, "shape": "box", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 416, "n_corrections": 0, "log": []}
+{"seed": 300035, "shape": "disk", "thickness_mm": 2, "families": ["pinch_z"], "cond": "off", "success": false, "result": "fail:hold", "steps": 411, "n_corrections": 0, "log": []}
+{"seed": 300036, "shape": "disk", "thickness_mm": 5, "families": ["pinch_z"], "cond": "off", "success": true, "result": "success", "steps": 464, "n_corrections": 0, "log": []}
+{"seed": 300037, "shape": "disk", "thickness_mm": 10, "families": ["pinch_z"], "cond": "off", "success": false, "result": "fail:insert", "steps": 388, "n_corrections": 0, "log": []}
+{"seed": 300038, "shape": "box", "thickness_mm": 10, "families": ["fast_lift"], "cond": "off", "success": true, "result": "success", "steps": 455, "n_corrections": 0, "log": []}
+{"seed": 300039, "shape": "box", "thickness_mm": 10, "families": ["pinch_z"], "cond": "off", "success": true, "result": "success", "steps": 441, "n_corrections": 0, "log": []}
+{"seed": 300040, "shape": "box", "thickness_mm": 10, "families": ["pinch_z"], "cond": "off", "success": true, "result": "success", "steps": 483, "n_corrections": 0, "log": []}
+{"seed": 300041, "shape": "disk", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 446, "n_corrections": 0, "log": []}
+{"seed": 300042, "shape": "disk", "thickness_mm": 2, "families": ["pinch_x", "push_fast"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 384, "n_corrections": 0, "log": []}
+{"seed": 300043, "shape": "box", "thickness_mm": 2, "families": ["push_far", "pinch_x"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300044, "shape": "disk", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 468, "n_corrections": 0, "log": []}
+{"seed": 300045, "shape": "box", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 411, "n_corrections": 0, "log": []}
+{"seed": 300046, "shape": "box", "thickness_mm": 5, "families": [], "cond": "off", "success": true, "result": "success", "steps": 476, "n_corrections": 0, "log": []}
+{"seed": 300047, "shape": "box", "thickness_mm": 2, "families": ["push_lateral", "pinch_shallow"], "cond": "off", "success": true, "result": "success", "steps": 556, "n_corrections": 0, "log": []}
+{"seed": 300048, "shape": "box", "thickness_mm": 2, "families": ["pinch_z"], "cond": "off", "success": true, "result": "success", "steps": 400, "n_corrections": 0, "log": []}
+{"seed": 300049, "shape": "disk", "thickness_mm": 10, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 469, "n_corrections": 0, "log": []}
+{"seed": 300050, "shape": "disk", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 414, "n_corrections": 0, "log": []}
+{"seed": 300051, "shape": "disk", "thickness_mm": 2, "families": ["weak_grip", "pinch_shallow"], "cond": "off", "success": true, "result": "success", "steps": 387, "n_corrections": 0, "log": []}
+{"seed": 300052, "shape": "box", "thickness_mm": 10, "families": ["weak_grip"], "cond": "off", "success": true, "result": "success", "steps": 410, "n_corrections": 0, "log": []}
+{"seed": 300053, "shape": "box", "thickness_mm": 5, "families": ["weak_grip", "pinch_z"], "cond": "off", "success": true, "result": "success", "steps": 457, "n_corrections": 0, "log": []}
+{"seed": 300054, "shape": "disk", "thickness_mm": 10, "families": ["push_high", "pinch_z"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 356, "n_corrections": 0, "log": []}
+{"seed": 300055, "shape": "disk", "thickness_mm": 2, "families": ["pinch_shallow"], "cond": "off", "success": false, "result": "fail:hold", "steps": 461, "n_corrections": 0, "log": []}
+{"seed": 300056, "shape": "box", "thickness_mm": 2, "families": ["fast_lift"], "cond": "off", "success": true, "result": "success", "steps": 499, "n_corrections": 0, "log": []}
+{"seed": 300057, "shape": "box", "thickness_mm": 10, "families": ["pinch_z", "weak_grip"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300058, "shape": "disk", "thickness_mm": 5, "families": ["weak_grip"], "cond": "off", "success": true, "result": "success", "steps": 449, "n_corrections": 0, "log": []}
+{"seed": 300059, "shape": "disk", "thickness_mm": 10, "families": ["push_far"], "cond": "off", "success": true, "result": "success", "steps": 405, "n_corrections": 0, "log": []}
+{"seed": 300060, "shape": "disk", "thickness_mm": 10, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 295, "n_corrections": 0, "log": []}
+{"seed": 300061, "shape": "box", "thickness_mm": 2, "families": ["pinch_shallow"], "cond": "off", "success": true, "result": "success", "steps": 417, "n_corrections": 0, "log": []}
+{"seed": 300062, "shape": "disk", "thickness_mm": 2, "families": ["pinch_z"], "cond": "off", "success": false, "result": "fail:hold", "steps": 479, "n_corrections": 0, "log": []}
+{"seed": 300063, "shape": "box", "thickness_mm": 2, "families": ["pinch_shallow", "push_far"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300064, "shape": "disk", "thickness_mm": 2, "families": ["pinch_shallow"], "cond": "off", "success": false, "result": "fail:hold", "steps": 470, "n_corrections": 0, "log": []}
+{"seed": 300065, "shape": "disk", "thickness_mm": 5, "families": [], "cond": "off", "success": true, "result": "success", "steps": 432, "n_corrections": 0, "log": []}
+{"seed": 300066, "shape": "disk", "thickness_mm": 2, "families": ["pinch_shallow"], "cond": "off", "success": false, "result": "fail:hold", "steps": 418, "n_corrections": 0, "log": []}
+{"seed": 300067, "shape": "box", "thickness_mm": 5, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 573, "n_corrections": 0, "log": []}
+{"seed": 300068, "shape": "disk", "thickness_mm": 5, "families": [], "cond": "off", "success": true, "result": "success", "steps": 444, "n_corrections": 0, "log": []}
+{"seed": 300069, "shape": "disk", "thickness_mm": 10, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 388, "n_corrections": 0, "log": []}
+{"seed": 300070, "shape": "disk", "thickness_mm": 10, "families": [], "cond": "off", "success": true, "result": "success", "steps": 380, "n_corrections": 0, "log": []}
+{"seed": 300071, "shape": "disk", "thickness_mm": 2, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 395, "n_corrections": 0, "log": []}
+{"seed": 300072, "shape": "box", "thickness_mm": 5, "families": [], "cond": "off", "success": true, "result": "success", "steps": 458, "n_corrections": 0, "log": []}
+{"seed": 300073, "shape": "disk", "thickness_mm": 10, "families": ["push_far", "weak_grip"], "cond": "off", "success": true, "result": "success", "steps": 404, "n_corrections": 0, "log": []}
+{"seed": 300074, "shape": "box", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 420, "n_corrections": 0, "log": []}
+{"seed": 300075, "shape": "disk", "thickness_mm": 2, "families": ["pinch_shallow", "push_far"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300076, "shape": "box", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 422, "n_corrections": 0, "log": []}
+{"seed": 300077, "shape": "disk", "thickness_mm": 2, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 480, "n_corrections": 0, "log": []}
+{"seed": 300078, "shape": "disk", "thickness_mm": 2, "families": ["pinch_z"], "cond": "off", "success": false, "result": "safety:robot_table_force", "steps": 417, "n_corrections": 0, "log": []}
+{"seed": 300079, "shape": "disk", "thickness_mm": 5, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 296, "n_corrections": 0, "log": []}
+{"seed": 300080, "shape": "disk", "thickness_mm": 10, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 406, "n_corrections": 0, "log": []}
+{"seed": 300081, "shape": "box", "thickness_mm": 10, "families": ["pinch_x"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 342, "n_corrections": 0, "log": []}
+{"seed": 300082, "shape": "box", "thickness_mm": 10, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 457, "n_corrections": 0, "log": []}
+{"seed": 300083, "shape": "box", "thickness_mm": 2, "families": ["fast_lift"], "cond": "off", "success": true, "result": "success", "steps": 389, "n_corrections": 0, "log": []}
+{"seed": 300084, "shape": "disk", "thickness_mm": 2, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 394, "n_corrections": 0, "log": []}
+{"seed": 300085, "shape": "box", "thickness_mm": 5, "families": ["fast_lift"], "cond": "off", "success": true, "result": "success", "steps": 591, "n_corrections": 0, "log": []}
+{"seed": 300086, "shape": "box", "thickness_mm": 10, "families": ["pinch_z"], "cond": "off", "success": true, "result": "success", "steps": 456, "n_corrections": 0, "log": []}
+{"seed": 300087, "shape": "box", "thickness_mm": 5, "families": ["push_lateral"], "cond": "off", "success": true, "result": "success", "steps": 570, "n_corrections": 0, "log": []}
+{"seed": 300088, "shape": "disk", "thickness_mm": 10, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 229, "n_corrections": 0, "log": []}
+{"seed": 300089, "shape": "box", "thickness_mm": 5, "families": ["pinch_z"], "cond": "off", "success": true, "result": "success", "steps": 465, "n_corrections": 0, "log": []}
+{"seed": 300090, "shape": "box", "thickness_mm": 10, "families": ["pinch_shallow"], "cond": "off", "success": false, "result": "fail:close", "steps": 403, "n_corrections": 0, "log": []}
+{"seed": 300091, "shape": "disk", "thickness_mm": 5, "families": ["weak_grip"], "cond": "off", "success": true, "result": "success", "steps": 463, "n_corrections": 0, "log": []}
+{"seed": 300092, "shape": "disk", "thickness_mm": 2, "families": ["push_far", "push_high"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300093, "shape": "disk", "thickness_mm": 10, "families": ["push_far"], "cond": "off", "success": true, "result": "success", "steps": 394, "n_corrections": 0, "log": []}
+{"seed": 300094, "shape": "box", "thickness_mm": 2, "families": ["push_far"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300095, "shape": "box", "thickness_mm": 10, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 320, "n_corrections": 0, "log": []}
+{"seed": 300096, "shape": "disk", "thickness_mm": 10, "families": [], "cond": "off", "success": true, "result": "success", "steps": 445, "n_corrections": 0, "log": []}
+{"seed": 300097, "shape": "box", "thickness_mm": 10, "families": ["weak_grip"], "cond": "off", "success": false, "result": "fail:hold", "steps": 428, "n_corrections": 0, "log": []}
+{"seed": 300098, "shape": "box", "thickness_mm": 2, "families": ["pinch_z"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300099, "shape": "box", "thickness_mm": 2, "families": ["fast_lift"], "cond": "off", "success": true, "result": "success", "steps": 510, "n_corrections": 0, "log": []}
+{"seed": 300100, "shape": "box", "thickness_mm": 10, "families": ["pinch_x", "pinch_z"], "cond": "off", "success": false, "result": "fail:insert", "steps": 525, "n_corrections": 0, "log": []}
+{"seed": 300101, "shape": "disk", "thickness_mm": 2, "families": ["pinch_x"], "cond": "off", "success": false, "result": "fail:hold", "steps": 575, "n_corrections": 0, "log": []}
+{"seed": 300102, "shape": "disk", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 459, "n_corrections": 0, "log": []}
+{"seed": 300103, "shape": "disk", "thickness_mm": 10, "families": ["fast_lift", "weak_grip"], "cond": "off", "success": false, "result": "fail:hold", "steps": 477, "n_corrections": 0, "log": []}
+{"seed": 300104, "shape": "box", "thickness_mm": 2, "families": ["fast_lift"], "cond": "off", "success": true, "result": "success", "steps": 405, "n_corrections": 0, "log": []}
+{"seed": 300105, "shape": "box", "thickness_mm": 5, "families": ["push_fast"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 294, "n_corrections": 0, "log": []}
+{"seed": 300106, "shape": "box", "thickness_mm": 5, "families": ["pinch_x", "push_far"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300107, "shape": "disk", "thickness_mm": 10, "families": ["push_fast"], "cond": "off", "success": true, "result": "success", "steps": 392, "n_corrections": 0, "log": []}
+{"seed": 300108, "shape": "disk", "thickness_mm": 10, "families": ["push_high", "push_lateral"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 302, "n_corrections": 0, "log": []}
+{"seed": 300109, "shape": "disk", "thickness_mm": 10, "families": ["push_far"], "cond": "off", "success": true, "result": "success", "steps": 414, "n_corrections": 0, "log": []}
+{"seed": 300110, "shape": "box", "thickness_mm": 5, "families": ["pinch_x", "push_fast"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 311, "n_corrections": 0, "log": []}
+{"seed": 300111, "shape": "box", "thickness_mm": 2, "families": ["push_fast"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 386, "n_corrections": 0, "log": []}
+{"seed": 300112, "shape": "box", "thickness_mm": 10, "families": ["pinch_shallow", "push_far"], "cond": "off", "success": true, "result": "success", "steps": 490, "n_corrections": 0, "log": []}
+{"seed": 300113, "shape": "box", "thickness_mm": 10, "families": [], "cond": "off", "success": true, "result": "success", "steps": 463, "n_corrections": 0, "log": []}
+{"seed": 300114, "shape": "disk", "thickness_mm": 5, "families": [], "cond": "off", "success": true, "result": "success", "steps": 379, "n_corrections": 0, "log": []}
+{"seed": 300115, "shape": "box", "thickness_mm": 2, "families": ["fast_lift", "pinch_z"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300116, "shape": "box", "thickness_mm": 10, "families": ["push_high", "push_lateral"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 331, "n_corrections": 0, "log": []}
+{"seed": 300117, "shape": "disk", "thickness_mm": 2, "families": ["pinch_shallow"], "cond": "off", "success": true, "result": "success", "steps": 396, "n_corrections": 0, "log": []}
+{"seed": 300118, "shape": "disk", "thickness_mm": 5, "families": ["push_lateral"], "cond": "off", "success": true, "result": "success", "steps": 434, "n_corrections": 0, "log": []}
+{"seed": 300119, "shape": "box", "thickness_mm": 2, "families": ["push_far", "weak_grip"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300120, "shape": "box", "thickness_mm": 2, "families": ["pinch_z", "push_lateral"], "cond": "off", "success": false, "result": "fail:hold", "steps": 440, "n_corrections": 0, "log": []}
+{"seed": 300121, "shape": "disk", "thickness_mm": 5, "families": ["push_high", "pinch_x"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 228, "n_corrections": 0, "log": []}
+{"seed": 300122, "shape": "disk", "thickness_mm": 10, "families": ["push_fast"], "cond": "off", "success": true, "result": "success", "steps": 425, "n_corrections": 0, "log": []}
+{"seed": 300123, "shape": "disk", "thickness_mm": 5, "families": ["pinch_shallow", "push_high"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 418, "n_corrections": 0, "log": []}
+{"seed": 300124, "shape": "box", "thickness_mm": 5, "families": [], "cond": "off", "success": true, "result": "success", "steps": 467, "n_corrections": 0, "log": []}
+{"seed": 300125, "shape": "disk", "thickness_mm": 5, "families": ["pinch_x", "push_high"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300126, "shape": "disk", "thickness_mm": 5, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 454, "n_corrections": 0, "log": []}
+{"seed": 300127, "shape": "box", "thickness_mm": 10, "families": ["push_far"], "cond": "off", "success": true, "result": "success", "steps": 459, "n_corrections": 0, "log": []}
+{"seed": 300128, "shape": "disk", "thickness_mm": 5, "families": ["push_fast"], "cond": "off", "success": true, "result": "success", "steps": 497, "n_corrections": 0, "log": []}
+{"seed": 300129, "shape": "box", "thickness_mm": 5, "families": ["push_lateral", "push_fast"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 315, "n_corrections": 0, "log": []}
+{"seed": 300130, "shape": "box", "thickness_mm": 10, "families": ["push_fast"], "cond": "off", "success": true, "result": "success", "steps": 428, "n_corrections": 0, "log": []}
+{"seed": 300131, "shape": "box", "thickness_mm": 5, "families": ["pinch_z"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300132, "shape": "disk", "thickness_mm": 10, "families": [], "cond": "off", "success": true, "result": "success", "steps": 459, "n_corrections": 0, "log": []}
+{"seed": 300133, "shape": "box", "thickness_mm": 10, "families": [], "cond": "off", "success": true, "result": "success", "steps": 460, "n_corrections": 0, "log": []}
+{"seed": 300134, "shape": "disk", "thickness_mm": 10, "families": ["push_lateral"], "cond": "off", "success": true, "result": "success", "steps": 496, "n_corrections": 0, "log": []}
+{"seed": 300135, "shape": "disk", "thickness_mm": 10, "families": [], "cond": "off", "success": true, "result": "success", "steps": 457, "n_corrections": 0, "log": []}
+{"seed": 300136, "shape": "box", "thickness_mm": 10, "families": ["weak_grip"], "cond": "off", "success": false, "result": "fail:hold", "steps": 475, "n_corrections": 0, "log": []}
+{"seed": 300137, "shape": "disk", "thickness_mm": 2, "families": ["push_far"], "cond": "off", "success": true, "result": "success", "steps": 425, "n_corrections": 0, "log": []}
+{"seed": 300138, "shape": "box", "thickness_mm": 10, "families": ["fast_lift"], "cond": "off", "success": true, "result": "success", "steps": 468, "n_corrections": 0, "log": []}
+{"seed": 300139, "shape": "disk", "thickness_mm": 2, "families": ["fast_lift", "push_lateral"], "cond": "off", "success": true, "result": "success", "steps": 455, "n_corrections": 0, "log": []}
+{"seed": 300140, "shape": "box", "thickness_mm": 2, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 406, "n_corrections": 0, "log": []}
+{"seed": 300141, "shape": "box", "thickness_mm": 2, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300142, "shape": "disk", "thickness_mm": 2, "families": ["fast_lift", "push_far"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300143, "shape": "disk", "thickness_mm": 2, "families": ["fast_lift", "push_far"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300144, "shape": "box", "thickness_mm": 2, "families": ["pinch_shallow"], "cond": "off", "success": true, "result": "success", "steps": 388, "n_corrections": 0, "log": []}
+{"seed": 300145, "shape": "disk", "thickness_mm": 5, "families": ["push_far"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300146, "shape": "disk", "thickness_mm": 10, "families": ["push_lateral"], "cond": "off", "success": true, "result": "success", "steps": 498, "n_corrections": 0, "log": []}
+{"seed": 300147, "shape": "disk", "thickness_mm": 5, "families": [], "cond": "off", "success": true, "result": "success", "steps": 458, "n_corrections": 0, "log": []}
+{"seed": 300148, "shape": "box", "thickness_mm": 10, "families": [], "cond": "off", "success": true, "result": "success", "steps": 458, "n_corrections": 0, "log": []}
+{"seed": 300149, "shape": "box", "thickness_mm": 5, "families": [], "cond": "off", "success": true, "result": "success", "steps": 455, "n_corrections": 0, "log": []}
+{"seed": 300150, "shape": "disk", "thickness_mm": 2, "families": ["pinch_z", "push_lateral"], "cond": "off", "success": true, "result": "success", "steps": 506, "n_corrections": 0, "log": []}
+{"seed": 300151, "shape": "box", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 423, "n_corrections": 0, "log": []}
+{"seed": 300152, "shape": "box", "thickness_mm": 2, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300153, "shape": "disk", "thickness_mm": 2, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300154, "shape": "box", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 481, "n_corrections": 0, "log": []}
+{"seed": 300155, "shape": "disk", "thickness_mm": 2, "families": ["push_far"], "cond": "off", "success": true, "result": "success", "steps": 407, "n_corrections": 0, "log": []}
+{"seed": 300156, "shape": "box", "thickness_mm": 2, "families": ["push_far", "push_lateral"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300157, "shape": "box", "thickness_mm": 10, "families": ["pinch_z"], "cond": "off", "success": true, "result": "success", "steps": 452, "n_corrections": 0, "log": []}
+{"seed": 300158, "shape": "box", "thickness_mm": 2, "families": ["pinch_z"], "cond": "off", "success": true, "result": "success", "steps": 393, "n_corrections": 0, "log": []}
+{"seed": 300159, "shape": "box", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 413, "n_corrections": 0, "log": []}
+{"seed": 300160, "shape": "box", "thickness_mm": 5, "families": [], "cond": "off", "success": true, "result": "success", "steps": 412, "n_corrections": 0, "log": []}
+{"seed": 300161, "shape": "disk", "thickness_mm": 5, "families": ["weak_grip", "push_high"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300162, "shape": "disk", "thickness_mm": 10, "families": ["pinch_shallow", "pinch_z"], "cond": "off", "success": false, "result": "fail:close", "steps": 387, "n_corrections": 0, "log": []}
+{"seed": 300163, "shape": "disk", "thickness_mm": 10, "families": ["push_high", "push_far"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300164, "shape": "box", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 424, "n_corrections": 0, "log": []}
+{"seed": 300165, "shape": "disk", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 513, "n_corrections": 0, "log": []}
+{"seed": 300166, "shape": "disk", "thickness_mm": 10, "families": [], "cond": "off", "success": true, "result": "success", "steps": 457, "n_corrections": 0, "log": []}
+{"seed": 300167, "shape": "box", "thickness_mm": 5, "families": ["fast_lift", "push_fast"], "cond": "off", "success": true, "result": "success", "steps": 396, "n_corrections": 0, "log": []}
+{"seed": 300168, "shape": "disk", "thickness_mm": 5, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 426, "n_corrections": 0, "log": []}
+{"seed": 300169, "shape": "box", "thickness_mm": 5, "families": [], "cond": "off", "success": true, "result": "success", "steps": 513, "n_corrections": 0, "log": []}
+{"seed": 300170, "shape": "disk", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 520, "n_corrections": 0, "log": []}
+{"seed": 300171, "shape": "box", "thickness_mm": 5, "families": ["push_lateral"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 315, "n_corrections": 0, "log": []}
+{"seed": 300172, "shape": "box", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 415, "n_corrections": 0, "log": []}
+{"seed": 300173, "shape": "box", "thickness_mm": 2, "families": ["push_lateral", "pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 399, "n_corrections": 0, "log": []}
+{"seed": 300174, "shape": "box", "thickness_mm": 10, "families": ["fast_lift", "pinch_z"], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300175, "shape": "disk", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 387, "n_corrections": 0, "log": []}
+{"seed": 300176, "shape": "box", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 406, "n_corrections": 0, "log": []}
+{"seed": 300177, "shape": "box", "thickness_mm": 10, "families": ["push_fast", "pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 488, "n_corrections": 0, "log": []}
+{"seed": 300178, "shape": "disk", "thickness_mm": 2, "families": ["push_lateral", "pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 619, "n_corrections": 0, "log": []}
+{"seed": 300179, "shape": "box", "thickness_mm": 5, "families": [], "cond": "off", "success": true, "result": "success", "steps": 438, "n_corrections": 0, "log": []}
+{"seed": 300180, "shape": "box", "thickness_mm": 10, "families": [], "cond": "off", "success": true, "result": "success", "steps": 456, "n_corrections": 0, "log": []}
+{"seed": 300181, "shape": "disk", "thickness_mm": 10, "families": ["weak_grip"], "cond": "off", "success": false, "result": "fail:hold", "steps": 418, "n_corrections": 0, "log": []}
+{"seed": 300182, "shape": "box", "thickness_mm": 5, "families": [], "cond": "off", "success": false, "result": "fail:push_timeout", "steps": 450, "n_corrections": 0, "log": []}
+{"seed": 300183, "shape": "box", "thickness_mm": 5, "families": ["push_high"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 351, "n_corrections": 0, "log": []}
+{"seed": 300184, "shape": "box", "thickness_mm": 5, "families": ["pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 555, "n_corrections": 0, "log": []}
+{"seed": 300185, "shape": "disk", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 391, "n_corrections": 0, "log": []}
+{"seed": 300186, "shape": "disk", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 472, "n_corrections": 0, "log": []}
+{"seed": 300187, "shape": "disk", "thickness_mm": 2, "families": [], "cond": "off", "success": false, "result": "fail:hold", "steps": 416, "n_corrections": 0, "log": []}
+{"seed": 300188, "shape": "box", "thickness_mm": 10, "families": ["push_lateral"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 327, "n_corrections": 0, "log": []}
+{"seed": 300189, "shape": "box", "thickness_mm": 2, "families": ["pinch_shallow"], "cond": "off", "success": true, "result": "success", "steps": 391, "n_corrections": 0, "log": []}
+{"seed": 300190, "shape": "disk", "thickness_mm": 2, "families": ["fast_lift", "pinch_x"], "cond": "off", "success": true, "result": "success", "steps": 497, "n_corrections": 0, "log": []}
+{"seed": 300191, "shape": "disk", "thickness_mm": 2, "families": ["pinch_z"], "cond": "off", "success": false, "result": "fail:hold", "steps": 482, "n_corrections": 0, "log": []}
+{"seed": 300192, "shape": "disk", "thickness_mm": 5, "families": ["weak_grip"], "cond": "off", "success": true, "result": "success", "steps": 377, "n_corrections": 0, "log": []}
+{"seed": 300193, "shape": "disk", "thickness_mm": 10, "families": ["fast_lift"], "cond": "off", "success": true, "result": "success", "steps": 384, "n_corrections": 0, "log": []}
+{"seed": 300194, "shape": "disk", "thickness_mm": 5, "families": [], "cond": "off", "success": true, "result": "success", "steps": 376, "n_corrections": 0, "log": []}
+{"seed": 300195, "shape": "box", "thickness_mm": 10, "families": ["fast_lift", "weak_grip"], "cond": "off", "success": true, "result": "success", "steps": 503, "n_corrections": 0, "log": []}
+{"seed": 300196, "shape": "box", "thickness_mm": 2, "families": ["push_fast"], "cond": "off", "success": false, "result": "fail:push_verify_failed", "steps": 386, "n_corrections": 0, "log": []}
+{"seed": 300197, "shape": "box", "thickness_mm": 2, "families": [], "cond": "off", "success": true, "result": "success", "steps": 411, "n_corrections": 0, "log": []}
+{"seed": 300198, "shape": "box", "thickness_mm": 5, "families": ["fast_lift"], "cond": "off", "success": true, "result": "success", "steps": 389, "n_corrections": 0, "log": []}
+{"seed": 300199, "shape": "disk", "thickness_mm": 10, "families": [], "cond": "off", "success": true, "result": "success", "steps": 394, "n_corrections": 0, "log": []}

@@ -99,7 +99,26 @@ class StrategyFSM:
         self.done = False
         self.result = None          # success | fail:<neden> | safety:<neden>
         self.retreating = False
+        self.on_fail = None         # callable(fsm, state_name, reason) -> bool; True = a correction installed a new generator
         self._advance()
+
+    def jump(self, idx, pre=None):
+        """Phase 6: continue from state `idx` (optionally after the motion generator `pre`)."""
+        self.idx, self.steps_in_state = idx, 0
+        fn = self.states[idx][1]
+
+        def chain():
+            if pre is not None:
+                yield from pre
+            return (yield from fn(self.ctx))
+        self.gen = chain()
+        self.on_event("state_enter", state=self.states[idx][0], recovery=True)
+
+    def finish(self, result):
+        self._finish(result)
+
+    def _recover(self, name, reason):
+        return bool(self.on_fail and not self.retreating and self.on_fail(self, name, reason))
 
     def _advance(self):
         self.idx += 1
@@ -130,6 +149,11 @@ class StrategyFSM:
         while True:
             self.steps_in_state += 1
             if not self.retreating and self.steps_in_state > self.ctx.cfg.control.state_timeout * 3:
+                if self._recover(name, f"{name}_timeout"):
+                    if self.done:
+                        return None
+                    name = self.states[self.idx][0]
+                    continue
                 self._finish(f"fail:{name}_timeout")
                 return None
             try:
@@ -145,7 +169,13 @@ class StrategyFSM:
                 self.on_event("state_exit", state=name, ok=ok, **{k: v for k, v in self.ctx.info.items()
                                                                   if isinstance(v, (int, float, str, bool))})
                 if not ok:
-                    self._finish(f"fail:{self.ctx.info.pop('fail_reason', name)}")
+                    reason = self.ctx.info.pop("fail_reason", name)
+                    if self._recover(name, reason):
+                        if self.done:
+                            return None
+                        name = self.states[self.idx][0]
+                        continue
+                    self._finish(f"fail:{reason}")
                     return None
                 self._advance()
                 if self.done:

@@ -15,6 +15,8 @@ Tus: q / ESC = cik, bosluk = duraklat/devam, n = sonraki bolum.
   python run_live.py --no-panel --camera sideview                                  # yalniz robosuite penceresi
   python run_live.py --perception noisy_depth --perturb --monitor both --episodes 20 --seed 300000
       # Faz 5: kontrol bilerek bozulur (--perturb), hata izleyicileri canli calisir (kural + ogrenilmis), panelde tahmin ve alarm
+  python run_live.py --perception noisy_depth --perturb --monitor learned --recovery --episodes 20 --seed 300000
+      # Faz 6: ayni, ama izleyici alarmi/primitif hatasi duzeltme baslatir (--recovery yoksa yalniz izlenir, duzeltme yok)
 """
 import argparse
 import os
@@ -37,6 +39,7 @@ p.add_argument("--raw", action="store_true", help="panelde ham algiyi da ciz (ki
 p.add_argument("--panel-every", type=int, default=4, help="panel kac adimda bir guncellensin")
 p.add_argument("--monitor", default="none", choices=["none", "rule", "learned", "both"], help="Faz 5 hata izleyicisi")
 p.add_argument("--monitor-model", default="data/monitor/gru.pt")
+p.add_argument("--recovery", action="store_true", help="Faz 6: kapali cevrim duzeltme (izleyici --monitor ile secilir; none = yalniz primitif hatalari)")
 p.add_argument("--confirm", type=int, default=5, help="alarm icin ayni sinifin ardisik adim sayisi")
 p.add_argument("--perturb", action="store_true", help="Faz 4 bozucularini uygula (hata uretir); --p-nominal ile bozulmayan oran")
 p.add_argument("--p-nominal", type=float, default=0.25)
@@ -57,6 +60,7 @@ import mujoco.viewer
 from thinobj.config import load_config
 from thinobj.control.arm import ArmController
 from thinobj.control.fsm import Ctx, StrategyFSM
+from thinobj.control.recovery import make_fsm
 from thinobj.experiments.runner import make_env
 from thinobj.perception.depth import DepthCfg, PerceptionError, camera_pose, perceive_depth
 from thinobj.perception.state import oracle_state
@@ -73,8 +77,10 @@ if a.mask == "rgb":
     ov.append("perception.mask_source=rgb")
 if a.no_object_texture:
     ov.append("env.thin.object_texture=false")
-if a.perturb or a.monitor != "none":
-    ov.append("ablation.recovery_on=false")           # failures are observed, not corrected (Phase 6 adds correction)
+ov.append(f"ablation.recovery_on={'true' if a.recovery else 'false'}")     # without --recovery failures are observed, not corrected
+if a.recovery:
+    ov += [f"ablation.monitor={'none' if a.monitor == 'none' else a.monitor}", f"recovery.confirm={a.confirm}",
+           f"recovery.model={a.monitor_model}"]
 cfg = load_config(a.config, ov + a.overrides)
 env = make_env(cfg, render=False)
 PW, PH = 640, 480
@@ -133,6 +139,9 @@ def panel(ctx, step, name, rng):
         st = mstate[k]
         al = f"  ALARM {CLASSES[st['alarm'][1]]} @{st['alarm'][0]}" if st["alarm"] else ""
         txt.append(f"izleyici {k}: {CLASSES[st['cur']]}{al}")
+    cl = getattr(fsm_ref[0], "log", []) if fsm_ref else []
+    if cl:
+        txt.append(f"duzeltme x{len(cl)}: {cl[-1]['type']} -> {cl[-1]['action']}")
     if ctx._state is not None:
         txt.append("kalinlik tahmin %.2f mm (gercek %.2f)  konum hata %.1f mm" % (
             ctx._state.thickness * 1e3, o.thickness * 1e3, np.linalg.norm(ctx._state.pos[:2] - o.pos[:2]) * 1e3))
@@ -147,6 +156,7 @@ def panel(ctx, step, name, rng):
 
 
 monitors = {}
+fsm_ref = []
 if a.monitor in ("rule", "both"):
     from thinobj.monitor.rules import RuleMonitor
     monitors["rule"] = RuleMonitor()
@@ -188,7 +198,9 @@ try:
         obs = env.reset()
         arm = ArmController(env, cfg)
         ctx = Ctx(env, cfg, arm, obs, seed=seed)
-        fsm = StrategyFSM(ctx, cfg.control.strategy)
+        fsm = make_fsm(ctx, cfg.control.strategy)
+        shown = 0
+        fsm_ref[:] = [fsm]
         rng = np.random.default_rng(seed + 1000)
         rec = StepRecorder(env, cfg) if monitors else None
         monitor_reset()
@@ -216,6 +228,9 @@ try:
                 obs, *_ = env.step(act)
                 ctx.obs = obs
                 steps += 1
+                for l in getattr(fsm, "log", [])[shown:]:
+                    print(f"  >> CORRECTION step {steps}: {l['type']} ({l['source']}) -> {l['action']}", flush=True)
+                shown = len(getattr(fsm, "log", []))
                 if monitors:
                     monitor_step(rec.record(obs, act, ph, ctx._state, ctx.fresh)[0], steps)
                 viewer.sync()

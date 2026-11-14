@@ -10,7 +10,7 @@ import yaml
 # Ablasyon anahtarlari icin gecerli degerler
 CHOICES = {
     "perception": ("oracle", "noisy_depth", "stereo"),
-    "monitor": ("rule", "learned"),
+    "monitor": ("none", "rule", "learned"),
     "planner": ("rule", "vlm"),
 }
 
@@ -120,6 +120,19 @@ class PerturbCfg:
 
 
 @dataclass
+class RecoveryCfg:
+    """Phase 6: closed-loop correction (used when ablation.recovery_on; the monitor is chosen by ablation.monitor)."""
+    confirm: int = 5                   # steps the same failure class must be predicted before the alarm acts
+    max_per_type: int = 2              # correction attempts per failure type
+    max_total: int = 4                 # correction attempts per episode
+    replans: int = 1                   # full restarts (all execution parameters nominal) once the budget is spent
+    cooldown: int = 30                 # steps after a correction during which alarms are ignored
+    model: str = "data/monitor/gru.pt" # ablation.monitor=learned: weights
+    gate_stale: int = 5
+    abort_on_overshoot: bool = False   # monitor `overshoot` alarm ends the episode (default: only flag it; a false alarm would kill a success)
+
+
+@dataclass
 class EnvCfg:
     task: str = "ThinLift"             # ThinLift | Lift (eski)
     thin: ThinCfg = field(default_factory=ThinCfg)
@@ -170,6 +183,7 @@ class Config:
     ablation: AblationCfg = field(default_factory=AblationCfg)
     perception: PerceptionCfg = field(default_factory=PerceptionCfg)
     perturb: PerturbCfg = field(default_factory=PerturbCfg)
+    recovery: RecoveryCfg = field(default_factory=RecoveryCfg)
     log: LogCfg = field(default_factory=LogCfg)
 
     def to_dict(self) -> dict:
