@@ -142,6 +142,7 @@ Faz 0–7 tam sistemi kurar, Faz 8 onu değerlendirir. Her faz bir öncekinin ç
 
 - [ ] Temel yöntemleri çalıştır: FlatLab Slide benzeri kenara itme, açık döngü sistem, kural tabanlı planlayıcı
 - [ ] DexDiff benzeri açık döngü karşılaştırmasını belirle: kendi sistemimizin düzeltmesiz sürümü mi, yeniden eğitilmiş diffusion policy mi?
+- [ ] Öğrenilmiş uçtan uca temel yöntem: oracle demolarıyla küçük bir ACT / diffusion policy eğit (LeRobot, 4 GB VRAM'e sığar) ve modüler sistemle karşılaştır. OpenVLA / π0 sıfır atış denemesi isteğe bağlı (4 GB'a sığmaz, bulut GPU gerekir; yalnızca negatif sonuç olarak raporlanır)
 - [ ] Ablasyonları ayar anahtarlarıyla çalıştır:
   - Düzeltme yok
   - Tork veya gripper açıklığı yok

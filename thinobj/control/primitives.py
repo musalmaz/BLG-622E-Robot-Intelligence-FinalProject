@@ -68,6 +68,8 @@ def overhang_goal(c, s) -> float:
         return c.overhang_target
     half = s.back_extent()                       # merkezden +y ucuna mesafe
     cap = half - c.overhang_max_com              # bundan fazlasinda agirlik merkezi kenari asar
+    if c.overhang_mode == "feedback":            # parametresiz: kavramaya yetecek tasma, agirlik merkezi payi SERT kisit
+        return float(min(c.overhang_grip, cap))
     return float(min(max(c.overhang_min, c.overhang_frac * half), cap))
 
 

@@ -74,8 +74,8 @@ class ClosedLoopFSM:
     """Drop-in for StrategyFSM (step(), idx, done, result, states). Needs no change in the caller loop: the previous step's
     observation/action are recorded at the start of the next `step()` (ctx.obs is updated by the caller after env.step)."""
 
-    def __init__(self, ctx, strategy, monitor=None, on_event=lambda *a, **k: None):
-        self.ctx, self.monitor = ctx, monitor
+    def __init__(self, ctx, strategy, monitor=None, on_event=lambda *a, **k: None, replanner=None):
+        self.ctx, self.monitor, self.replanner = ctx, monitor, replanner
         self.inner = StrategyFSM(ctx, strategy, on_event)
         self.inner.on_fail = self._on_fail
         rc = ctx.cfg.recovery
@@ -162,6 +162,10 @@ class ClosedLoopFSM:
             self.replans += 1
             self.log.append(dict(step=self.t, type=ftype, source=source, action="replan"))
             self.ctx.cfg.perturb = PerturbCfg()
+            if self.replanner is not None:                      # Phase 7: the high-level planner may pick another strategy
+                p = self.replanner.replan(ftype)
+                if p is not None:
+                    self.log[-1]["strategy"] = p.strategy
             self.inner.jump(PH_PUSH, retreat_push(self.ctx) if self.ctx.obs is not None else None)
             self.counts, self.total = {}, 0
             self._reset_monitor()
@@ -197,8 +201,9 @@ def make_monitor(cfg):
 RULE_PARAMS = dict(behind=0.03, sweep=0.0, moved=0.004, n_sweeps=2, n_lost=10, miss_margin=0.0, gf_margin=0.003)
 
 
-def make_fsm(ctx, strategy, on_event=lambda *a, **k: None):
-    """StrategyFSM when ablation.recovery_on is false, ClosedLoopFSM otherwise."""
+def make_fsm(ctx, strategy, on_event=lambda *a, **k: None, replanner=None):
+    """StrategyFSM when ablation.recovery_on is false, ClosedLoopFSM otherwise. `replanner` (Phase 7): on the closed-loop `replan` the
+    high-level planner is asked for a new strategy."""
     if not ctx.cfg.ablation.recovery_on:
         return StrategyFSM(ctx, strategy, on_event)
-    return ClosedLoopFSM(ctx, strategy, make_monitor(ctx.cfg), on_event)
+    return ClosedLoopFSM(ctx, strategy, make_monitor(ctx.cfg), on_event, replanner)

@@ -84,14 +84,15 @@ class ControlCfg:
     transit_dz: float = 0.04           # masa uzerinde yanal hareket yuksekligi (uc islevci, masadan, m)
     rot_dz: float = 0.15               # masa disinda yonelim degistirme yuksekligi (masadan, m)
     push_height: float = 0.0099        # itme: uc islevci z = masa + bu
-    overhang_mode: str = "fixed"       # fixed | adaptive
+    overhang_mode: str = "fixed"       # fixed | adaptive | feedback (Faz 7b: hedef = min(overhang_grip, agirlik merkezi siniri))
     overhang_target: float = 0.014     # fixed: nesnenin masa kenarindan tasma hedefi (m)
     overhang_min: float = 0.010        # adaptive: gripper'in kavrayabilmesi icin asgari tasma (m)
+    overhang_grip: float = 0.014       # feedback: kavramaya yetecek tasma (m), kavrayici ped derinligi
     overhang_frac: float = 0.5         # adaptive: hedef = frac * (agirlik merkezinden en uc noktaya mesafe)
     push_retries: int = 4              # algi modu: itme sonrasi dogrulama basarisizsa en fazla bu kadar yeniden it
     push_min_travel: float = 0.015         # it-bak: her itmede iticinin en az ilerleyecegi yol (m)
     push_follow_offset_thin: float = 0.007 # it-bak: ince nesnede (nesne merkezi y - itici y); itici ustten surtunerek tasir (sd ~5 mm). Kalinda: back_extent + temas payi
-    thin_threshold: float = 0.0035         # ince/kalin ayrimi (m)
+    thin_threshold: float = 0.0035         # ince/kalin ayrimi (m). NOT: gurultulu derinlik olcumu +0.46 mm sapmali, 3 mm sinifi 3.46-3.52 olculur (esigin uzerinde); 4.0 mm denendi, 3 mm basarisini DEGISTIRMEDI (docs/faz7_notlar.md)
     push_gain: float = 0.9             # it-bak: kalan tasmanin bu orani kadar ilerle (asiri itmeyi onler)
     verify_frac: float = 0.8           # dogrulamada olculen tasma >= verify_frac * hedef olmali
     overhang_max_com: float = 0.002    # agirlik merkezi kenarin bu kadar iceride kalmali
@@ -130,6 +131,19 @@ class RecoveryCfg:
     model: str = "data/monitor/gru.pt" # ablation.monitor=learned: weights
     gate_stale: int = 5
     abort_on_overshoot: bool = False   # monitor `overshoot` alarm ends the episode (default: only flag it; a false alarm would kill a success)
+
+
+@dataclass
+class PlannerCfg:
+    """Phase 7: high-level planner (ablation.planner = rule | vlm)."""
+    mode: str = "library"              # library (3 named strategies) | frac (continuous overhang fraction)
+    backend: str = "ollama"            # ollama (local, no key) | anthropic (ANTHROPIC_API_KEY)
+    model: str = "gemma3:latest"       # ollama: gemma3:latest | qwen2.5vl:3b ; anthropic: claude-sonnet-5-5
+    ollama_gpu_layers: int = 0         # 0 = CPU only (the simulator uses the 4 GB GPU); None = Ollama default
+    use_image: bool = True             # send the scene image; false = measurements only
+    cache_dir: str = "results/faz7/vlm_cache"
+    timeout: float = 30.0
+    replan_on_failure: bool = True     # the closed-loop `replan` asks the planner for a (possibly different) strategy
 
 
 @dataclass
@@ -184,6 +198,7 @@ class Config:
     perception: PerceptionCfg = field(default_factory=PerceptionCfg)
     perturb: PerturbCfg = field(default_factory=PerturbCfg)
     recovery: RecoveryCfg = field(default_factory=RecoveryCfg)
+    planner: PlannerCfg = field(default_factory=PlannerCfg)
     log: LogCfg = field(default_factory=LogCfg)
 
     def to_dict(self) -> dict:
