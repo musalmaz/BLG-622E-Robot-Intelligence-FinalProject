@@ -12,6 +12,6 @@ run() {  # out-name, args...
 }
 run grip_seen   --grips 8 10 12 14 16 20 --n 15 --thick 2 5 10
 run grip_unseen --grips 8 10 12 14 16 20 --n 15 --thick 2 5 10 --scale 1.2 1.35
-run noisy_grip_seen --grips 10 14 20 --n 15 --thick 2 5 10 --perception noisy_depth
-run noisy_frac_seen --fracs 0.4 0.5 0.6 --n 15 --thick 2 5 10 --perception noisy_depth
+run noisy_grip_seen --grips 10 14 20 --n 15 --thick 2 3 5 10 --perception noisy_depth
+run noisy_frac_seen --fracs 0.4 0.5 0.6 --n 15 --thick 2 3 5 10 --perception noisy_depth
 date > results/faz7/finished_grip.txt

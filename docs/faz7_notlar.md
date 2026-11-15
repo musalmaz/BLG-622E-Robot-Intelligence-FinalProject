@@ -30,46 +30,45 @@ Görülmeyen boyut (1,2–1,35): 0,3→82, 0,4→85, 0,5→87, 0,6→87, 0,7→8
 - Başarı bölgesi geniş bir plato (0,3–0,6). Seçimin önemli olduğu yer uçlar: kalın kutuda yüksek `frac` çöker (10 mm, 0,8: 3/15; ağırlık merkezi kenarı aşar); ince diskte düşük `frac` yetmez (2 mm, 0,3: 6/15 görülen, 7/15 görülmeyen).
 - Fiziksel okuma: ince nesne → kavrama için yeterli taşma; kalın nesne → ağırlık merkezi payı. `frac` ağırlık merkezi uzaklığını **dolaylı** ayarlar: taşma = `frac × half` (`half` = merkezden kenara bakan uca mesafe), taşma hedefine ulaşınca ağırlık merkezi kenarın `(1−frac)·half` kadar içinde kalır; üst sınır `half − 2 mm`.
 
-## Deney 3: planlayıcı karşılaştırması (tam sistem)
-Gürültülü derinlik + öğrenilmiş izleyici + kapalı çevrim + planlayıcı. Tohum 600000+, 2/3/5/7/10 mm, kutu+disk. Kural/sabit koşullar 200, VLM koşulları 100 bölüm (aynı tohumların alt kümesi); tablo ortak 100 bölüm üzerinde, eşleştirilmiş (`results/faz7/summary.md`).
+## Deney 3: planlayıcı karşılaştırması (tam sistem, `thin_threshold` = 2,5 mm)
+Gürültülü derinlik + öğrenilmiş izleyici + kapalı çevrim + planlayıcı. Tohum 600000+, 2/3/5/7/10 mm, kutu+disk, her koşul 100 eşleştirilmiş bölüm (hücre başına 10; `results/faz7/summary.md`). Eski sonuçlar (`thin_threshold` = 3,5 mm) `results/faz7/old_thr35/` altında. Bu tablo 3 mm düzeltmesinden sonra aynı tohumlarla yeniden koşuldu.
 
-| koşul | başarı | ilk strateji = oracle referansı | karar gecikmesi |
-|---|---|---|---|
-| best (oracle tablosu) | 78% | 100% | – |
-| sabit shallow | 79% | 40% | – |
-| sabit frac 0,5 | 78% | – | – |
-| rule (şekil kuralı) | 79% | 90% | ~0 |
-| rule_frac (kalınlık kuralı: <3,5 mm → 0,6, aksi 0,5) | 74% | – | ~0 |
-| gemma3 (kütüphane, görüntülü / görüntüsüz) | 73% / 75% | 60% / 55% | 31 / 9 sn |
-| qwen2.5-vl 3B (kütüphane, görüntülü) | 73% | 60% | 37 sn |
-| gemma3 (sürekli, görüntülü / görüntüsüz) | 73% / 74% | – | 31 / 8 sn |
-| qwen2.5-vl 3B (sürekli, görüntülü) | 73% | – | 38 sn |
+| koşul | başarı (yeni) | eski (3,5 mm) | ilk strateji = oracle referansı | karar gecikmesi |
+|---|---|---|---|---|
+| best (oracle tablosu) | 95% | 78% | 100% | – |
+| sabit shallow | 92% | 79% | 40% | – |
+| sabit frac 0,5 | 93% | 78% | – | – |
+| rule (şekil kuralı) | 96% | 79% | 90% | ~0 |
+| rule_frac (kalınlık kuralı: <3,5 mm → 0,6, aksi 0,5) | 89% | 74% | – | ~0 |
+| gemma3 (kütüphane, görüntülü / görüntüsüz) | 91% / 92% | 73% / 75% | 60% / 55% | 31 / 9 sn |
+| qwen2.5-vl 3B (kütüphane, görüntülü) | 91% | 73% | 60% | 38 sn |
+| gemma3 (sürekli, görüntülü / görüntüsüz) | 89% / 91% | 73% / 74% | – | 31 / 8 sn |
+| qwen2.5-vl 3B (sürekli, görüntülü) | 90% | 73% | – | 38 sn |
 
-Gecikmeler CPU'da, medyan.
+Gecikmeler CPU'da, medyan. Yeniden planlama oranı bölüm başına ~0,27 → ~0,07–0,12'ye indi.
 
 ### Bulgular
-1. **Strateji seçimi tam sistemde neredeyse hiç önemli değil.** `best`, sabit shallow, sabit 0,5 ve `rule` aynı (%78–79). Oracle algıyla görülen %93'lük üst sınır tam sistemde yok; kalan hatalar strateji değil: `push_timeout`, `no_contact_budget` (itme/algı tarafı).
-2. **Oracle algıda en iyi parametre gürültülü algıya aktarılmıyor.** Sürekli kural oracle plato verisine dayanarak yazıldı ama gürültülü algıda `rule`'dan kötü (74 vs 79, 5'e 0 ayrışık, p=0,06). Strateji referansı algı moduyla birlikte ölçülmeli.
-3. **Küçük VLM'ler ayrım yapmıyor.** Kütüphane modunda her iki model 100/100 `mid` seçti (gemma3 görüntüsüz %91 `mid`). "Strateji doğruluğu %60" sabit `mid` politikasının doğruluğuna eşit (referansta hücrelerin %60'ı `mid`); şekle veya görüntüye bakmıyorlar. Sürekli modda gemma3 ince/kalın ayrımını yapıyor (görüntüsüz: kalın 0,51, ince 0,60), ama prompt kuralın gerekçesini anlattığı için bu "fiziği öğrenme" değil, verilen gerekçeyi uygulama; sonuç kuralla aynı.
-4. **VLM kuraldan iyi değil, biraz kötü:** kuralla aralarında 6'ya 0 ayrışık (p=0,03), fark kutuda (`mid` kalın kutuda zayıf: oracle taramasıyla tutarlı). **Ancak** aynı stratejiyi seçen koşullar bile hücrede 10/10'a karşı 8/10 çıkıyor (örn. kutu 2 mm: `rule` 10/10, `fixed_shallow` 8/10; ikisi de shallow). Yeniden planlama ve 2400 adım sınırı (sonuç `None`) bölümleri birebir tekrarlanabilir kılmıyor, yani 2–3 bölümlük farklar gürültü sınırında. p-değerleri çoklu karşılaştırma için düzeltilmedi.
-5. **Tek örneklem/tek tohum kümesi:** 100 bölüm, hücre başına 10.
+1. **Asıl kazanç strateji değil, 3 mm düzeltmesi.** Eşik 3,5 → 2,5 mm yapılınca bütün koşullar %73–79'dan %89–96'ya çıktı. Kutu 3 mm `rule`: 0/10 → 9/10, disk 3 mm: 2/10 → 10/10. Yeni tohumlarla (700000+, yalnız `rule`) ayrıca doğrulandı: 96/100 (kutu 3 mm 8/10, disk 3 mm 10/10; `results/faz7/thr25/`).
+2. **Strateji seçimi hâlâ ikinci derecede.** `best`, `rule`, sabit shallow ve sabit 0,5 arası 92–96; McNemar'da `rule` bunlardan anlamlı ayrışmıyor (p=0,22–1,0).
+3. **Sürekli kalınlık kuralı (`rule_frac`) kural kütüphanesinden kötü** (89 vs 96, 7'ye 0 ayrışık, p=0,016). Oracle verisine göre yazılan sürekli kural gürültülü algıya aktarılmıyor; strateji referansı algı moduyla birlikte ölçülmeli.
+4. **Küçük VLM'ler ayrım yapmıyor.** Kütüphane modunda her iki model hep `mid` seçti ("strateji doğruluğu %60" sabit `mid` politikasına eşit); şekle/görüntüye bakmıyorlar. Görüntüsüz gemma3 de aynı seviyede (92), yani görüntünün katkısı yok. Sürekli modda gemma3 ince/kalın ayrımı yapıyor ama bu, prompttaki gerekçeyi uygulamak; sonuç `rule_frac` ile aynı (89–91). VLM'ler `rule`'dan geri: sürekli modda p=0,016–0,06, kütüphanede p=0,125. p-değerleri çoklu karşılaştırma için düzeltilmedi.
+5. **Gürültü sınırı:** aynı stratejiyi seçen koşullar bile hücrede 10/10'a karşı 8/10 çıkabiliyor (yeniden planlama ve 2400 adım sınırı bölümleri birebir tekrarlanabilir kılmıyor); 2–3 bölümlük farklar gürültü içinde. Tek tohum kümesi, hücre başına 10 bölüm.
+6. **Kalan hatalar:** `rule` için 4 hata (`safety:robot_table_force` 3, `fail:push` 1); en çok kalan hücreler kutu 2 mm / kutu 10 mm / disk 2 mm (VLM/frac koşullarında 7–8/10).
 
-## Açık sorun: 3 mm nesneler (strateji dışı)
-Kutu 3 mm her koşulda 0/10, disk 3 mm 2–4/10 (oracle algıda 3 mm 30/30). Hatalar itme aşamasında (`push_timeout`, `no_contact_budget`), strateji seçiminden bağımsız. Bu, Faz 6'daki görülmeyen kalınlık düşüklüğüyle (≤3 mm: 3/106 → 14/106) aynı kök neden olabilir; **doğrulamadım**.
-Elenenler:
-- `thin_threshold` (3,5 mm) tam olarak 3 mm sınıfının ölçüm değerinin (3,46–3,52 mm, gürültülü derinlik +0,46 mm sapmalı) üstüne denk geliyor. Eşiği 4,0 mm yapıp yeni tohumlarla (700000+, rule ve fixed_shallow, 3/5/7 mm) doğruladım: kutu 3 mm yine 0/10, disk 3 mm 1–2/10 (`results/faz7/thr4/`). Eşik değişikliği geri alındı; kod yorumunda not var.
-- İtme yüksekliğini 9,9 → 8,5 / 7,5 mm yapmak da işe yaramadı (4 tohum).
-Gözlem: başarısız bölümlerde nesne merkezi sık sık kenarın ötesinde bitiyor (`obj_y` 0,30–0,32 > kenar 0,30) ama ölçülen taşma negatif; algı ile itme mesafesi 3 mm'de uyuşmuyor olabilir. Faz 8 öncesi ayrıca incelenmeli; Faz 5/6'nın görülmeyen kalınlık (3 mm) sayıları bu nedenle düşük olabilir, 2/5/10 mm sonuçları etkilenmez.
+## 3 mm sorunu (çözüldü: `thin_threshold` 3,5 → 2,5 mm)
+Eşik 3,5 mm iken kutu 3 mm her koşulda 0/10, disk 3 mm 2–4/10 idi (oracle algıda 30/30). Gürültülü derinlik +0,46 mm sapmalı ölçtüğü için 3 mm nesne 3,46–3,52 mm okunuyor ve eşik tam bu değere denk geliyordu. İlk tahmin "eşiğin altında kalmak için eşiği yükselt" idi; **eşiği 4,0 mm yapmak işe yaramadı** (kutu 3 mm 0/10, disk 1–2/10, `results/faz7/thr4/`). Yani sorun ölçümün eşiğe göre tarafı değil: ince itme modu (üstten sürterek taşıma) yalnız ~2 mm nesneler için çalışıyor, 3 mm'de nesneyi sıkıştırıp masadan fırlatıyor (izleme `config.py` yorumunda; bu oturumda yeniden izlemedim). Eşiği 2,5 mm yapmak 3 mm nesneleri kalın itme moduna alıyor. Sonuç yukarıdaki tablo ve yeni tohumlu doğrulama ile ölçüldü.
+Elenen: itme yüksekliğini 9,9 → 8,5 / 7,5 mm yapmak (4 tohum, etkisiz).
+Sonuç: Faz 5/6'daki görülmeyen kalınlık (≤3 mm) düşüklüğü (3/106 → 14/106) büyük olasılıkla aynı kök nedendi, ama Faz 5/6 yeniden koşulmadı; **doğrulanmadı**. 2/5/10 mm sonuçları etkilenmez.
 
 ## Ölçeklenebilirlik notu
 Kalınlığa dayalı kural bu ortamda fiziksel gerekçeli (ince → kavrama, kalın → ağırlık merkezi) ama eşikler bu simülasyondaki nesnelere, kavrayıcıya ve algıya göre ayarlı. Yeni nesne/ortamda taşınmaz. Bu yüzden Faz 7b'de parametresiz bir yaklaşım denenecek (aşağıda).
 
 ## Faz 7b (sırada): geri besleme tabanlı itme
-`control.overhang_mode=feedback`: hedef taşma = `min(overhang_grip, half − 2 mm)`; yani `frac` yok, kavramaya yetecek taşma (`overhang_grip`, kavrayıcıya bağlı) ve ağırlık merkezi payı sert kısıt. Mevcut it-bak doğrulaması ve `best_pinch` (en çok taşan nokta) aynen kullanılır. Kod eklendi (`strategies.py` `grip_<mm>`, `primitives.overhang_goal`, `eval_strategies.py --grips`), ancak sonuçlar bu fazın commit'inde YOK; `tools/run_grip_sweep.sh` taramayı (oracle görülen/görülmeyen boyut, gürültülü algıda grip ve frac karşılaştırması) çalıştırır.
+`control.overhang_mode=feedback`: hedef taşma = `min(overhang_grip, half − 2 mm)`; yani `frac` yok, kavramaya yetecek taşma (`overhang_grip`, kavrayıcıya bağlı) ve ağırlık merkezi payı sert kısıt. Mevcut it-bak doğrulaması ve `best_pinch` (en çok taşan nokta) aynen kullanılır. Kod eklendi (`strategies.py` `grip_<mm>`, `primitives.overhang_goal`, `eval_strategies.py --grips`), `tools/run_grip_sweep.sh` taramayı çalıştırır. **Tarama yarım**: `grip_seen.jsonl` yalnız kısmen bitti (kutu 2/5/10 ve disk 2/5 mm tamam; disk 10 mm yalnız grip 8, 13 bölüm), `grip_unseen` ve gürültülü algıdaki `noisy_grip_seen`/`noisy_frac_seen` koşuları çalışmadı. Kısmi sonuç (oracle, görülen boyut, toplam /88): grip 8→74, 10→64, 12→65, 14→69, 16→72, 20→70; ince nesnelerde (2 mm) 14–16 mm en iyi, kalınlarda fark yok. Tutarlı bir kazanım göstermedi; sonuç çıkarmak için tarama tamamlanmalı.
 Henüz yok: düzensiz şekil (L şekli gibi), ölçüm belirsizliğine bağlı ağırlık merkezi payı. Düzensiz şekil iddiası test edilmeden yapılmayacak.
 
 ## Geçiş ölçütü
-"Tam sistem tüm görevlerde hatasız çalışıyor" ölçütü **karşılanmadı**: tam sistem %74–79, en büyük kayıp 3 mm hücreleri. Sonuçlar kaydedildi.
+"Tam sistem tüm görevlerde hatasız çalışıyor" ölçütü **kısmen karşılandı**: en iyi koşul `rule` %96 (yeni tohumlarda da %96), hatasız değil; kalan kayıp kutu 2/10 mm, disk 2 mm ve güvenlik (`robot_table_force`) hatalarında. Sonuçlar kaydedildi.
 
 ## Tekrar üretme
 ```

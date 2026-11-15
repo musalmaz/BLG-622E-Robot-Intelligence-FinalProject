@@ -92,7 +92,7 @@ class ControlCfg:
     push_retries: int = 4              # algi modu: itme sonrasi dogrulama basarisizsa en fazla bu kadar yeniden it
     push_min_travel: float = 0.015         # it-bak: her itmede iticinin en az ilerleyecegi yol (m)
     push_follow_offset_thin: float = 0.007 # it-bak: ince nesnede (nesne merkezi y - itici y); itici ustten surtunerek tasir (sd ~5 mm). Kalinda: back_extent + temas payi
-    thin_threshold: float = 0.0035         # ince/kalin ayrimi (m). NOT: gurultulu derinlik olcumu +0.46 mm sapmali, 3 mm sinifi 3.46-3.52 olculur (esigin uzerinde); 4.0 mm denendi, 3 mm basarisini DEGISTIRMEDI (docs/faz7_notlar.md)
+    thin_threshold: float = 0.0025         # ince/kalin itme modu ayrimi (m), olculen kalinlik uzerinde. ince mod (ustten surterek tasima) yalniz ~2 mm icin calisir; 3 mm'de nesneyi sikistirip masadan firlatir (izleme: docs/faz7_notlar.md). Eski deger 0.0035 idi
     push_gain: float = 0.9             # it-bak: kalan tasmanin bu orani kadar ilerle (asiri itmeyi onler)
     verify_frac: float = 0.8           # dogrulamada olculen tasma >= verify_frac * hedef olmali
     overhang_max_com: float = 0.002    # agirlik merkezi kenarin bu kadar iceride kalmali
