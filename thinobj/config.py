@@ -62,6 +62,7 @@ class ThinCfg:
     object_style: str = "book"         # plain | book (FlatLab Book1-5) | flatlab (havuzdan herhangi bir FlatLab nesnesi); yalniz KUTU sekli, gorsel; carpisma kutu kalir
     book_half_xy: list = field(default_factory=lambda: [0.034, 0.042])    # object_style=book: yari kenarlar (x, y; en-boy 0.8). daha buyuk kitaplarda itici baslangic noktasi kolun menzilini asti
     object_pool: list = field(default_factory=list)   # object_style=flatlab: varlik adlari ('Book3', 'Magazine/Magazine2'); bos = hepsi
+    knife_yaw_limit_deg: float = 55.0  # Knife assets (pools.KNIFE): long axis within +-this of the push direction (kenara paralel yatan bicak kavranamaz)
     book_id: int = 0                   # 0 = her bolumde rastgele, 1-5 = FlatLab Book1-5
     # Cift RGB kamera (stereo): paralel eksenli, baseline metre
     stereo_baseline: float = 0.12

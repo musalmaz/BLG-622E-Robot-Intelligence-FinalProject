@@ -1,0 +1,10 @@
+[
+ {
+  "shape": "box",
+  "thickness_mm": 3.0,
+  "success": 4,
+  "n": 4,
+  "ci_lo": 0.5100999795960008,
+  "ci_hi": 1
+ }
+]

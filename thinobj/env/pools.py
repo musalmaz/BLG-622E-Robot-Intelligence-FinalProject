@@ -10,7 +10,8 @@ SEEN = (["Book%d" % i for i in range(1, 5)]
 UNSEEN_INSTANCE = ["Book5", "Magazine/Magazine6", "Photo_Album/Photo_Album4"]
 UNSEEN_CLASS = (["Painting/Painting%d" % i for i in range(1, 5)]
                 + ["Cutting_Board/Cutting_Board%d" % i for i in range(1, 7)])
-POOLS = dict(seen=SEEN, unseen_instance=UNSEEN_INSTANCE, unseen_class=UNSEEN_CLASS,
+KNIFE = ["Knife/Knife1", "Knife/Knife2"]   # procedural (tools/make_knife_asset.py), inspired by data/knife.png
+POOLS = dict(knife=KNIFE, seen=SEEN, unseen_instance=UNSEEN_INSTANCE, unseen_class=UNSEEN_CLASS,
              unseen_all=UNSEEN_INSTANCE + UNSEEN_CLASS)
 
 

@@ -13,6 +13,7 @@ from robosuite.utils.placement_samplers import UniformRandomSampler
 from robosuite.utils import transform_utils as T
 
 ASSET_DIR = Path(__file__).parent / "assets"
+NOT_IN_DEFAULT_POOL = {"Knife"}
 
 
 def asset_dir(name: str) -> Path:
@@ -26,11 +27,13 @@ def load_manifest(name: str) -> dict:
 
 
 def asset_pool(names) -> list:
-    """Explicit list of asset names, or (empty) every converted asset: Book1-5 + assets/flatlab/<Category>/<Name>."""
+    """Explicit list of asset names, or (empty) every converted asset: Book1-5 + assets/flatlab/<Category>/<Name>.
+    Categories in NOT_IN_DEFAULT_POOL (procedural extras such as Knife) are only used when named explicitly."""
     if names:
         return list(names)
     books = sorted(p.name for p in (ASSET_DIR / "books").glob("Book*"))
-    flat = sorted(f"{p.parent.name}/{p.name}" for p in (ASSET_DIR / "flatlab").glob("*/*") if (p / "manifest.json").exists())
+    flat = sorted(f"{p.parent.name}/{p.name}" for p in (ASSET_DIR / "flatlab").glob("*/*")
+                  if (p / "manifest.json").exists() and p.parent.name not in NOT_IN_DEFAULT_POOL)
     return books + flat
 
 
@@ -230,10 +233,16 @@ class ThinLift(Lift):
             r = self.obj_info["radius"]
             d0 = max(d0, r + 0.005)
             d1 = max(d0, min(d0 + 0.02, hy - 0.17 - r))
+        rotation = (np.deg2rad(c.yaw_range_deg[0]), np.deg2rad(c.yaw_range_deg[1]))
+        if self.obj_info["asset"].startswith("Knife"):
+            # the long axis (mesh +y) may point towards or away from the edge, within +-knife_yaw_limit_deg. A knife lying parallel to
+            # the edge cannot get the 14 mm overhang without its centre of mass passing the edge (push-then-pinch limitation, docs/knife_notlar.md)
+            lim = np.deg2rad(c.knife_yaw_limit_deg)
+            rotation = float(self.rng.choice([0.0, np.pi]) + self.rng.uniform(-lim, lim))
         self.placement_initializer = UniformRandomSampler(
             name="ObjectSampler", mujoco_objects=self.thin_obj,
             x_range=list(c.x_range), y_range=[hy - d1, hy - d0],
-            rotation=(np.deg2rad(c.yaw_range_deg[0]), np.deg2rad(c.yaw_range_deg[1])),
+            rotation=rotation,
             rotation_axis="z", ensure_object_boundary_in_range=False, ensure_valid_placement=True,
             reference_pos=self.table_offset, z_offset=0.0005, rng=self.rng)
         self.model = ManipulationTask(mujoco_arena=arena,

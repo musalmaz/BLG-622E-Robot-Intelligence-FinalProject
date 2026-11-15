@@ -1,0 +1,70 @@
+{
+ "size": [
+  0.03,
+  0.23600000000000002,
+  0.0033
+ ],
+ "source": "Knife/Knife2 (procedural, tools/make_knife_asset.py)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "obj": "part1.obj",
+   "texture": "part1.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "obj": "part2.obj",
+   "texture": "part2.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "obj": "part3.obj",
+   "texture": "part3.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "obj": "part4.obj",
+   "texture": "part4.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "obj": "part5.obj",
+   "texture": "part5.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}
