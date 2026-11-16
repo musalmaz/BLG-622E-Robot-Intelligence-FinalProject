@@ -89,7 +89,21 @@ Grip 20 en iyi frac'ı geçiyor: frac 0,6'ya karşı 9'a 1 ayrışık (p=0,021),
 | sabit shallow | 92 | 6 / 1 | 0,13 |
 | rule_frac (sürekli kural) | 89 | 8 / 0 | 0,008 |
 Yani tek sabit `grip_20` (tek parametre, nesneye göre ayarlı kural yok) `rule` ve `best` ile istatistiksel olarak eşit (97 vs 96/95); yalnız sürekli `frac` kuralını açıkça geçiyor. 97–96 farkı gürültü içinde; bu bir üstünlük değil, "planlayıcı olmadan aynı seviye" sonucu. Gürültülü derinlik taramasındaki fark (115 vs 107) tam sistemde bu kadar büyük çıkmadı, çünkü kapalı çevrim düzeltme ve izleyici frac koşullarının bir kısmını zaten kurtarıyor. Çoklu karşılaştırma düzeltmesi yok; tek tohum kümesi; hücre başına 10 bölüm.
-Henüz yok: düzensiz şekil (L şekli gibi), ölçüm belirsizliğine bağlı ağırlık merkezi payı, 20 mm üstü grip taraması, SGBM/FFS ile grip_20, farklı tohumlarla tekrar.
+### Doğrulama: yeni tohumlar ve stereo algı (grip_20 vs rule, tam sistem, 100 eşleştirilmiş bölüm)
+Tohumlar 700000+ (Deney 3 ve grip taramasından bağımsız), 2/3/5/7/10 mm, kutu+disk, 10 tohum/hücre. Betik `tools/run_faz7b_validation.sh`, sonuçlar `results/faz7/val/`. Maske simülasyondan; izleyici gürültülü derinlik verisiyle eğitilmiş (stereo için yeniden eğitilmedi).
+| algı | izleyici | grip_20 | rule | yalnız-grip / yalnız-rule | p |
+|---|---|---|---|---|---|
+| gürültülü derinlik (tohum 600000+, yukarıdaki koşu) | öğrenilmiş | 97 | 96 | 3 / 2 | 1,0 |
+| gürültülü derinlik (700000+) | öğrenilmiş | 98 | 96 | 4 / 2 | 0,69 |
+| SGBM | öğrenilmiş | 97 | 91 | 8 / 2 | 0,11 |
+| FFS | öğrenilmiş | 63 | 57 | 12 / 6 | 0,24 |
+| FFS | yok | 95 | 96 | 2 / 3 | 1,0 |
+Sonuç: **grip_20, rule ile her algıda eşit düzeyde** (en iyi ihtimalle hafif üstte, hiçbir fark tek başına anlamlı değil); tek parametre, şekil kuralı gerekmiyor. Bu "daha iyi" değil, "aynı başarı, daha az ayar" sonucu. Çoklu karşılaştırma düzeltmesi yok; hücre başına 10 bölüm.
+
+**Bulgu (ayrı): öğrenilmiş izleyici FFS'te yanlış alarm veriyor.** FFS + öğrenilmiş izleyicide 37/100 bölümde alarm var ve bunların 36'sı başarısız (alarm olmayan 63 bölümün 62'si başarılı); hatalar alarmdan sonraki aç-hizala-yeniden kavra döngüsünden `robot_table_force` ile çıkıyor. Aynı tohumlarda izleyiciyi kapatınca grip_20 63 → 95. SGBM'de 3, gürültülü derinlikte 1 alarm var. Olası neden: izleyici gürültülü derinlik sinyaline göre eğitildi, FFS sinyal dağılımı farklı (dağılım kayması; doğrulanmadı, FFS verisiyle yeniden eğitim denenmedi). Faz 8 ablasyonunda FFS için izleyiciyi yeniden eğitmek ya da bu sonucu sınır olarak raporlamak gerekir.
+
+**Varsayılan:** `control.overhang_grip` 14 → 20 mm yapıldı. `overhang_mode` varsayılanı `fixed` kaldı (eski deneyler değişmesin); feedback modu `control.overhang_mode=feedback` ya da `grip_20` stratejisiyle seçilir.
+Henüz yok: düzensiz şekil (L şekli gibi), ölçüm belirsizliğine bağlı ağırlık merkezi payı, 20 mm üstü grip taraması, RGB maske (U-Net) ile doğrulama.
 
 ## Teknik not: gürültülü algı taramaları
 `eval_strategies.py` içinde `MUJOCO_GL` ayarı import'lardan önce yapılmıyordu (düzeltildi). Ayrıca bazı süreçlerde MuJoCo segmentasyon render'ı başlatılmamış tampon döndürüp `IndexError` veriyordu; `perception/depth.py`'de yeniden deneme eklendi (kök neden bilinmiyor). Bu önlemle ve olmadan aynı tohum aynı sonucu verdi.

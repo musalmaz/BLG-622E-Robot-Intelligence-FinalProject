@@ -88,7 +88,7 @@ class ControlCfg:
     overhang_mode: str = "fixed"       # fixed | adaptive | feedback (Faz 7b: hedef = min(overhang_grip, agirlik merkezi siniri))
     overhang_target: float = 0.014     # fixed: nesnenin masa kenarindan tasma hedefi (m)
     overhang_min: float = 0.010        # adaptive: gripper'in kavrayabilmesi icin asgari tasma (m)
-    overhang_grip: float = 0.014       # feedback: kavramaya yetecek tasma (m), kavrayici ped derinligi
+    overhang_grip: float = 0.020       # feedback: kavramaya yetecek tasma (m). 20 mm: Faz 7b taramasi + dogrulama (gurultulu derinlik, SGBM, FFS; docs/faz7_notlar.md). Eski deger 0.014
     overhang_frac: float = 0.5         # adaptive: hedef = frac * (agirlik merkezinden en uc noktaya mesafe)
     push_retries: int = 4              # algi modu: itme sonrasi dogrulama basarisizsa en fazla bu kadar yeniden it
     push_min_travel: float = 0.015         # it-bak: her itmede iticinin en az ilerleyecegi yol (m)

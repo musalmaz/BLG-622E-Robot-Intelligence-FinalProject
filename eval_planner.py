@@ -18,6 +18,8 @@ p = argparse.ArgumentParser()
 p.add_argument("--cond", required=True, choices=["fixed_mid", "fixed_shallow", "fixed_frac", "fixed_grip", "rule", "rule_frac", "vlm", "vlm_noimg", "vlm_frac", "vlm_frac_noimg", "best"])
 p.add_argument("--frac", type=float, default=0.5, help="fixed_frac: sabit overhang_frac")
 p.add_argument("--grip", type=float, default=20.0, help="fixed_grip: feedback mode, overhang_grip (mm)")
+p.add_argument("--perception", default="noisy_depth", choices=["noisy_depth", "sgbm", "ffs"], help="algi modu (sgbm/ffs: stereo eslestirme, maske simulasyondan)")
+p.add_argument("--monitor", default="learned", choices=["learned", "rule", "none"], help="hata izleyicisi (ablation.monitor)")
 p.add_argument("--n", type=int, default=20, help="episodes per (shape, thickness)")
 p.add_argument("--thick", type=int, nargs="+", default=[2, 3, 5, 7, 10])
 p.add_argument("--seed0", type=int, default=600000)
@@ -29,7 +31,7 @@ p.add_argument("--gpu-layers", type=int, default=0, help="Ollama num_gpu (0 = CP
 p.add_argument("--out-dir", default="results/faz7")
 a = p.parse_args()
 
-tag = a.cond + ("_f%g" % a.frac if a.cond == "fixed_frac" else "") + ("_g%g" % a.grip if a.cond == "fixed_grip" else "") + ("_" + a.model.replace(":", "-").replace("/", "-") if a.cond.startswith("vlm") else "")
+tag = a.cond + ("_f%g" % a.frac if a.cond == "fixed_frac" else "") + ("_g%g" % a.grip if a.cond == "fixed_grip" else "") + ("" if a.perception == "noisy_depth" else "_" + a.perception) + ("_" + a.model.replace(":", "-").replace("/", "-") if a.cond.startswith("vlm") else "")
 path = Path(a.out_dir) / f"plan_{tag}.jsonl"
 path.parent.mkdir(parents=True, exist_ok=True)
 done = set()
@@ -61,7 +63,9 @@ for shape in ("box", "disk"):
                     old.close()
                 env_cache.clear()
                 cfg = load_config("configs/oracle.yaml", [f"env.thin.thickness_mm={th}", f"env.thin.shape={shape}",
-                                                           "ablation.perception=noisy_depth", "ablation.monitor=learned",
+                                                           *(["ablation.perception=noisy_depth"] if a.perception == "noisy_depth" else
+                                                             ["ablation.perception=stereo", f"perception.stereo_method={a.perception}"]),
+                                                           f"ablation.monitor={a.monitor}",
                                                            "ablation.recovery_on=true"])
                 env_cache[(shape, th)] = (cfg, make_env(cfg))
             cfg, env = env_cache[(shape, th)]
