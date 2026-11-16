@@ -80,7 +80,16 @@ Karşılaştırma (Deney 2): frac görülen en iyi 0,6 → 84, görülmeyen 0,5/
 Grip 20 en iyi frac'ı geçiyor: frac 0,6'ya karşı 9'a 1 ayrışık (p=0,021), frac 0,5'e karşı 11'e 1 (p=0,006); çoklu karşılaştırma düzeltmesi yok. Kazanç ince/3 mm hücrelerinde: kutu 3 mm 13/15 (frac en iyi 12), disk 2 mm 14/15 (12), disk 3 mm 14/15 (13), kutu 5 mm 14/15. Gürültülü algıda başarı grip ile monoton artıyor (10 < 14 < 20); **20 mm'den büyük değerler denenmedi**, plato görülmedi. Oracle'da grip 16–20 en iyiydi, gürültülü algıda 20; ölçüm gürültüsü gereken payı büyütüyor olabilir (açıklama, doğrulanmadı).
 
 **Sonuç:** parametresiz `feedback` modu (grip 20 mm) gürültülü algıda tuned `frac`'tan iyi ve oracle'da eşit. Bu, Faz 7'deki "oracle'da bulunan en iyi parametre gürültülü algıya aktarılmıyor" bulgusunun çözümü gibi görünüyor, ama (1) yalnızca 15 tohum/hücre, (2) grip değeri bu sürümde kavrayıcı pedine göre seçilmedi, taramayla bulundu (varsayılan `overhang_grip` hâlâ 14 mm), (3) tam sistemde (izleyici + kapalı çevrim + planlayıcı) denenmedi. Varsayılan henüz değiştirilmedi.
-Henüz yok: düzensiz şekil (L şekli gibi), ölçüm belirsizliğine bağlı ağırlık merkezi payı, 20 mm üstü grip taraması, tam sistemde grip_20.
+**Tam sistemde (gürültülü derinlik + öğrenilmiş izleyici + kapalı çevrim, `overhang_grip` = 20 mm, planlayıcısız):** `eval_planner.py --cond fixed_grip --grip 20` (`tools/run_faz7b_fullsystem.sh`), Deney 3 ile aynı 100 tohum/hücre, eşleştirilmiş. Sonuç **97/100**. Hücreler: kutu 2/3/10 mm 9/10, diğerleri 10/10. Hatalar: 2 bölüm 2400 adım sınırında (`None`), 1 `safety:robot_table_force`.
+| karşılaştırma (aynı 100 bölüm) | diğer koşul | yalnız-grip / yalnız-diğer | p |
+|---|---|---|---|
+| rule (şekil kuralı) | 96 | 3 / 2 | 1,0 |
+| best (oracle tablosu) | 95 | 3 / 1 | 0,63 |
+| sabit frac 0,5 | 93 | 4 / 0 | 0,13 |
+| sabit shallow | 92 | 6 / 1 | 0,13 |
+| rule_frac (sürekli kural) | 89 | 8 / 0 | 0,008 |
+Yani tek sabit `grip_20` (tek parametre, nesneye göre ayarlı kural yok) `rule` ve `best` ile istatistiksel olarak eşit (97 vs 96/95); yalnız sürekli `frac` kuralını açıkça geçiyor. 97–96 farkı gürültü içinde; bu bir üstünlük değil, "planlayıcı olmadan aynı seviye" sonucu. Gürültülü derinlik taramasındaki fark (115 vs 107) tam sistemde bu kadar büyük çıkmadı, çünkü kapalı çevrim düzeltme ve izleyici frac koşullarının bir kısmını zaten kurtarıyor. Çoklu karşılaştırma düzeltmesi yok; tek tohum kümesi; hücre başına 10 bölüm.
+Henüz yok: düzensiz şekil (L şekli gibi), ölçüm belirsizliğine bağlı ağırlık merkezi payı, 20 mm üstü grip taraması, SGBM/FFS ile grip_20, farklı tohumlarla tekrar.
 
 ## Teknik not: gürültülü algı taramaları
 `eval_strategies.py` içinde `MUJOCO_GL` ayarı import'lardan önce yapılmıyordu (düzeltildi). Ayrıca bazı süreçlerde MuJoCo segmentasyon render'ı başlatılmamış tampon döndürüp `IndexError` veriyordu; `perception/depth.py`'de yeniden deneme eklendi (kök neden bilinmiyor). Bu önlemle ve olmadan aynı tohum aynı sonucu verdi.

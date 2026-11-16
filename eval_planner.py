@@ -15,8 +15,9 @@ from thinobj.planner.runtime import Replanner, apply_strategy, scene_info
 from thinobj.planner.strategies import FSM_STRATEGY
 
 p = argparse.ArgumentParser()
-p.add_argument("--cond", required=True, choices=["fixed_mid", "fixed_shallow", "fixed_frac", "rule", "rule_frac", "vlm", "vlm_noimg", "vlm_frac", "vlm_frac_noimg", "best"])
+p.add_argument("--cond", required=True, choices=["fixed_mid", "fixed_shallow", "fixed_frac", "fixed_grip", "rule", "rule_frac", "vlm", "vlm_noimg", "vlm_frac", "vlm_frac_noimg", "best"])
 p.add_argument("--frac", type=float, default=0.5, help="fixed_frac: sabit overhang_frac")
+p.add_argument("--grip", type=float, default=20.0, help="fixed_grip: feedback mode, overhang_grip (mm)")
 p.add_argument("--n", type=int, default=20, help="episodes per (shape, thickness)")
 p.add_argument("--thick", type=int, nargs="+", default=[2, 3, 5, 7, 10])
 p.add_argument("--seed0", type=int, default=600000)
@@ -28,7 +29,7 @@ p.add_argument("--gpu-layers", type=int, default=0, help="Ollama num_gpu (0 = CP
 p.add_argument("--out-dir", default="results/faz7")
 a = p.parse_args()
 
-tag = a.cond + ("_f%g" % a.frac if a.cond == "fixed_frac" else "") + ("_" + a.model.replace(":", "-").replace("/", "-") if a.cond.startswith("vlm") else "")
+tag = a.cond + ("_f%g" % a.frac if a.cond == "fixed_frac" else "") + ("_g%g" % a.grip if a.cond == "fixed_grip" else "") + ("_" + a.model.replace(":", "-").replace("/", "-") if a.cond.startswith("vlm") else "")
 path = Path(a.out_dir) / f"plan_{tag}.jsonl"
 path.parent.mkdir(parents=True, exist_ok=True)
 done = set()
@@ -70,6 +71,9 @@ for shape in ("box", "disk"):
             rp = None
             if a.cond == "fixed_frac":
                 chosen = [f"frac_{a.frac:g}"]
+                apply_strategy(cfg, chosen[0])
+            elif a.cond == "fixed_grip":
+                chosen = [f"grip_{a.grip:g}"]
                 apply_strategy(cfg, chosen[0])
             elif a.cond.startswith("fixed_"):
                 chosen = ["slide_pinch_" + a.cond[6:]]
