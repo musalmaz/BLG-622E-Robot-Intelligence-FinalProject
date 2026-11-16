@@ -61,11 +61,29 @@ Elenen: itme yüksekliğini 9,9 → 8,5 / 7,5 mm yapmak (4 tohum, etkisiz).
 Sonuç: Faz 5/6'daki görülmeyen kalınlık (≤3 mm) düşüklüğü (3/106 → 14/106) büyük olasılıkla aynı kök nedendi, ama Faz 5/6 yeniden koşulmadı; **doğrulanmadı**. 2/5/10 mm sonuçları etkilenmez.
 
 ## Ölçeklenebilirlik notu
-Kalınlığa dayalı kural bu ortamda fiziksel gerekçeli (ince → kavrama, kalın → ağırlık merkezi) ama eşikler bu simülasyondaki nesnelere, kavrayıcıya ve algıya göre ayarlı. Yeni nesne/ortamda taşınmaz. Bu yüzden Faz 7b'de parametresiz bir yaklaşım denenecek (aşağıda).
+Kalınlığa dayalı kural bu ortamda fiziksel gerekçeli (ince → kavrama, kalın → ağırlık merkezi) ama eşikler bu simülasyondaki nesnelere, kavrayıcıya ve algıya göre ayarlı. Yeni nesne/ortamda taşınmaz. Bu yüzden Faz 7b'de parametresiz bir yaklaşım denendi (aşağıda).
 
-## Faz 7b (sırada): geri besleme tabanlı itme
-`control.overhang_mode=feedback`: hedef taşma = `min(overhang_grip, half − 2 mm)`; yani `frac` yok, kavramaya yetecek taşma (`overhang_grip`, kavrayıcıya bağlı) ve ağırlık merkezi payı sert kısıt. Mevcut it-bak doğrulaması ve `best_pinch` (en çok taşan nokta) aynen kullanılır. Kod eklendi (`strategies.py` `grip_<mm>`, `primitives.overhang_goal`, `eval_strategies.py --grips`), `tools/run_grip_sweep.sh` taramayı çalıştırır. **Tarama yarım**: `grip_seen.jsonl` yalnız kısmen bitti (kutu 2/5/10 ve disk 2/5 mm tamam; disk 10 mm yalnız grip 8, 13 bölüm), `grip_unseen` ve gürültülü algıdaki `noisy_grip_seen`/`noisy_frac_seen` koşuları çalışmadı. Kısmi sonuç (oracle, görülen boyut, toplam /88): grip 8→74, 10→64, 12→65, 14→69, 16→72, 20→70; ince nesnelerde (2 mm) 14–16 mm en iyi, kalınlarda fark yok. Tutarlı bir kazanım göstermedi; sonuç çıkarmak için tarama tamamlanmalı.
-Henüz yok: düzensiz şekil (L şekli gibi), ölçüm belirsizliğine bağlı ağırlık merkezi payı. Düzensiz şekil iddiası test edilmeden yapılmayacak.
+## Faz 7b: geri besleme tabanlı itme (`overhang_mode=feedback`)
+Hedef taşma = `min(overhang_grip, yarı_genişlik − 2 mm)`: `frac` yok; kavramaya yetecek taşma (kavrayıcıya bağlı, mm) ve ağırlık merkezi payı sert kısıt. Mevcut it-bak doğrulaması ve `best_pinch` aynen. Kod: `strategies.py` `grip_<mm>`, `primitives.overhang_goal`, `eval_strategies.py --grips`; tarama `tools/run_grip_sweep.sh`. 15 tohum/hücre, tohumlar 500000+ (grip ve frac aynı tohumlar: eşleştirilmiş).
+
+**Oracle algı (toplam /90, kutu+disk × 2/5/10 mm):**
+| | 8 | 10 | 12 | 14 | 16 | 20 |
+|---|---|---|---|---|---|---|
+| grip, görülen boyut | 76 | 79 | 80 | 84 | **87** | 83 |
+| grip, görülmeyen boyut (×1,2–1,35) | 79 | 82 | 82 | 83 | **87** | **87** |
+Karşılaştırma (Deney 2): frac görülen en iyi 0,6 → 84, görülmeyen 0,5/0,6 → 87. Yani oracle'da grip ≥ 16 mm, frac ile eşit ya da biraz üstte (görülen: grip_20 vs frac_0,6, 90 eşleşmiş bölümde 3'e 4, ayrışmıyor). Fark yalnızca 2 mm hücrelerinde (düşük grip ince nesnede yetersiz taşma bırakıyor); kalınlarda hepsi ~15/15. Grip değeri görülmeyen büyük boyuta aktarılıyor.
+
+**Gürültülü derinlik (toplam /120, kutu+disk × 2/3/5/10 mm, `thin_threshold` = 2,5 mm):**
+| grip 10 | grip 14 | **grip 20** | frac 0,4 | frac 0,5 | frac 0,6 |
+|---|---|---|---|---|---|
+| 82 | 96 | **115** | 98 | 105 | 107 |
+Grip 20 en iyi frac'ı geçiyor: frac 0,6'ya karşı 9'a 1 ayrışık (p=0,021), frac 0,5'e karşı 11'e 1 (p=0,006); çoklu karşılaştırma düzeltmesi yok. Kazanç ince/3 mm hücrelerinde: kutu 3 mm 13/15 (frac en iyi 12), disk 2 mm 14/15 (12), disk 3 mm 14/15 (13), kutu 5 mm 14/15. Gürültülü algıda başarı grip ile monoton artıyor (10 < 14 < 20); **20 mm'den büyük değerler denenmedi**, plato görülmedi. Oracle'da grip 16–20 en iyiydi, gürültülü algıda 20; ölçüm gürültüsü gereken payı büyütüyor olabilir (açıklama, doğrulanmadı).
+
+**Sonuç:** parametresiz `feedback` modu (grip 20 mm) gürültülü algıda tuned `frac`'tan iyi ve oracle'da eşit. Bu, Faz 7'deki "oracle'da bulunan en iyi parametre gürültülü algıya aktarılmıyor" bulgusunun çözümü gibi görünüyor, ama (1) yalnızca 15 tohum/hücre, (2) grip değeri bu sürümde kavrayıcı pedine göre seçilmedi, taramayla bulundu (varsayılan `overhang_grip` hâlâ 14 mm), (3) tam sistemde (izleyici + kapalı çevrim + planlayıcı) denenmedi. Varsayılan henüz değiştirilmedi.
+Henüz yok: düzensiz şekil (L şekli gibi), ölçüm belirsizliğine bağlı ağırlık merkezi payı, 20 mm üstü grip taraması, tam sistemde grip_20.
+
+## Teknik not: gürültülü algı taramaları
+`eval_strategies.py` içinde `MUJOCO_GL` ayarı import'lardan önce yapılmıyordu (düzeltildi). Ayrıca bazı süreçlerde MuJoCo segmentasyon render'ı başlatılmamış tampon döndürüp `IndexError` veriyordu; `perception/depth.py`'de yeniden deneme eklendi (kök neden bilinmiyor). Bu önlemle ve olmadan aynı tohum aynı sonucu verdi.
 
 ## Geçiş ölçütü
 "Tam sistem tüm görevlerde hatasız çalışıyor" ölçütü **kısmen karşılandı**: en iyi koşul `rule` %96 (yeni tohumlarda da %96), hatasız değil; kalan kayıp kutu 2/10 mm, disk 2 mm ve güvenlik (`robot_table_force`) hatalarında. Sonuçlar kaydedildi.

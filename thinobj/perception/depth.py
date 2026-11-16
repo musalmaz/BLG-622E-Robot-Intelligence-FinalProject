@@ -77,8 +77,21 @@ def render_rgbd(env, c: DepthCfg):
         r.update_scene(data, camera=c.camera)
         mask = get_model(c.seg_weights).predict(r.render().copy())
     else:
-        r.enable_segmentation_rendering()
-        seg = r.render()
+        for attempt in range(4):                     # some processes get an uninitialised EGL buffer (IndexError in segid2output): retry, then rebuild the renderer
+            r.enable_segmentation_rendering()
+            try:
+                seg = r.render()
+                break
+            except IndexError:
+                if attempt == 3:
+                    raise
+                r.disable_segmentation_rendering()
+                if attempt >= 1:
+                    r.close()
+                    env._percep_renderer = None
+                    r = _renderer(env, c)
+                r.update_scene(data, camera=c.camera)
+                r.enable_segmentation_rendering()
         r.disable_segmentation_rendering()
         mask = (seg[..., 1] == 5) & np.isin(seg[..., 0], _geom_ids(env))     # [...,0]=id, [...,1]=tip (geom=5)
     ok = np.isfinite(depth) & (depth > 0)

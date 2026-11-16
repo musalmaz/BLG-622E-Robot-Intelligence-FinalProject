@@ -1,14 +1,13 @@
 """Faz 7: oracle algiyla her stratejiyi ayni tohumlarda calistirir; en iyi strateji (RQ4 referansi) buradan cikar.
 Devam edilebilir: results/faz7/strategies.jsonl. Bellek sizintisi nedeniyle --max-new bolumden sonra cikar, 'done' yazar."""
 import argparse, json, os, sys
+os.environ.setdefault("MUJOCO_GL", "egl")   # must precede the robosuite/mujoco imports (noisy_depth renders off-screen)
 from pathlib import Path
 
 from thinobj.config import load_config
 from thinobj.control.oracle import run_oracle_episode
 from thinobj.experiments.runner import make_env
 from thinobj.planner.strategies import STRATEGY_PRESETS, overrides
-
-os.environ.setdefault("MUJOCO_GL", "egl")
 
 p = argparse.ArgumentParser()
 p.add_argument("--n", type=int, default=30, help="episodes per (shape, thickness, strategy)")
