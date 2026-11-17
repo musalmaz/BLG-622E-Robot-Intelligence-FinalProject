@@ -13,6 +13,8 @@ oracle_monrule,0.014,500,1.0,379.684,500
 oracle_monnone,0.014,500,1.0,379.684,500
 open_loop,0.0,500,0.858,398.19,429
 open_loop_sgbm,0.0,500,0.85,398.486,425
+slide_open,0.0,500,0.732,400.182,366
+slide_verify,0.0,500,0.872,444.66,436
 gen_seen,,250,0.876,,219
 gen_unseen_instance,,250,0.924,,231
 gen_unseen_class,,250,0.812,,203

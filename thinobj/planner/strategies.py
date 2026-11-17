@@ -38,6 +38,8 @@ def overrides(name: str) -> list[str]:
     """Strateji adi -> cfg onayarlari. `frac_<x>` = surekli tasma orani (adaptive mod)."""
     if name in STRATEGY_PRESETS:
         return list(STRATEGY_PRESETS[name])
+    if name.startswith("fixed_"):                 # Faz 8 Slide-like baseline: constant overhang target (mm), no adaptation
+        return ["control.overhang_mode=fixed", f"control.overhang_target={float(name[6:]) / 1000}"]
     if name.startswith("grip_"):                  # Faz 7b: geri besleme modu, grip_<mm> = kavrama icin gereken tasma
         return ["control.overhang_mode=feedback", f"control.overhang_grip={float(name[5:]) / 1000}"]
     if is_valid(name):

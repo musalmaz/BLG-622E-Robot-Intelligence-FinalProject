@@ -16,8 +16,9 @@ from thinobj.planner.runtime import Replanner, apply_strategy, scene_info
 from thinobj.planner.strategies import FSM_STRATEGY
 
 p = argparse.ArgumentParser()
-p.add_argument("--cond", required=True, choices=["fixed_mid", "fixed_shallow", "fixed_frac", "fixed_grip", "rule", "rule_nogeom", "rule_frac", "vlm", "vlm_noimg", "vlm_frac", "vlm_frac_noimg", "best"])
+p.add_argument("--cond", required=True, choices=["fixed_mid", "fixed_shallow", "fixed_frac", "fixed_grip", "slide_fixed", "rule", "rule_nogeom", "rule_frac", "vlm", "vlm_noimg", "vlm_frac", "vlm_frac_noimg", "best"])
 p.add_argument("--frac", type=float, default=0.5, help="fixed_frac: sabit overhang_frac")
+p.add_argument("--fixed-mm", type=float, default=14.0, help="slide_fixed: constant overhang target (mm), the FlatLab Slide-like baseline")
 p.add_argument("--grip", type=float, default=20.0, help="fixed_grip: feedback mode, overhang_grip (mm)")
 p.add_argument("--perception", default="noisy_depth", choices=["oracle", "noisy_depth", "sgbm", "ffs"], help="algi modu (sgbm/ffs: stereo eslestirme, maske simulasyondan)")
 p.add_argument("--monitor", default="learned", choices=["learned", "rule", "none"], help="hata izleyicisi (ablation.monitor)")
@@ -41,7 +42,7 @@ if a.open_loop:
     a.no_recovery, a.monitor = True, "none"
     assert a.perception != "oracle", "open-loop needs a perception mode (oracle state is always the ground truth)"
 
-tag = a.cond + ("_f%g" % a.frac if a.cond == "fixed_frac" else "") + ("_g%g" % a.grip if a.cond == "fixed_grip" else "") + ("" if a.perception == "noisy_depth" else "_" + a.perception) + ("_" + a.model.replace(":", "-").replace("/", "-") if a.cond.startswith("vlm") else "")
+tag = a.cond + ("_f%g" % a.frac if a.cond == "fixed_frac" else "") + ("_g%g" % a.grip if a.cond == "fixed_grip" else "") + ("_m%g" % a.fixed_mm if a.cond == "slide_fixed" else "") + ("" if a.perception == "noisy_depth" else "_" + a.perception) + ("_" + a.model.replace(":", "-").replace("/", "-") if a.cond.startswith("vlm") else "")
 path = Path(a.out_dir) / f"plan_{tag}.jsonl"
 path.parent.mkdir(parents=True, exist_ok=True)
 done = set()
@@ -90,6 +91,9 @@ for shape in a.shapes:
             rp = None
             if a.cond == "fixed_frac":
                 chosen = [f"frac_{a.frac:g}"]
+                apply_strategy(cfg, chosen[0])
+            elif a.cond == "slide_fixed":
+                chosen = [f"fixed_{a.fixed_mm:g}"]
                 apply_strategy(cfg, chosen[0])
             elif a.cond == "fixed_grip":
                 chosen = [f"grip_{a.grip:g}"]

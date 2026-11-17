@@ -20,6 +20,8 @@ Success = object held 4 cm above the table for 2 s. Intervals: 95% Wilson. p: ex
 | oracle_monnone: perception: oracle, no monitor/recovery | 500 | 500/500 = 100.0% [99.2, 100.0] | 0 / 7 / 0.016 | 380 | 0.01 |
 | open_loop: BASELINE open loop: one measurement, push distance computed once, no re-measure/verify/grasp check/monitor/recovery | 500 | 429/500 = 85.8% [82.5, 88.6] | 68 / 4 / 0.000 | 398 | 0.00 |
 | open_loop_sgbm: BASELINE open loop, SGBM stereo (compare with `sgbm`) | 500 | 425/500 = 85.0% [81.6, 87.9] | 72 / 4 / 0.000 | 398 | 0.00 |
+| slide_open: BASELINE Slide-like: fixed 14 mm overhang, open loop, no monitor/recovery | 500 | 366/500 = 73.2% [69.2, 76.9] | 128 / 1 / 0.000 | 400 | 0.00 |
+| slide_verify: BASELINE Slide-like: fixed 14 mm overhang, push verified, no monitor/recovery | 500 | 436/500 = 87.2% [84.0, 89.8] | 60 / 3 / 0.000 | 445 | 0.00 |
 
 ## Ablations by thickness (success / n)
 
@@ -39,6 +41,8 @@ Success = object held 4 cm above the table for 2 s. Intervals: 95% Wilson. p: ex
 | oracle_monnone | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 |
 | open_loop | 86/100 | 71/100 | 89/100 | 90/100 | 93/100 |
 | open_loop_sgbm | 85/100 | 72/100 | 88/100 | 91/100 | 89/100 |
+| slide_open | 73/100 | 52/100 | 75/100 | 82/100 | 84/100 |
+| slide_verify | 92/100 | 73/100 | 89/100 | 91/100 | 91/100 |
 
 ## Ablations by shape (success / n)
 
@@ -58,6 +62,8 @@ Success = object held 4 cm above the table for 2 s. Intervals: 95% Wilson. p: ex
 | oracle_monnone | 250/250 = 100.0% [98.5, 100.0] | 250/250 = 100.0% [98.5, 100.0] |
 | open_loop | 210/250 = 84.0% [78.9, 88.0] | 219/250 = 87.6% [82.9, 91.1] |
 | open_loop_sgbm | 204/250 = 81.6% [76.3, 85.9] | 221/250 = 88.4% [83.8, 91.8] |
+| slide_open | 166/250 = 66.4% [60.3, 72.0] | 200/250 = 80.0% [74.6, 84.5] |
+| slide_verify | 202/250 = 80.8% [75.5, 85.2] | 234/250 = 93.6% [89.9, 96.0] |
 
 ## Failure breakdown (episodes)
 
@@ -77,6 +83,8 @@ Success = object held 4 cm above the table for 2 s. Intervals: 95% Wilson. p: ex
 | oracle_monnone | 0 |  |
 | open_loop | 71 | fail:hold: 71 |
 | open_loop_sgbm | 75 | fail:hold: 75 |
+| slide_open | 134 | fail:hold: 134 |
+| slide_verify | 64 | fail:hold: 32, fail:push_verify_failed: 20, fail:close: 11, safety:robot_table_force: 1 |
 | gen_seen | 31 | None: 15, safety:robot_table_force: 5, fail:push: 5, fail:push_timeout: 3, fail:no_contact_budget: 3 |
 | gen_unseen_instance | 19 | None: 10, safety:robot_table_force: 4, fail:push: 2, fail:no_contact_budget: 2, fail:push_timeout: 1 |
 | gen_unseen_class | 47 | None: 18, fail:push_timeout: 10, fail:push: 8, fail:no_contact_budget: 7, safety:robot_table_force: 4 |

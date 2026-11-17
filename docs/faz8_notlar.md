@@ -56,6 +56,24 @@ Tanım: algı yalnızca başta bir kez ölçülür; itme ölçülen mesafeye gö
 - Açık çevrimin tüm başarısızlıkları `fail:hold` (75/75 SGBM, 71/71 gürültülü derinlik): nesne kavranıp tutulamıyor. İtme sonrası konum kestirimindeki mm düzeyi hata kavramada ortaya çıkıyor. En zayıf hücre 3 mm (71/100).
 - Sınırlama: açık çevrim kestirimi tek bir tasarımdır (itici ofseti sabit). Daha iyi kalibre edilmiş bir kestirim farkı daraltabilir. Sonuç "geri besleme bu tasarıma göre ~9 puan değerli" olarak okunmalı, "açık çevrim en fazla %86" olarak değil.
 
+## FlatLab Slide benzeri temel yöntem (`--cond slide_fixed`)
+
+FlatLab makalesinde (Bölüm 5.3, Ek F) Slide, nesneyi masa kenarına kaydırıp kavrayan **tek sabit strateji**: strateji seçimi, kurtarma ve öğrenilmiş bileşen yok. Bizim ortamımızdaki karşılığı Faz 2'deki özgün denetleyici: sabit 14 mm taşma hedefi (`control.overhang_mode=fixed`). Makaledeki sayılar (%32) farklı robot (çift kollu), nesne kümesi ve başarı tanımıyla alındı, bizimkilerle kıyaslanamaz; yalnızca ortamımızdaki göreli fark anlamlı.
+
+| koşul | başarı [%95 GA] | 2 mm | 3 mm | 5 mm | 7 mm | 10 mm | kutu | disk |
+|---|---|---|---|---|---|---|---|---|
+| tam sistem (`grip_20`, geri besleme + kurtarma) | 98,6 [97,1–99,3] | 97 | 98 | 100 | 100 | 98 | 98,4 | 98,8 |
+| `grip_20`, kurtarma yok | 95,0 [92,7–96,6] | 98 | 88 | 95 | 97 | 97 | 91,2 | 98,8 |
+| `grip_20`, açık çevrim | 85,8 [82,5–88,6] | 86 | 71 | 89 | 90 | 93 | 84,0 | 87,6 |
+| **Slide: sabit 14 mm, doğrulamalı itme** | 87,2 [84,0–89,8] | 92 | 73 | 89 | 91 | 91 | 80,8 | 93,6 |
+| **Slide: sabit 14 mm, açık çevrim** | 73,2 [69,2–76,9] | 73 | 52 | 75 | 82 | 84 | 66,4 | 80,0 |
+
+- Slide'ın iki sürümü arasındaki fark (73,2 vs 87,2) itme doğrulamasından geliyor. Hedefin kendisi (sabit 14 mm vs ölçülen `grip_20`) açık çevrimde 12,6 puan fark yaratıyor (73,2 vs 85,8, aynı geri besleme düzeyi).
+- Tam sistem Slide açık çevrime göre 25,4 puan, doğrulamalı Slide'a göre 11,4 puan üstün (eşleştirilmiş: 128'e 1 ve 60'a 3, her ikisi p<0,001).
+- Slide en çok kutuda ve 3 mm'de zorlanıyor (kutu %66,4 / %80,8, 3 mm 52–73). Disk daha kolay, bu makaledeki gözlemle uyumlu (Slide kitap ve diskte nispeten iyi).
+- Başarısızlıklar: açık çevrimde tamamı `fail:hold` (134/134), doğrulamalıda `fail:hold` 32, `push_verify_failed` 20, `fail:close` 11.
+- Hata onarımı: koşu sırasında `config.py`'a geçici olarak yanlış sınıfa alan eklenmesi 39 başarısız süreç başlatmasına yol açtı; koşu betiği yeniden denediği için sonuçlar etkilenmedi (tohum başına satır sayıları 500/500 benzersiz).
+
 ## Genelleme (tam sistem, kutu, 250 bölüm/havuz)
 
 | havuz | başarı [%95 GA] | 2 mm | 3 mm | 5 mm | 7 mm | 10 mm |

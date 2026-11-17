@@ -19,6 +19,8 @@ declare -A ARGS=(
   [oracle_monrule]="--cond fixed_grip --perception oracle --monitor rule"
   [oracle_monnone]="--cond fixed_grip --perception oracle --monitor none"
   [open_loop]="--cond fixed_grip --open-loop"
+  [slide_open]="--cond slide_fixed --open-loop"
+  [slide_verify]="--cond slide_fixed --no-recovery --monitor none"
   [open_loop_sgbm]="--cond fixed_grip --open-loop --perception sgbm"
 )
 ORDER=(full no_recovery no_torque no_width no_torque_width monitor_rule planner_rule planner_nogeom oracle sgbm)
