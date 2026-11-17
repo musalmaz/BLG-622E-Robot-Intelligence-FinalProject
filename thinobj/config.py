@@ -69,6 +69,14 @@ class ThinCfg:
     stereo_pos: list = field(default_factory=lambda: [0.35, 0.10, 1.30])  # cift merkezi (dunya)
     stereo_target: list = field(default_factory=lambda: [0.02, 0.15, 0.80])
     stereo_fovy: float = 45.0
+    # Faz 8: DexDiff benzeri senaryolar (yaklasik; docs/faz8_dexdiff_notlar.md). empty = varsayilan sahne (duvar yok)
+    scenario: str = "empty"            # empty | basic (arkada tek duvar) | broad (kenar uzak) | surround (arka + iki yan duvar, onu acik)
+    wall_height: float = 0.03          # duvar yuksekligi (m): nesneden (<=10 mm) yuksek, elin altinda
+    wall_thick: float = 0.01
+    wall_gap: list = field(default_factory=lambda: [0.07, 0.10])   # nesnenin cevrel arka ucu ile duvarin ic yuzu arasi (m)
+    surround_half_width: float = 0.075   # yan duvarlarin nesne merkezine yatay uzakligi (en az cevrel yaricap + 1,5 cm)
+    surround_front_margin: float = 0.03  # yan duvarlar masa kenarindan bu kadar once biter (parmaklar girebilsin)
+    broad_edge_dist: list = field(default_factory=lambda: [0.09, 0.12])   # broad: nesne merkezi - kenar mesafesi (m); kolun erisebildigi en uzak aralik (0.10-0.13: itici baslangici menzil disi, fail:push)
 
 
 @dataclass

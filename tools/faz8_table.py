@@ -70,6 +70,49 @@ def fmt(k, n):
     return f"{k}/{n} = {100 * k / n:.1f}% [{100 * lo:.1f}, {100 * hi:.1f}]" if n else "-"
 
 
+def dexdiff_section():
+    """DexDiff-like scenarios (results/faz8/dexdiff/<scenario>): success per scenario x thickness x shape."""
+    sc = ["basic", "empty", "broad", "surround"]
+    data = {}
+    for n in sc:
+        rows = {}
+        for f in sorted(glob.glob(str(ROOT / "dexdiff" / n / "plan_*.jsonl"))):
+            for line in open(f):
+                r = json.loads(line)
+                rows[(r["shape"], r["thickness_mm"], r["seed"])] = r
+        data[n] = rows
+    if not any(data.values()):
+        return []
+    out = ["", "## DexDiff-like scenarios (full system, grip_20; success = held 4 cm above the table for 2 s)", "",
+           "| scenario | n | success [95% CI] | 2 mm | 5 mm | 10 mm | box | disk |", "|---|---|---|---|---|---|---|---|"]
+    for n in sc:
+        d = data[n]
+        if not d:
+            continue
+        k = sum(r["success"] for r in d.values())
+        cells = []
+        for t in (2, 5, 10):
+            v = [r["success"] for r in d.values() if r["thickness_mm"] == t]
+            cells.append(fmt(sum(v), len(v)))
+        shp = []
+        for s_ in ("box", "disk"):
+            v = [r["success"] for r in d.values() if r["shape"] == s_]
+            shp.append(fmt(sum(v), len(v)))
+        out.append(f"| {n} | {len(d)} | {fmt(k, len(d))} | " + " | ".join(cells) + " | " + " | ".join(shp) + " |")
+    out += ["", "Per scenario failure breakdown:", ""]
+    for n in sc:
+        if data[n]:
+            c = Counter(str(r["result"]) for r in data[n].values() if not r["success"])
+            out.append(f"- {n}: " + (", ".join(f"{k}: {v}" for k, v in c.most_common()) or "no failures"))
+    base = {k: r["success"] for k, r in data["empty"].items()}
+    out += ["", "Paired against `empty` (same shape, thickness, seed): only empty / only scenario / p", ""]
+    for n in ("basic", "broad", "surround"):
+        if data[n] and base:
+            ok = {k: r["success"] for k, r in data[n].items()}
+            out.append(f"- {n}: %d / %d / %.3f" % mcnemar(base, ok))
+    return out
+
+
 def main():
     out, csv_rows = [], []
     data = {n: load(n) for n, _ in ABL + GEN}
@@ -140,6 +183,7 @@ def main():
             # unpaired (different objects): two-sided Fisher via normal approx is avoided; report the difference of rates only
             out.append(f"\n{desc}: {100 * k2 / n2:.1f}% vs seen {100 * k1 / n1:.1f}% (difference {100 * (k2 / n2 - k1 / n1):+.1f} points; unpaired)")
 
+    out += dexdiff_section()
     (ROOT / "tables.md").write_text("\n".join(out) + "\n")
     keys = sorted({k for r in csv_rows for k in r})
     with open(ROOT / "tables.csv", "w", newline="") as f:

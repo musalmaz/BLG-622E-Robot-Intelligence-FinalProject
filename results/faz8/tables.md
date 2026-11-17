@@ -104,3 +104,25 @@ unseen instances: 92.4% vs seen 87.6% (difference +4.8 points; unpaired)
 unseen classes (Painting, Cutting_Board): 81.2% vs seen 87.6% (difference -6.4 points; unpaired)
 
 knife (procedural): 28.8% vs seen 87.6% (difference -58.8 points; unpaired)
+
+## DexDiff-like scenarios (full system, grip_20; success = held 4 cm above the table for 2 s)
+
+| scenario | n | success [95% CI] | 2 mm | 5 mm | 10 mm | box | disk |
+|---|---|---|---|---|---|---|---|
+| basic | 300 | 296/300 = 98.7% [96.6, 99.5] | 99/100 = 99.0% [94.6, 99.8] | 99/100 = 99.0% [94.6, 99.8] | 98/100 = 98.0% [93.0, 99.4] | 147/150 = 98.0% [94.3, 99.3] | 149/150 = 99.3% [96.3, 99.9] |
+| empty | 300 | 295/300 = 98.3% [96.2, 99.3] | 97/100 = 97.0% [91.5, 99.0] | 100/100 = 100.0% [96.3, 100.0] | 98/100 = 98.0% [93.0, 99.4] | 148/150 = 98.7% [95.3, 99.6] | 147/150 = 98.0% [94.3, 99.3] |
+| broad | 300 | 199/300 = 66.3% [60.8, 71.4] | 63/100 = 63.0% [53.2, 71.8] | 67/100 = 67.0% [57.3, 75.4] | 69/100 = 69.0% [59.4, 77.2] | 54/150 = 36.0% [28.8, 43.9] | 145/150 = 96.7% [92.4, 98.6] |
+| surround | 300 | 291/300 = 97.0% [94.4, 98.4] | 93/100 = 93.0% [86.3, 96.6] | 99/100 = 99.0% [94.6, 99.8] | 99/100 = 99.0% [94.6, 99.8] | 145/150 = 96.7% [92.4, 98.6] | 146/150 = 97.3% [93.3, 99.0] |
+
+Per scenario failure breakdown:
+
+- basic: safety:robot_table_force: 4
+- empty: safety:robot_table_force: 5
+- broad: fail:push: 57, fail:no_contact_budget: 38, safety:robot_table_force: 5, None: 1
+- surround: safety:robot_table_force: 8, None: 1
+
+Paired against `empty` (same shape, thickness, seed): only empty / only scenario / p
+
+- basic: 1 / 2 / 1.000
+- broad: 100 / 4 / 0.000
+- surround: 7 / 3 / 0.344

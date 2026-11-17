@@ -10,6 +10,7 @@ from thinobj.control.arm import ArmController
 from thinobj.control.fsm import Ctx
 from thinobj.control.recovery import make_fsm
 from thinobj.env.pools import override as pool_override
+from thinobj.env.scenarios import override as scenario_override
 from thinobj.experiments.runner import make_env
 from thinobj.planner.planner import RulePlanner, VLMPlanner
 from thinobj.planner.runtime import Replanner, apply_strategy, scene_info
@@ -27,6 +28,8 @@ p.add_argument("--open-loop", action="store_true", help="baseline: perceive once
 p.add_argument("--no-torque", action="store_true", help="ablation: joint torques hidden from the monitor")
 p.add_argument("--no-width", action="store_true", help="ablation: gripper opening hidden from monitor and grasp check")
 p.add_argument("--pool", default=None, help="FlatLab asset pool (thinobj.env.pools.POOLS: seen, unseen_instance, unseen_class, unseen_all, knife); box only")
+p.add_argument("--scenario", default="empty", choices=["basic", "empty", "broad", "surround"], help="DexDiff-like scenario (thinobj/env/scenarios.py)")
+p.add_argument("--set", nargs="*", default=[], help="extra config overrides, e.g. env.thin.robot_base_xy=[0,0.62]")
 p.add_argument("--shapes", nargs="+", default=["box", "disk"])
 p.add_argument("--n", type=int, default=20, help="episodes per (shape, thickness)")
 p.add_argument("--thick", type=int, nargs="+", default=[2, 3, 5, 7, 10])
@@ -78,7 +81,7 @@ for shape in a.shapes:
                 cfg = load_config("configs/oracle.yaml", [f"env.thin.thickness_mm={th}", f"env.thin.shape={shape}",
                                                            *(["ablation.perception=" + a.perception] if a.perception in ("oracle", "noisy_depth") else
                                                              ["ablation.perception=stereo", f"perception.stereo_method={a.perception}"]),
-                                                           *(pool_override(a.pool) if a.pool else []), f"ablation.monitor={a.monitor}",
+                                                           *(pool_override(a.pool) if a.pool else []), *scenario_override(a.scenario), *a.set, f"ablation.monitor={a.monitor}",
                                                            f"ablation.recovery_on={str(not a.no_recovery).lower()}",
                                                            f"ablation.use_torque={str(not a.no_torque).lower()}",
                                                            f"ablation.use_gripper_width={str(not a.no_width).lower()}",

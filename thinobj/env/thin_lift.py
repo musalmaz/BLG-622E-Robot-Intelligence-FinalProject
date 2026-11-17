@@ -212,6 +212,7 @@ class ThinLift(Lift):
         arena.set_origin([0, 0, 0])
         if c.table_texture:
             self._texture_table(arena)
+        self._add_walls(arena)
 
         # Stereo kamera cifti (paralel eksenler, baseline kadar ayrik)
         cam_pos = np.asarray(c.stereo_pos, float) + [0, 0, dz]
@@ -233,6 +234,8 @@ class ThinLift(Lift):
             r = self.obj_info["radius"]
             d0 = max(d0, r + 0.005)
             d1 = max(d0, min(d0 + 0.02, hy - 0.17 - r))
+        if c.scenario == "broad":
+            d0, d1 = c.broad_edge_dist
         rotation = (np.deg2rad(c.yaw_range_deg[0]), np.deg2rad(c.yaw_range_deg[1]))
         if self.obj_info["asset"].startswith("Knife"):
             # the long axis (mesh +y) may point towards or away from the edge, within +-knife_yaw_limit_deg. A knife lying parallel to
@@ -248,6 +251,41 @@ class ThinLift(Lift):
         self.model = ManipulationTask(mujoco_arena=arena,
                                       mujoco_robots=[r.robot_model for r in self.robots],
                                       mujoco_objects=self.thin_obj)
+
+    WALLS = {"empty": (), "basic": ("wall_back",), "broad": (), "surround": ("wall_back", "wall_left", "wall_right")}
+
+    def _add_walls(self, arena):
+        """DexDiff-like scenarios: low static walls (size and position are set per episode in `_place_walls`)."""
+        import xml.etree.ElementTree as ET
+        if self.thin.scenario not in self.WALLS:
+            raise ValueError(f"env.thin.scenario={self.thin.scenario!r}; allowed: {sorted(self.WALLS)}")
+        for n in self.WALLS[self.thin.scenario]:
+            body = ET.SubElement(arena.worldbody, "body", name=n, pos="0 0 -1")
+            ET.SubElement(body, "geom", name=n + "_g", type="box", size="0.01 0.01 0.01", rgba="0.55 0.55 0.6 1",
+                          friction="0.5 0.005 0.0001", contype="1", conaffinity="1", group="1")
+
+    def _place_walls(self):
+        c, m = self.thin, self.sim.model
+        names = self.WALLS[c.scenario]
+        if not names:
+            return
+        self.sim.forward()
+        pos = self.sim.data.body_xpos[self.cube_body_id].copy()
+        r, t, h = self.obj_info["radius"], c.wall_thick, c.wall_height
+        hx, hy = self.table_full_size[0] / 2, self.table_full_size[1] / 2
+        zc = self.table_z + h / 2
+        y_in = pos[1] - r - float(self.rng.uniform(*c.wall_gap))        # inner face of the back wall
+        spec = {"wall_back": ((0.0, y_in - t / 2, zc), (hx, t / 2, h / 2))}
+        if c.scenario == "surround":
+            w = max(c.surround_half_width, r + 0.015)
+            y0, y1 = y_in - t, hy - c.surround_front_margin
+            for n, sgn in (("wall_left", -1), ("wall_right", 1)):
+                spec[n] = ((pos[0] + sgn * (w + t / 2), (y0 + y1) / 2, zc), (t / 2, (y1 - y0) / 2, h / 2))
+        for n, (p, sz) in spec.items():
+            m.body_pos[m.body_name2id(n)] = p
+            m.geom_size[m.geom_name2id(n + "_g")] = sz
+        self.sim.forward()
+        self.wall_info = {n: dict(pos=list(map(float, p)), size=list(map(float, sz))) for n, (p, sz) in spec.items()}
 
     def _texture_table(self, arena):
         wood = self.thin.table_style == "wood"
@@ -272,6 +310,7 @@ class ThinLift(Lift):
     def _reset_internal(self):
         super()._reset_internal()
         self._air_counter = 0
+        self._place_walls()
         if len(self.thin.home_q) == 7:      # alcak tabanli kurulumda varsayilan poz el masanin altinda; guvenli baslangic
             r = self.robots[0]
             self.sim.data.qpos[r._ref_joint_pos_indexes] = np.asarray(self.thin.home_q, float)
