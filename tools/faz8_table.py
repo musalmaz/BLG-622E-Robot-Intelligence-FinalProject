@@ -104,12 +104,53 @@ def dexdiff_section():
         if data[n]:
             c = Counter(str(r["result"]) for r in data[n].values() if not r["success"])
             out.append(f"- {n}: " + (", ".join(f"{k}: {v}" for k, v in c.most_common()) or "no failures"))
+    out += dexdiff_baselines(data)
     base = {k: r["success"] for k, r in data["empty"].items()}
     out += ["", "Paired against `empty` (same shape, thickness, seed): only empty / only scenario / p", ""]
     for n in ("basic", "broad", "surround"):
         if data[n] and base:
             ok = {k: r["success"] for k, r in data[n].items()}
             out.append(f"- {n}: %d / %d / %.3f" % mcnemar(base, ok))
+    return out
+
+
+BASELINES = [("no_recovery", "grip_20, no recovery"), ("open_loop", "grip_20, open loop"),
+             ("slide_verify", "Slide-like (fixed 14 mm), verified push"), ("slide_open", "Slide-like (fixed 14 mm), open loop")]
+
+
+def dexdiff_baselines(full_data):
+    """Baselines on the DexDiff-like scenarios: success per scenario x thickness, paired against the full system."""
+    sc = ["basic", "empty", "broad", "surround"]
+    allc = {"full": full_data}
+    for name, _ in BASELINES:
+        d = {}
+        for n in sc:
+            rows = {}
+            for f in sorted(glob.glob(str(ROOT / f"dexdiff_{name}" / n / "plan_*.jsonl"))):
+                for line in open(f):
+                    r = json.loads(line)
+                    rows[(r["shape"], r["thickness_mm"], r["seed"])] = r
+            d[n] = rows
+        if any(d.values()):
+            allc[name] = d
+    if len(allc) == 1:
+        return []
+    out = ["", "## DexDiff-like scenarios: baselines vs full system (success [95% CI]; p = exact McNemar vs full, same episodes)", "",
+           "| scenario | condition | n | success [95% CI] | 2 mm | 5 mm | 10 mm | box | disk | only full / only cond / p |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for n in sc:
+        full = {k: r["success"] for k, r in full_data[n].items()}
+        for name in ["full"] + [b for b, _ in BASELINES if b in allc]:
+            d = allc[name][n]
+            if not d:
+                continue
+            k = sum(r["success"] for r in d.values())
+            cells = [fmt(sum(r["success"] for r in d.values() if r["thickness_mm"] == t),
+                         sum(1 for r in d.values() if r["thickness_mm"] == t)) for t in (2, 5, 10)]
+            shp = [fmt(sum(r["success"] for r in d.values() if r["shape"] == s_),
+                       sum(1 for r in d.values() if r["shape"] == s_)) for s_ in ("box", "disk")]
+            cmp = "-" if name == "full" else "%d / %d / %.3f" % mcnemar(full, {kk: r["success"] for kk, r in d.items()})
+            out.append(f"| {n} | {name} | {len(d)} | {fmt(k, len(d))} | " + " | ".join(cells) + " | " + " | ".join(shp) + f" | {cmp} |")
     return out
 
 

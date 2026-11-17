@@ -1,0 +1,17 @@
+no_recovery/basic rows=300
+no_recovery/empty rows=300
+no_recovery/broad rows=300
+no_recovery/surround rows=300
+open_loop/basic rows=300
+open_loop/empty rows=300
+open_loop/broad rows=300
+open_loop/surround rows=300
+slide_verify/basic rows=300
+slide_verify/empty rows=300
+slide_verify/broad rows=300
+slide_verify/surround rows=300
+slide_open/basic rows=300
+slide_open/empty rows=300
+slide_open/broad rows=300
+slide_open/surround rows=300
+BASELINES_DONE

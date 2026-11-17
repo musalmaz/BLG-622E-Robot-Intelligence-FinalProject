@@ -43,3 +43,26 @@ Eşleştirilmiş karşılaştırma (aynı şekil, kalınlık, tohum; Empty'e kar
 - Aynı senaryoları baseline'larla (açık çevrim, Slide benzeri, kurtarma yok) koşmak. Geri beslemenin senaryo bazında katkısı görülür.
 - Duvara it/kaldır stratejisi (Broad ve Surround için DexDiff'in asıl stratejisi): ayrı bir primitif gerektirir, yapılmadı.
 - Broad için robot montajını ya da `home_q`'yü yeniden ayarlayıp gerçek uzak kenar kurmak.
+
+## Baseline'larla karşılaştırma (aynı senaryolar, kalınlıklar, şekiller ve tohumlar; her hücre 300 bölüm)
+
+Başarı % (eşleştirilmiş McNemar p'si tam sisteme karşı; ayrıntı `results/faz8/tables.md`). `grip_20` = feedback modu. Slide benzeri = sabit 14 mm taşma (FlatLab Slide'ın karşılığı, `docs/faz8_notlar.md`).
+
+| koşul | basic | empty | surround | 3 senaryo birlikte (900) | broad |
+|---|---|---|---|---|---|
+| **tam sistem** (geri besleme + kurtarma) | 98,7 | 98,3 | 97,0 | **98,0** | 66,3 |
+| `grip_20`, kurtarma yok | 97,7 (p=0,45) | 96,7 (p=0,18) | 96,3 (p=0,73) | 96,9 | 63,7 (p=0,077) |
+| Slide, doğrulamalı itme | 90,3 (p<0,001) | 90,7 (p<0,001) | 92,0 (p=0,006) | 91,0 | 60,0 (p<0,001) |
+| `grip_20`, açık çevrim | 89,0 (p<0,001) | 89,3 (p<0,001) | 88,0 (p<0,001) | 88,8 | 42,7 (p<0,001) |
+| Slide, açık çevrim | 77,3 (p<0,001) | 77,3 (p<0,001) | 81,3 (p<0,001) | 78,7 | 34,7 (p<0,001) |
+
+Yorum:
+
+1. **Sıralama her senaryoda aynı** ve Faz 8'in genel sonucuyla uyumlu: tam sistem ≳ kurtarmasız > Slide doğrulamalı ≈ açık çevrim `grip_20` > Slide açık çevrim. Duvarlar bu sıralamayı değiştirmiyor.
+2. **Geri besleme (itme sonrası yeniden ölçme/doğrulama) en büyük katkı:** açık çevrimden kurtarmasız sürüme +8 puan (88,8 → 96,9). Hedefin kendisi de katkı yapıyor: ölçülen `grip_20` sabit 14 mm'ye göre açık çevrimde +10 (88,8 vs 78,7), doğrulamalıda +6 (96,9 vs 91,0).
+3. **Kurtarma katkısı küçük ve sınırda:** üç duvarlı/duvarsız senaryoda birlikte 17'ye 7 eşleşmeyen bölüm, p=0,064; tek tek senaryolarda anlamlı değil. Faz 8'de anlamlı çıkmıştı (p<0,001, 500 bölüm) çünkü orada 3 mm vardı; bu ızgarada 3 mm yok (2, 5, 10 mm), kurtarmanın katkısı 3 mm'de yoğundu. Sonuç tutarlı, ama bu ızgara kurtarmayı iyi ayıramıyor.
+4. **Broad'da sıralama aynı ama fark daha büyük:** tam sistem ile açık çevrim arasında 24 puan (66,3 vs 42,7), diğer senaryolarda 9 puan. Olası neden: uzun itme mesafesinde kestirim hatası birikiyor ve geri besleme bunu düzeltiyor. Bu bir hipotez, ayrıca test edilmedi. Başarısızlık dökümü: tüm koşullarda yaklaşık 87–89 bölüm `fail:push` (kol menzili, itici başlangıcına ulaşılamıyor) ortak bir taban oluşturuyor; yalnızca tam sistemde bu 57'ye düşüyor (kurtarma 31 bölümü kurtarıyor), açık çevrimlerde ek olarak `fail:hold` (70–94) çıkıyor. Yani Broad'un %66'sının üst sınırı kol menzilinden geliyor.
+5. **Kalınlık:** açık çevrim ve Slide 2 mm'de en zayıf (open_loop: basic %85, surround %80, broad %18), tam sistemde kalınlığa bağlı belirgin eğilim yok (Surround 2 mm dışında).
+6. **Şekil:** tüm baseline'lar kutuda diskten kötü (örn. Slide doğrulamalı basic: kutu 86, disk 94,7). Tam sistem kutuda da 96–99.
+
+DexDiff'in Tablo 1'deki sayıları (öğrenilmiş politikalar; GCAD Basic 0,85, Empty 0,80, Broad 0,63, Surround 0,51) başka robot montajı, nesneler, eğitim verisi ve (belirsiz) başarı tanımıyla alındı, bu sayılarla doğrudan kıyas yapılmadı. Bizim sistemin Surround'da yüksek çıkması, Surround'umuzun ön tarafı açık, alçak duvarlı ve bizim stratejimizi engellemeyen bir yaklaşıklık olmasından kaynaklanıyor; DexDiff'in Surround'u daha zor olabilir.
