@@ -39,6 +39,23 @@ Bulgular:
 
 Hata düzeltmesi: ilk `planner_nogeom` koşusu `RulePlanner(by_shape={})` boş sözlüğü yanlış sayıp varsayılan tabloya döndüğü için `planner_rule` ile birebir aynı çıktı. Düzeltildi, yeniden koşuldu (`tests/test_ablation_mask.py`). İlk koşu `results/faz8/planner_nogeom_BUGGED_dup_of_rule/` altında duruyor ve kullanılmıyor.
 
+## Açık çevrim temel yöntemi (`control.open_loop`, `eval_planner.py --open-loop`)
+
+Tanım: algı yalnızca başta bir kez ölçülür; itme ölçülen mesafeye göre `grip_20` hedefiyle yapılır; itme sonrası geri çekilip yeniden ölçme, doğrulama, yeniden itme ve kavrama kontrolü yoktur; nesne konumu itici konumundan kestirilir (`eef_y + push_follow_offset`); izleyici ve kurtarma kapalı. Yalnızca geri besleme farklıdır (hedef, algı, planlayıcı aynı). Oracle algıda anlamsızdır (durum hep gerçek), bu yüzden yalnızca gürültülü derinlik ve SGBM koşuldu.
+
+| koşul | başarı [%95 GA] | 2 mm | 3 mm | 5 mm | 7 mm | 10 mm |
+|---|---|---|---|---|---|---|
+| tam sistem (geri besleme + kurtarma) | 98,6 [97,1–99,3] | 97 | 98 | 100 | 100 | 98 |
+| kurtarma yok (itme sonrası yeniden ölçme/doğrulama var) | 95,0 [92,7–96,6] | 98 | 88 | 95 | 97 | 97 |
+| **açık çevrim, gürültülü derinlik** | 85,8 [82,5–88,6] | 86 | 71 | 89 | 90 | 93 |
+| SGBM, tam sistem | 95,0 [92,7–96,6] | 94 | 96 | 95 | 97 | 93 |
+| **açık çevrim, SGBM** | 85,0 [81,6–87,9] | 85 | 72 | 88 | 91 | 89 |
+
+- Tam sistem açık çevrimden 12,8 puan iyi (68 vs 4 eşleşmeyen bölüm, p<0,001). SGBM'de aynı: 95,0 vs 85,0.
+- Aradaki farkın iki parçası: itme sonrası yeniden ölçme/doğrulama/yeniden itme (~9 puan: 95,0 vs 85,8), kapalı çevrim kurtarma (~3,6 puan: 98,6 vs 95,0).
+- Açık çevrimin tüm başarısızlıkları `fail:hold` (75/75 SGBM, 71/71 gürültülü derinlik): nesne kavranıp tutulamıyor. İtme sonrası konum kestirimindeki mm düzeyi hata kavramada ortaya çıkıyor. En zayıf hücre 3 mm (71/100).
+- Sınırlama: açık çevrim kestirimi tek bir tasarımdır (itici ofseti sabit). Daha iyi kalibre edilmiş bir kestirim farkı daraltabilir. Sonuç "geri besleme bu tasarıma göre ~9 puan değerli" olarak okunmalı, "açık çevrim en fazla %86" olarak değil.
+
 ## Genelleme (tam sistem, kutu, 250 bölüm/havuz)
 
 | havuz | başarı [%95 GA] | 2 mm | 3 mm | 5 mm | 7 mm | 10 mm |

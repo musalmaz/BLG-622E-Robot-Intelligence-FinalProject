@@ -18,6 +18,8 @@ declare -A ARGS=(
   [sgbm]="--cond fixed_grip --perception sgbm"
   [oracle_monrule]="--cond fixed_grip --perception oracle --monitor rule"
   [oracle_monnone]="--cond fixed_grip --perception oracle --monitor none"
+  [open_loop]="--cond fixed_grip --open-loop"
+  [open_loop_sgbm]="--cond fixed_grip --open-loop --perception sgbm"
 )
 ORDER=(full no_recovery no_torque no_width no_torque_width monitor_rule planner_rule planner_nogeom oracle sgbm)
 [ $# -gt 0 ] && ORDER=("$@")

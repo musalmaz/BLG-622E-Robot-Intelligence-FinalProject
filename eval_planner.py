@@ -22,6 +22,7 @@ p.add_argument("--grip", type=float, default=20.0, help="fixed_grip: feedback mo
 p.add_argument("--perception", default="noisy_depth", choices=["oracle", "noisy_depth", "sgbm", "ffs"], help="algi modu (sgbm/ffs: stereo eslestirme, maske simulasyondan)")
 p.add_argument("--monitor", default="learned", choices=["learned", "rule", "none"], help="hata izleyicisi (ablation.monitor)")
 p.add_argument("--no-recovery", action="store_true", help="ablation: no closed-loop correction (StrategyFSM)")
+p.add_argument("--open-loop", action="store_true", help="baseline: perceive once, push the computed distance, no re-measure/verify/grasp check; implies no recovery and no monitor")
 p.add_argument("--no-torque", action="store_true", help="ablation: joint torques hidden from the monitor")
 p.add_argument("--no-width", action="store_true", help="ablation: gripper opening hidden from monitor and grasp check")
 p.add_argument("--pool", default=None, help="FlatLab asset pool (thinobj.env.pools.POOLS: seen, unseen_instance, unseen_class, unseen_all, knife); box only")
@@ -36,6 +37,9 @@ p.add_argument("--model", default="gemma3:latest", help="vlm / vlm_noimg: Ollama
 p.add_argument("--gpu-layers", type=int, default=0, help="Ollama num_gpu (0 = CPU; the simulator is using the GPU)")
 p.add_argument("--out-dir", default="results/faz7")
 a = p.parse_args()
+if a.open_loop:
+    a.no_recovery, a.monitor = True, "none"
+    assert a.perception != "oracle", "open-loop needs a perception mode (oracle state is always the ground truth)"
 
 tag = a.cond + ("_f%g" % a.frac if a.cond == "fixed_frac" else "") + ("_g%g" % a.grip if a.cond == "fixed_grip" else "") + ("" if a.perception == "noisy_depth" else "_" + a.perception) + ("_" + a.model.replace(":", "-").replace("/", "-") if a.cond.startswith("vlm") else "")
 path = Path(a.out_dir) / f"plan_{tag}.jsonl"
@@ -76,7 +80,8 @@ for shape in a.shapes:
                                                            *(pool_override(a.pool) if a.pool else []), f"ablation.monitor={a.monitor}",
                                                            f"ablation.recovery_on={str(not a.no_recovery).lower()}",
                                                            f"ablation.use_torque={str(not a.no_torque).lower()}",
-                                                           f"ablation.use_gripper_width={str(not a.no_width).lower()}"])
+                                                           f"ablation.use_gripper_width={str(not a.no_width).lower()}",
+                                                           f"control.open_loop={str(a.open_loop).lower()}"])
                 env_cache[(shape, th)] = (cfg, make_env(cfg))
             cfg, env = env_cache[(shape, th)]
             env.reseed(seed)

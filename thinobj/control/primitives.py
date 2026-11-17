@@ -138,6 +138,12 @@ def slide(ctx):
         if not verify:
             return True
         ctx.info["push_y_stop"] = float(y_stop)
+        if c.open_loop:                                        # no look-back: the object is assumed to sit in front of the pusher
+            from dataclasses import replace
+            y_obj = float(ctx.obs["robot0_eef_pos"][1] + follow)
+            ctx._state = replace(s, pos=np.array([s.pos[0], y_obj, s.pos[2]]))
+            ctx.info["open_loop_pred_y"] = y_obj
+            return True
         # algi modu: itici nesneyi kapatirken kestirim yaniltabilir; iticiyi yukari-geri cekip temiz goruntuyle dogrula
         cur = ctx.obs["robot0_eef_pos"]
         away = np.array([cur[0], cur[1] - 0.04, s.table_z + c.transit_dz])
@@ -206,7 +212,7 @@ def close(ctx):
     for _ in range(c.close_steps):
         a, *_ = ctx.arm.action(ctx.obs, pos, ctx.R_pinch, ctx.cfg.perturb.grip_cmd)
         yield a
-    if not ctx.cfg.ablation.use_gripper_width:       # ablation: no gripper-opening signal -> cannot verify the grasp
+    if not ctx.cfg.ablation.use_gripper_width or ctx.cfg.control.open_loop:       # ablation / open-loop baseline: no grasp check
         return True
     w = float(ctx.obs["gripper_width"])
     ctx.info["grip_width"] = w

@@ -18,6 +18,8 @@ Success = object held 4 cm above the table for 2 s. Intervals: 95% Wilson. p: ex
 | sgbm: perception: stereo SGBM | 500 | 475/500 = 95.0% [92.7, 96.6] | 23 / 5 / 0.001 | 501 | 0.27 |
 | oracle_monrule: perception: oracle, rule monitor | 500 | 500/500 = 100.0% [99.2, 100.0] | 0 / 7 / 0.016 | 380 | 0.01 |
 | oracle_monnone: perception: oracle, no monitor/recovery | 500 | 500/500 = 100.0% [99.2, 100.0] | 0 / 7 / 0.016 | 380 | 0.01 |
+| open_loop: BASELINE open loop: one measurement, push distance computed once, no re-measure/verify/grasp check/monitor/recovery | 500 | 429/500 = 85.8% [82.5, 88.6] | 68 / 4 / 0.000 | 398 | 0.00 |
+| open_loop_sgbm: BASELINE open loop, SGBM stereo (compare with `sgbm`) | 500 | 425/500 = 85.0% [81.6, 87.9] | 72 / 4 / 0.000 | 398 | 0.00 |
 
 ## Ablations by thickness (success / n)
 
@@ -35,6 +37,8 @@ Success = object held 4 cm above the table for 2 s. Intervals: 95% Wilson. p: ex
 | sgbm | 94/100 | 96/100 | 95/100 | 97/100 | 93/100 |
 | oracle_monrule | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 |
 | oracle_monnone | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 |
+| open_loop | 86/100 | 71/100 | 89/100 | 90/100 | 93/100 |
+| open_loop_sgbm | 85/100 | 72/100 | 88/100 | 91/100 | 89/100 |
 
 ## Ablations by shape (success / n)
 
@@ -52,6 +56,8 @@ Success = object held 4 cm above the table for 2 s. Intervals: 95% Wilson. p: ex
 | sgbm | 229/250 = 91.6% [87.5, 94.4] | 246/250 = 98.4% [96.0, 99.4] |
 | oracle_monrule | 250/250 = 100.0% [98.5, 100.0] | 250/250 = 100.0% [98.5, 100.0] |
 | oracle_monnone | 250/250 = 100.0% [98.5, 100.0] | 250/250 = 100.0% [98.5, 100.0] |
+| open_loop | 210/250 = 84.0% [78.9, 88.0] | 219/250 = 87.6% [82.9, 91.1] |
+| open_loop_sgbm | 204/250 = 81.6% [76.3, 85.9] | 221/250 = 88.4% [83.8, 91.8] |
 
 ## Failure breakdown (episodes)
 
@@ -69,6 +75,8 @@ Success = object held 4 cm above the table for 2 s. Intervals: 95% Wilson. p: ex
 | sgbm | 25 | safety:robot_table_force: 17, fail:push_verify_failed: 4, None: 3, fail:hold: 1 |
 | oracle_monrule | 0 |  |
 | oracle_monnone | 0 |  |
+| open_loop | 71 | fail:hold: 71 |
+| open_loop_sgbm | 75 | fail:hold: 75 |
 | gen_seen | 31 | None: 15, safety:robot_table_force: 5, fail:push: 5, fail:push_timeout: 3, fail:no_contact_budget: 3 |
 | gen_unseen_instance | 19 | None: 10, safety:robot_table_force: 4, fail:push: 2, fail:no_contact_budget: 2, fail:push_timeout: 1 |
 | gen_unseen_class | 47 | None: 18, fail:push_timeout: 10, fail:push: 8, fail:no_contact_budget: 7, safety:robot_table_force: 4 |

@@ -97,6 +97,7 @@ class ControlCfg:
     push_gain: float = 0.9             # it-bak: kalan tasmanin bu orani kadar ilerle (asiri itmeyi onler)
     verify_frac: float = 0.8           # dogrulamada olculen tasma >= verify_frac * hedef olmali
     overhang_max_com: float = 0.002    # agirlik merkezi kenarin bu kadar iceride kalmali
+    open_loop: bool = False            # Faz 8 baseline: algi yalniz basta bir kez; itme sonrasi yeniden olcme/dogrulama/yeniden itme yok, nesne konumu iticiden kestirilir, kavrama kontrolu yok (algi modlarinda; oracle'da anlamsiz)
     pad_tcp_offset: float = 0.009      # pinch: uc islevci y = kenar + bu
     close_steps: int = 25
     lift_height: float = 0.12          # kavrama sonrasi kaldirma yuksekligi (uc islevci, m)

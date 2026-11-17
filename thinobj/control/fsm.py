@@ -55,6 +55,8 @@ class Ctx:
             return self._state
         if mode not in ("noisy_depth", "stereo"):
             raise NotImplementedError(f"perception={mode}")
+        if self.cfg.control.open_loop and self._state is not None:
+            refresh = False                                  # open-loop baseline: one measurement at the start, never again
         if self._state is None or refresh:
             self.fresh = False
             try:

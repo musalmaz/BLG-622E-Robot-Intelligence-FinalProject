@@ -25,7 +25,9 @@ ABL = [("full", "full system (noisy depth, learned monitor, recovery, grip 20 mm
        ("oracle", "perception: oracle, LEARNED monitor (monitor false alarms, see notes)"),
        ("sgbm", "perception: stereo SGBM"),
        ("oracle_monrule", "perception: oracle, rule monitor"),
-       ("oracle_monnone", "perception: oracle, no monitor/recovery")]
+       ("oracle_monnone", "perception: oracle, no monitor/recovery"),
+       ("open_loop", "BASELINE open loop: one measurement, push distance computed once, no re-measure/verify/grasp check/monitor/recovery"),
+       ("open_loop_sgbm", "BASELINE open loop, SGBM stereo (compare with `sgbm`)")]
 GEN = [("gen_seen", "seen objects"), ("gen_unseen_instance", "unseen instances"),
        ("gen_unseen_class", "unseen classes (Painting, Cutting_Board)"), ("gen_knife", "knife (procedural)")]
 
