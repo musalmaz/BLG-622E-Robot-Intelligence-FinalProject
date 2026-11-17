@@ -21,5 +21,7 @@ def test_scenario_builds_and_walls_clear_the_object(sc):
         dx, dy = max(abs(pos[0] - cx) - sx, 0), max(abs(pos[1] - cy) - sy, 0)
         assert np.hypot(dx, dy) > r, n                     # wall clears the object's circumscribed circle
     if sc == "broad":
-        assert env.table_full_size[1] / 2 - pos[1] >= 0.09 - 1e-6
+        hy = env.table_full_size[1] / 2
+        assert hy - pos[1] >= r + 0.005 - 1e-6                         # object on the table
+        assert pos[1] - r - 0.02 >= env.thin.broad_pusher_y_min - 1e-3   # pusher start within arm reach
     env.close()

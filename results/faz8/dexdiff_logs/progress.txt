@@ -15,3 +15,8 @@ slide_open/empty rows=300
 slide_open/broad rows=300
 slide_open/surround rows=300
 BASELINES_DONE
+no_recovery/broad rows=300
+open_loop/broad rows=300
+slide_verify/broad rows=300
+slide_open/broad rows=300
+BROAD_RERUN_DONE

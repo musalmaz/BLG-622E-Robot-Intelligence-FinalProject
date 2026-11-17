@@ -235,7 +235,12 @@ class ThinLift(Lift):
             d0 = max(d0, r + 0.005)
             d1 = max(d0, min(d0 + 0.02, hy - 0.17 - r))
         if c.scenario == "broad":
-            d0, d1 = c.broad_edge_dist
+            # farthest edge the arm can serve: pusher start (centre y - back extent - 2 cm) must stay at y >= broad_pusher_y_min
+            # (the elbow joint saturates below ~0.13 m, the pusher then never touches the object; docs/faz8_dexdiff_notlar.md)
+            r = self.obj_info["radius"]
+            d1 = hy - c.broad_pusher_y_min - 0.02 - r
+            d0 = max(d1 - c.broad_band, r + 0.005)
+            d1 = max(d1, d0)
         rotation = (np.deg2rad(c.yaw_range_deg[0]), np.deg2rad(c.yaw_range_deg[1]))
         if self.obj_info["asset"].startswith("Knife"):
             # the long axis (mesh +y) may point towards or away from the edge, within +-knife_yaw_limit_deg. A knife lying parallel to

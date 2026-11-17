@@ -76,7 +76,8 @@ class ThinCfg:
     wall_gap: list = field(default_factory=lambda: [0.07, 0.10])   # nesnenin cevrel arka ucu ile duvarin ic yuzu arasi (m)
     surround_half_width: float = 0.075   # yan duvarlarin nesne merkezine yatay uzakligi (en az cevrel yaricap + 1,5 cm)
     surround_front_margin: float = 0.03  # yan duvarlar masa kenarindan bu kadar once biter (parmaklar girebilsin)
-    broad_edge_dist: list = field(default_factory=lambda: [0.09, 0.12])   # broad: nesne merkezi - kenar mesafesi (m); kolun erisebildigi en uzak aralik (0.10-0.13: itici baslangici menzil disi, fail:push)
+    broad_pusher_y_min: float = 0.14   # broad: pusher start y lower bound (m); below ~0.13 the elbow joint saturates (no contact, fail:push)
+    broad_band: float = 0.02           # broad: width of the centre-to-edge distance band (m), placed at the farthest reachable end
 
 
 @dataclass
