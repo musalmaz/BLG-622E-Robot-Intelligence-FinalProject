@@ -9,17 +9,23 @@ from thinobj.config import load_config
 from thinobj.control.arm import ArmController
 from thinobj.control.fsm import Ctx
 from thinobj.control.recovery import make_fsm
+from thinobj.env.pools import override as pool_override
 from thinobj.experiments.runner import make_env
 from thinobj.planner.planner import RulePlanner, VLMPlanner
 from thinobj.planner.runtime import Replanner, apply_strategy, scene_info
 from thinobj.planner.strategies import FSM_STRATEGY
 
 p = argparse.ArgumentParser()
-p.add_argument("--cond", required=True, choices=["fixed_mid", "fixed_shallow", "fixed_frac", "fixed_grip", "rule", "rule_frac", "vlm", "vlm_noimg", "vlm_frac", "vlm_frac_noimg", "best"])
+p.add_argument("--cond", required=True, choices=["fixed_mid", "fixed_shallow", "fixed_frac", "fixed_grip", "rule", "rule_nogeom", "rule_frac", "vlm", "vlm_noimg", "vlm_frac", "vlm_frac_noimg", "best"])
 p.add_argument("--frac", type=float, default=0.5, help="fixed_frac: sabit overhang_frac")
 p.add_argument("--grip", type=float, default=20.0, help="fixed_grip: feedback mode, overhang_grip (mm)")
-p.add_argument("--perception", default="noisy_depth", choices=["noisy_depth", "sgbm", "ffs"], help="algi modu (sgbm/ffs: stereo eslestirme, maske simulasyondan)")
+p.add_argument("--perception", default="noisy_depth", choices=["oracle", "noisy_depth", "sgbm", "ffs"], help="algi modu (sgbm/ffs: stereo eslestirme, maske simulasyondan)")
 p.add_argument("--monitor", default="learned", choices=["learned", "rule", "none"], help="hata izleyicisi (ablation.monitor)")
+p.add_argument("--no-recovery", action="store_true", help="ablation: no closed-loop correction (StrategyFSM)")
+p.add_argument("--no-torque", action="store_true", help="ablation: joint torques hidden from the monitor")
+p.add_argument("--no-width", action="store_true", help="ablation: gripper opening hidden from monitor and grasp check")
+p.add_argument("--pool", default=None, help="FlatLab asset pool (thinobj.env.pools.POOLS: seen, unseen_instance, unseen_class, unseen_all, knife); box only")
+p.add_argument("--shapes", nargs="+", default=["box", "disk"])
 p.add_argument("--n", type=int, default=20, help="episodes per (shape, thickness)")
 p.add_argument("--thick", type=int, nargs="+", default=[2, 3, 5, 7, 10])
 p.add_argument("--seed0", type=int, default=600000)
@@ -41,6 +47,8 @@ best = json.load(open(a.best_table)) if a.cond == "best" else None
 planner = None
 if a.cond == "rule":
     planner = RulePlanner()
+elif a.cond == "rule_nogeom":                    # ablation: no measured shape -> the default strategy for every object
+    planner = RulePlanner(by_shape={})
 elif a.cond == "rule_frac":
     planner = RulePlanner(mode="frac")
 elif a.cond.startswith("vlm"):
@@ -48,7 +56,7 @@ elif a.cond.startswith("vlm"):
                          timeout=900, mode="frac" if "frac" in a.cond else "library")
 
 env_cache, new = {}, 0
-for shape in ("box", "disk"):
+for shape in a.shapes:
     for th in a.thick:
         for e in range(a.n):
             seed = a.seed0 + e
@@ -63,10 +71,12 @@ for shape in ("box", "disk"):
                     old.close()
                 env_cache.clear()
                 cfg = load_config("configs/oracle.yaml", [f"env.thin.thickness_mm={th}", f"env.thin.shape={shape}",
-                                                           *(["ablation.perception=noisy_depth"] if a.perception == "noisy_depth" else
+                                                           *(["ablation.perception=" + a.perception] if a.perception in ("oracle", "noisy_depth") else
                                                              ["ablation.perception=stereo", f"perception.stereo_method={a.perception}"]),
-                                                           f"ablation.monitor={a.monitor}",
-                                                           "ablation.recovery_on=true"])
+                                                           *(pool_override(a.pool) if a.pool else []), f"ablation.monitor={a.monitor}",
+                                                           f"ablation.recovery_on={str(not a.no_recovery).lower()}",
+                                                           f"ablation.use_torque={str(not a.no_torque).lower()}",
+                                                           f"ablation.use_gripper_width={str(not a.no_width).lower()}"])
                 env_cache[(shape, th)] = (cfg, make_env(cfg))
             cfg, env = env_cache[(shape, th)]
             env.reseed(seed)

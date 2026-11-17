@@ -1,0 +1,149 @@
+#!/usr/bin/env python
+"""Faz 8: result tables from results/faz8/<condition>/plan_*.jsonl -> results/faz8/tables.md (+ tables.csv).
+
+Per condition: n, success with 95% Wilson CI, mean steps (20 Hz), corrections per episode, failure breakdown.
+Ablations are compared with `full` on the SAME (shape, thickness, seed) episodes: exact McNemar test (two-sided binomial on the
+discordant pairs). Per-thickness and per-shape success of every condition are listed too.
+  python tools/faz8_table.py
+"""
+import csv
+import glob
+import json
+import math
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent / "results" / "faz8"
+ABL = [("full", "full system (noisy depth, learned monitor, recovery, grip 20 mm)"),
+       ("no_recovery", "no correction (recovery off)"),
+       ("no_torque", "joint torques hidden from the monitor"),
+       ("no_width", "gripper opening hidden (monitor + grasp check)"),
+       ("no_torque_width", "torques and gripper opening hidden"),
+       ("monitor_rule", "rule-based monitor instead of learned"),
+       ("planner_rule", "rule planner (shape -> strategy)"),
+       ("planner_nogeom", "planner without measured shape (always `mid`)"),
+       ("oracle", "perception: oracle, LEARNED monitor (monitor false alarms, see notes)"),
+       ("sgbm", "perception: stereo SGBM"),
+       ("oracle_monrule", "perception: oracle, rule monitor"),
+       ("oracle_monnone", "perception: oracle, no monitor/recovery")]
+GEN = [("gen_seen", "seen objects"), ("gen_unseen_instance", "unseen instances"),
+       ("gen_unseen_class", "unseen classes (Painting, Cutting_Board)"), ("gen_knife", "knife (procedural)")]
+
+
+def load(name):
+    rows = {}
+    for f in sorted(glob.glob(str(ROOT / name / "plan_*.jsonl"))):
+        for line in open(f):
+            r = json.loads(line)
+            rows[(r["shape"], r["thickness_mm"], r["seed"])] = r
+    return rows
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return float("nan"), float("nan")
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return c - h, c + h
+
+
+def mcnemar(a, b):
+    """a, b: dict key -> success. Returns (only_a, only_b, p) over the common keys."""
+    keys = a.keys() & b.keys()
+    x = sum(a[k] and not b[k] for k in keys)
+    y = sum(b[k] and not a[k] for k in keys)
+    n = x + y
+    if n == 0:
+        return x, y, 1.0
+    p = min(1.0, 2 * sum(math.comb(n, i) for i in range(min(x, y) + 1)) / 2 ** n)
+    return x, y, p
+
+
+def fmt(k, n):
+    lo, hi = wilson(k, n)
+    return f"{k}/{n} = {100 * k / n:.1f}% [{100 * lo:.1f}, {100 * hi:.1f}]" if n else "-"
+
+
+def main():
+    out, csv_rows = [], []
+    data = {n: load(n) for n, _ in ABL + GEN}
+    full = {k: r["success"] for k, r in data["full"].items()}
+
+    out += ["# Faz 8 results", "", "Success = object held 4 cm above the table for 2 s. Intervals: 95% Wilson. "
+            "p: exact McNemar test against `full` on identical (shape, thickness, seed) episodes.", ""]
+    out += ["## Ablations", "", "| condition | n | success [95% CI] | vs full (only full / only cond / p) | steps | corrections/ep |",
+            "|---|---|---|---|---|---|"]
+    for name, desc in ABL:
+        d = data[name]
+        if not d:
+            continue
+        ok = {k: r["success"] for k, r in d.items()}
+        k, n = sum(ok.values()), len(ok)
+        cmp = "-" if name == "full" else "%d / %d / %.3f" % mcnemar(full, ok)
+        steps = sum(r["steps"] for r in d.values()) / n
+        corr = sum(len(r["log"]) for r in d.values()) / n
+        out.append(f"| {name}: {desc} | {n} | {fmt(k, n)} | {cmp} | {steps:.0f} | {corr:.2f} |")
+        csv_rows.append(dict(condition=name, n=n, success=k, rate=k / n, steps=steps, corrections=corr))
+
+    out += ["", "## Ablations by thickness (success / n)", "", "| condition | " + " | ".join(f"{t} mm" for t in (2, 3, 5, 7, 10)) + " |",
+            "|---|" + "---|" * 5]
+    for name, _ in ABL:
+        d = data[name]
+        if d:
+            cells = []
+            for t in (2, 3, 5, 7, 10):
+                v = [r["success"] for r in d.values() if r["thickness_mm"] == t]
+                cells.append(f"{sum(v)}/{len(v)}")
+            out.append(f"| {name} | " + " | ".join(cells) + " |")
+
+    out += ["", "## Ablations by shape (success / n)", "", "| condition | box | disk |", "|---|---|---|"]
+    for name, _ in ABL:
+        d = data[name]
+        if d:
+            c = []
+            for s in ("box", "disk"):
+                v = [r["success"] for r in d.values() if r["shape"] == s]
+                c.append(fmt(sum(v), len(v)))
+            out.append(f"| {name} | {c[0]} | {c[1]} |")
+
+    out += ["", "## Failure breakdown (episodes)", "", "| condition | failures | breakdown |", "|---|---|---|"]
+    for name, _ in ABL + GEN:
+        d = data[name]
+        if d:
+            c = Counter(str(r["result"]) for r in d.values() if not r["success"])
+            out.append(f"| {name} | {sum(c.values())} | " + ", ".join(f"{k}: {v}" for k, v in c.most_common()) + " |")
+
+    out += ["", "## Generalisation (full system, box shape, FlatLab pools)", "",
+            "| pool | n | success [95% CI] | 2 mm | 3 mm | 5 mm | 7 mm | 10 mm |", "|---|---|---|---|---|---|---|---|"]
+    for name, desc in GEN:
+        d = data[name]
+        if not d:
+            continue
+        k, n = sum(r["success"] for r in d.values()), len(d)
+        cells = []
+        for t in (2, 3, 5, 7, 10):
+            v = [r["success"] for r in d.values() if r["thickness_mm"] == t]
+            cells.append(f"{sum(v)}/{len(v)}")
+        out.append(f"| {desc} | {n} | {fmt(k, n)} | " + " | ".join(cells) + " |")
+        csv_rows.append(dict(condition=name, n=n, success=k, rate=k / n))
+    seen = {k: r["success"] for k, r in data["gen_seen"].items()}
+    for name, desc in GEN[1:]:
+        if data[name] and seen:
+            ok = {k: r["success"] for k, r in data[name].items()}
+            k1, n1, k2, n2 = sum(seen.values()), len(seen), sum(ok.values()), len(ok)
+            # unpaired (different objects): two-sided Fisher via normal approx is avoided; report the difference of rates only
+            out.append(f"\n{desc}: {100 * k2 / n2:.1f}% vs seen {100 * k1 / n1:.1f}% (difference {100 * (k2 / n2 - k1 / n1):+.1f} points; unpaired)")
+
+    (ROOT / "tables.md").write_text("\n".join(out) + "\n")
+    keys = sorted({k for r in csv_rows for k in r})
+    with open(ROOT / "tables.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, keys)
+        w.writeheader()
+        w.writerows(csv_rows)
+    print("\n".join(out))
+
+
+if __name__ == "__main__":
+    main()

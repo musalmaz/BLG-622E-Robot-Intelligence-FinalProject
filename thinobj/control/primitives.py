@@ -206,6 +206,8 @@ def close(ctx):
     for _ in range(c.close_steps):
         a, *_ = ctx.arm.action(ctx.obs, pos, ctx.R_pinch, ctx.cfg.perturb.grip_cmd)
         yield a
+    if not ctx.cfg.ablation.use_gripper_width:       # ablation: no gripper-opening signal -> cannot verify the grasp
+        return True
     w = float(ctx.obs["gripper_width"])
     ctx.info["grip_width"] = w
     # nesne arada ise aciklik ~kalinlik; bos kapanmissa ~0

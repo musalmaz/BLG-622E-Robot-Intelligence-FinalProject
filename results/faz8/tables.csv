@@ -1,0 +1,17 @@
+condition,corrections,n,rate,steps,success
+full,0.112,500,0.986,477.904,493
+no_recovery,0.0,500,0.95,444.716,475
+no_torque,1.292,500,0.624,740.122,312
+no_width,0.122,500,0.982,481.104,491
+no_torque_width,2.054,500,0.508,941.89,254
+monitor_rule,0.094,500,0.984,472.292,492
+planner_rule,0.962,500,0.958,511.558,479
+planner_nogeom,1.026,500,0.95,526.344,475
+oracle,3.074,500,0.184,1025.61,92
+sgbm,0.268,500,0.95,501.206,475
+oracle_monrule,0.014,500,1.0,379.684,500
+oracle_monnone,0.014,500,1.0,379.684,500
+gen_seen,,250,0.876,,219
+gen_unseen_instance,,250,0.924,,231
+gen_unseen_class,,250,0.812,,203
+gen_knife,,250,0.288,,72

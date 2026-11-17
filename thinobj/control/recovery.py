@@ -185,6 +185,29 @@ class ClosedLoopFSM:
         return True
 
 
+class MaskedMonitor:
+    """Ablation wrapper (ablation.use_torque / use_gripper_width = false): the hidden signals are replaced by a constant before the
+    monitor sees them (inference-time masking, the learned model is NOT retrained). NaN comparisons are false, so the rule monitor's
+    gripper-width rules (miss / grasp_fail) are switched off; the learned one gets 0 (NaN would poison the GRU)."""
+
+    def __init__(self, inner, no_torque, no_width, nan):
+        from ..data.signals import XI
+        self.inner = inner
+        self.idx = ([XI[f"tau{i}"] for i in range(7)] if no_torque else []) + ([XI["grip_width"]] if no_width else [])
+        self.val = np.nan if nan else 0.0
+
+    def reset(self):
+        self.inner.reset()
+
+    def step(self, x):
+        x = np.array(x, copy=True)
+        x[self.idx] = self.val
+        return self.inner.step(x)
+
+    def __getattr__(self, k):
+        return getattr(self.inner, k)
+
+
 def make_monitor(cfg):
     kind = cfg.ablation.monitor
     if kind == "none":
@@ -192,9 +215,14 @@ def make_monitor(cfg):
     if kind == "rule":
         from ..monitor.rules import RuleMonitor
         from ..monitor.rules import RuleParams
-        return RuleMonitor(RuleParams(**RULE_PARAMS))
-    from ..monitor.learned import load
-    return load(cfg.recovery.model, gate_stale=cfg.recovery.gate_stale)[0]
+        m = RuleMonitor(RuleParams(**RULE_PARAMS))
+    else:
+        from ..monitor.learned import load
+        m = load(cfg.recovery.model, gate_stale=cfg.recovery.gate_stale)[0]
+    a = cfg.ablation
+    if not (a.use_torque and a.use_gripper_width):
+        m = MaskedMonitor(m, not a.use_torque, not a.use_gripper_width, nan=(kind == "rule"))
+    return m
 
 
 # thresholds fitted on the train split by eval_monitor.py (see results/faz5/monitor_eval_gru.json "rule_params")

@@ -52,7 +52,7 @@ class RulePlanner:
     name = "rule"
 
     def __init__(self, by_shape=None, mode="library", thin_mm=3.5, frac_thin=0.6, frac_thick=0.5):
-        self.by_shape = by_shape or {"box": "slide_pinch_shallow", "disk": "slide_pinch_mid"}
+        self.by_shape = by_shape if by_shape is not None else {"box": "slide_pinch_shallow", "disk": "slide_pinch_mid"}   # {} = no shape knowledge
         self.mode, self.thin_mm, self.frac_thin, self.frac_thick = mode, thin_mm, frac_thin, frac_thick
 
     def plan(self, info: SceneInfo, image_png: bytes | None = None) -> Plan:
