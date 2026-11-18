@@ -154,6 +154,59 @@ def dexdiff_baselines(full_data):
     return out
 
 
+def stereo_section():
+    """Stereo perception (FFS, SGBM) x planner {none grip_20, rule, vlm} x monitor {learned, rule} on the DexDiff-like scenarios
+    (results/faz8/stereo/<perception>_<planner>_<monitor>/<scenario>, 20 episodes per cell, seeds 800000-800019).
+    Reference = noisy-depth full system (dexdiff/, restricted to the same 20 seeds). Pairs are (scenario, shape, thickness, seed)."""
+    sc = ["empty", "basic", "surround", "broad"]
+
+    def rows_of(base, tag):
+        d = {}
+        for n in sc:
+            for f in sorted(glob.glob(str(base / n / "plan_*.jsonl"))):
+                for line in open(f):
+                    r = json.loads(line)
+                    if r["seed"] < 800020:
+                        d[(n, r["shape"], r["thickness_mm"], r["seed"])] = r
+        return d
+
+    conds = {"noisy_depth/grip/learned (reference)": rows_of(ROOT / "dexdiff", "ref")}
+    for per in ("ffs", "sgbm"):
+        for pl in ("grip", "rule", "vlm"):
+            for mon in ("learned", "rule"):
+                d = rows_of(ROOT / "stereo" / f"{per}_{pl}_{mon}", "")
+                if d:
+                    conds[f"{per}/{pl}/{mon}"] = d
+    if len(conds) == 1:
+        return []
+    ref = "noisy_depth/grip/learned (reference)"
+    ok = lambda d: {k: r["success"] for k, r in d.items()}
+    out = ["", "## Stereo perception (FFS, SGBM) x planner x monitor, DexDiff-like scenarios (20 episodes per cell; condition = perception/planner/monitor; grip = no planner, grip_20)", "",
+           "| condition | n | pooled success [95% CI] | empty | basic | surround | broad | box | disk | only ref / only cond / p vs reference |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for name, d in conds.items():
+        per_sc = [fmt(sum(r["success"] for k, r in d.items() if k[0] == n), sum(1 for k in d if k[0] == n)) for n in sc]
+        shp = [fmt(sum(r["success"] for k, r in d.items() if k[1] == s_), sum(1 for k in d if k[1] == s_)) for s_ in ("box", "disk")]
+        cmp = "-" if name == ref else "%d / %d / %.3f" % mcnemar(ok(conds[ref]), ok(d))
+        out.append(f"| {name} | {len(d)} | {fmt(sum(r['success'] for r in d.values()), len(d))} | " + " | ".join(per_sc) + " | " + " | ".join(shp) + f" | {cmp} |")
+    out += ["", "Paired contrasts (same episodes; only A / only B / exact McNemar p). Planner effect = same perception and monitor; perception effect = same planner and monitor.", "",
+            "| contrast (A vs B) | n | A | B | only A / only B / p |", "|---|---|---|---|---|"]
+    pairs = []
+    for per in ("ffs", "sgbm"):
+        for mon in ("learned", "rule"):
+            pairs += [(f"{per}/rule/{mon}", f"{per}/grip/{mon}"), (f"{per}/vlm/{mon}", f"{per}/grip/{mon}"), (f"{per}/vlm/{mon}", f"{per}/rule/{mon}")]
+        pairs += [(f"{per}/grip/rule", f"{per}/grip/learned")]              # monitor effect
+    pairs += [("ffs/grip/learned", ref), ("sgbm/grip/learned", ref), ("sgbm/grip/learned", "ffs/grip/learned"),
+              ("ffs/rule/learned", ref), ("sgbm/rule/learned", ref)]
+    for a, b in pairs:
+        if a in conds and b in conds:
+            da, db = ok(conds[a]), ok(conds[b])
+            common = da.keys() & db.keys()
+            x, y, pv = mcnemar(da, db)
+            out.append(f"| {a} vs {b} | {len(common)} | {fmt(sum(da[k] for k in common), len(common))} | {fmt(sum(db[k] for k in common), len(common))} | {x} / {y} / {pv:.3f} |")
+    return out
+
+
 def main():
     out, csv_rows = [], []
     data = {n: load(n) for n, _ in ABL + GEN}
@@ -225,6 +278,7 @@ def main():
             out.append(f"\n{desc}: {100 * k2 / n2:.1f}% vs seen {100 * k1 / n1:.1f}% (difference {100 * (k2 / n2 - k1 / n1):+.1f} points; unpaired)")
 
     out += dexdiff_section()
+    out += stereo_section()
     (ROOT / "tables.md").write_text("\n".join(out) + "\n")
     keys = sorted({k for r in csv_rows for k in r})
     with open(ROOT / "tables.csv", "w", newline="") as f:
