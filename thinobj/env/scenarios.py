@@ -17,7 +17,7 @@ SKILL_SCENES = {
     # scene: (overrides, expected skill, default thicknesses mm)
     "flat_table":  (["env.thin.scenario=empty"], "edge_slide", [2, 3, 5, 7, 10]),                        # book / disk on an open table (C)
     "pen_table":   (["env.thin.shape=pen", "env.thin.scenario=empty", TOP], "direct_pinch", [6, 8, 10]),       # pen / straw lying (A)
-    "plate_table": (["env.thin.shape=plate", "env.thin.scenario=empty", TOP], "direct_pinch", [3]),            # raised-rim plate (A)
+    "plate_table": (["env.thin.shape=plate", "env.thin.scenario=empty", TOP, "env.thin.gripper_kp=20000"], "rim_lift", [3]),   # service plate, lifted from below its rim
     "pen_holder":  (["env.thin.shape=pen", "env.thin.scenario=holder", TOP], "axial_extract", [8, 10]),        # pen in a holder (B)
     "card_drawer": (["env.thin.shape=box", "env.thin.scenario=drawer", TOP], "wall_lean", [2, 3, 5]),          # card / book in a drawer (D)
 }

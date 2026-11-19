@@ -143,14 +143,23 @@ def object_features(env, M, holder=None):
         out["pos"] = (float(cx), float(cy), env.table_z + d / 2)
         return out
     rim = h > 0.5 * hmax
-    if hmax - med > 0.006 and rim.mean() < 0.6:
-        # raised rim (plate): high points form a ring, the inside is low
-        (pcx, pcy), R = cv2.minEnclosingCircle(xy)
+    # raised rim (plate): the outer band of the footprint is clearly higher than its centre. (A "high points form a thin ring" test,
+    # used first, missed the service plate whose rising rim covers ~70% of the area: all 30 SGBM plates were read as 17 mm disks.)
+    (pcx, pcy), R = cv2.minEnclosingCircle(xy)
+    rr0 = np.hypot(Q[:, 0] - pcx, Q[:, 1] - pcy)
+    inner, outer = h[rr0 < 0.35 * R], h[(rr0 > 0.8 * R) & (rr0 < 0.97 * R)]
+    dish = len(inner) > 10 and len(outer) > 10 and float(np.median(outer) - np.median(inner)) > 0.006
+    if dish:
         ring_r = np.hypot(Q[rim, 0] - pcx, Q[rim, 1] - pcy)
         rim_t = float(np.clip(np.percentile(ring_r, 95) - np.percentile(ring_r, 5), 0.002, 0.01)) if rim.sum() > 10 else 0.003
         base = float(np.median(h[~rim])) if (~rim).sum() > 10 else med
+        # rim slope: height vs radius over the outer part of the plate (the rising rim), least squares
+        rr = np.hypot(Q[:, 0] - pcx, Q[:, 1] - pcy)
+        band = (rr > 0.62 * R) & (rr < 0.95 * R)
+        slope = float(np.arctan(max(np.polyfit(rr[band], h[band], 1)[0], 0.0))) if band.sum() > 20 else float(np.deg2rad(20))
         out.update(shape="plate", cross_section="flat", pose="lying", h_e=float(hmax), L=float(2 * R), W=float(2 * R), t=base,
-                   yaw=0.0, extra={"rim_radius": float(R - rim_t / 2), "rim_t": rim_t, "rim_height": float(hmax)})
+                   yaw=0.0, extra={"rim_radius": float(R - rim_t / 2), "rim_t": rim_t, "rim_height": float(hmax),
+                                   "plate_radius": float(R), "rim_slope": slope})
         out["pos"] = (float(pcx), float(pcy), env.table_z + hmax / 2)
         return out
     # flat box / disk: the top face (as depth.py): footprint of the points above half the thickness

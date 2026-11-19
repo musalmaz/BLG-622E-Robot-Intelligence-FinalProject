@@ -2,15 +2,16 @@
 from .base import Applicability, GripperSpec, SceneFeatures, Skill, features_from_state, probe_features, sim_features
 from .direct_pinch import DirectPinch
 from .edge_slide import EdgeSlide
+from .rim_lift import RimLift
 
 # formulation §3 initial ranking: direct pinch > axial extraction > wall lean > edge slide (fewer contacts and steps first).
 # Only the registered skills take part; A, B, D are added in 9.3-9.5.
-PRIORITY = ["direct_pinch", "axial_extract", "wall_lean", "edge_slide"]
+PRIORITY = ["direct_pinch", "rim_lift", "axial_extract", "wall_lean", "edge_slide"]
 
 
 def make_skills(g: GripperSpec | None = None) -> dict:
     g = g or GripperSpec()
-    return {s.name: s for s in (DirectPinch(g), EdgeSlide(g))}
+    return {s.name: s for s in (DirectPinch(g), RimLift(g), EdgeSlide(g))}
 
 
 def applicable_skills(skills: dict, f: SceneFeatures, cfg, g: GripperSpec | None = None) -> dict:

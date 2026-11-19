@@ -55,6 +55,33 @@ def _noise_texture(path: Path, size: int = 1024, seed: int = 0) -> Path:
     return path
 
 
+def _plate_texture(path: Path, streaks: bool, size: int = 128, seed: int = 11) -> Path:
+    """Service plate glaze (data/service_plate.jpg): cream with a fine speckle (enough high frequency for stereo matching); `streaks`
+    adds the blue brush strokes of the rim, running along the texture's v axis (= radially on the rim segments)."""
+    if path.exists():
+        return path
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter
+    rng = np.random.default_rng(seed)
+    cream = np.array([0.93, 0.90, 0.81])
+    speck = gaussian_filter(rng.random((size, size)), 0.8, mode="wrap")
+    speck = (speck - speck.mean()) / speck.std()
+    img = cream[None, None, :] * (1 + 0.06 * speck[..., None])
+    if streaks:
+        blue = np.array([0.22, 0.36, 0.62])
+        cols = gaussian_filter(rng.random(size), 2.0, mode="wrap")
+        cols = (cols - cols.min()) / (cols.max() - cols.min())
+        cols = np.clip((cols - 0.3) * 2.5, 0, 1)                          # streaks of random strength and width
+        along = gaussian_filter(rng.random((size, size)), (10, 1.0), mode="wrap")
+        along = np.clip((along - along.min()) / (along.max() - along.min()) * 2.0 - 0.3, 0, 1)
+        a = (cols[None, :] * along)[..., None]
+        img = img * (1 - 0.85 * a) + blue[None, None, :] * 0.85 * a
+    img = np.clip(img, 0, 1)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray((img * 255).astype(np.uint8)).save(path)
+    return path
+
+
 def _wood_texture(path: Path, size: int = 1024, seed: int = 3) -> Path:
     """Koyu ceviz ahsap: damar boyuna uzamis gurultu + halkalar + ince tane (stereo icin yuksek frekans da var)."""
     if path.exists():
@@ -172,16 +199,36 @@ class ThinLift(Lift):
             rad = c.holder_inner_radius + c.holder_wall if upright else hl
             info = dict(length=2 * hl, pose="upright" if upright else "lying", radius=float(rad), pen_radius=float(r))
         else:
+            from .objects import plate_geometry
             R = c.plate_radius * k
             rim_h = float(self.rng.uniform(*c.plate_rim_height))
-            obj = plate_object("thin", R, t, rim_h, c.plate_rim_thick, mass, mu, **phys)
+            mass = float(self.rng.uniform(*c.plate_mass_range))       # a plate is much heavier than the 5-30 g thin objects
+            obj = plate_object("thin", R, rim_h, c.plate_rim_thick, mass, mu, **phys)
+            geo = plate_geometry(R, rim_h, c.plate_rim_thick)
             h_e = rim_h
-            info = dict(length=2 * R, pose="lying", radius=float(R), rim_height=rim_h, rim_t=float(c.plate_rim_thick))
-        if c.object_texture:
+            info = dict(length=2 * R, pose="lying", radius=float(R), rim_height=rim_h, rim_t=float(c.plate_rim_thick),
+                        lip_gap=geo["lip_gap"], rim_slope_deg=float(np.degrees(geo["alpha"])))
+        if shape == "plate":
+            self._texture_plate(obj)
+        elif c.object_texture:
             self._texture_object(obj)
         self.obj_info = dict(shape=shape, thickness=t, mass=float(mass), friction=float(mu), scale=float(k), asset="",
                              h_e=float(h_e), **info)
         return obj
+
+    @staticmethod
+    def _texture_plate(obj):
+        """Cream glaze on the foot / well, cream with blue streaks on the rim (visual geoms only)."""
+        import xml.etree.ElementTree as ET
+        for name, streaks in (("glaze", False), ("rim", True)):
+            tex = _plate_texture(ASSET_DIR / f"plate_{name}.png", streaks)
+            ET.SubElement(obj.asset, "texture", name=f"plate_{name}_tex", type="2d", file=str(tex))
+            ET.SubElement(obj.asset, "material", name=f"plate_{name}_mat", texture=f"plate_{name}_tex", texrepeat="1 1",
+                          specular="0.3", shininess="0.4")
+        for g in obj.get_obj().iter("geom"):
+            if g.get("group") == "1":
+                g.set("material", "plate_rim_mat" if "rim" in (g.get("name") or "") else "plate_glaze_mat")
+                g.set("rgba", "1 1 1 1")
 
     @staticmethod
     def _texture_object(obj):
@@ -267,10 +314,13 @@ class ThinLift(Lift):
             r = self.obj_info["radius"]
             d0 = max(d0, r + 0.005)
             d1 = max(d0, min(d0 + 0.02, hy - 0.17 - r))
-        if self.obj_info["shape"] in ("pen", "plate"):          # whole object (or the holder) on the table
+        if self.obj_info["shape"] == "pen":                     # whole object (or the holder) on the table
             r = self.obj_info["radius"]
             d0 = max(d0, r + 0.005)
             d1 = max(d1, d0)
+        if self.obj_info["shape"] == "plate":                   # near lip plate_edge_gap from the free edge (the rim lift needs it there)
+            r = self.obj_info["radius"]
+            d0, d1 = r + c.plate_edge_gap[0], r + c.plate_edge_gap[1]
         if c.scenario == "drawer":                              # room for the front wall between the object and the edge
             r = self.obj_info["radius"]
             d0 = max(d0, r + c.drawer_gap[1] + c.wall_thick + 0.01)
@@ -425,6 +475,12 @@ class ThinLift(Lift):
         super()._setup_references()
         self.hold_steps = int(round(self.thin.hold_time_s * self.control_freq))
         self.table_z = float(self.table_offset[2])
+        if self.thin.gripper_kp > 0:          # Phase 9: stiffer finger position servo (config comment: ThinCfg.gripper_kp)
+            m = self.sim.model
+            for i in range(m.nu):
+                if "gripper" in (m.actuator_id2name(i) or ""):
+                    m.actuator_gainprm[i, 0] = self.thin.gripper_kp
+                    m.actuator_biasprm[i, 1] = -self.thin.gripper_kp
         # Varsayilan margin=1 mm; silindir-kutu temasinda nesne 1 mm havada duruyordu.
         for name in self.thin_obj.contact_geoms:
             self.sim.model.geom_margin[self.sim.model.geom_name2id(name)] = 0.0

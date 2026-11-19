@@ -115,3 +115,23 @@ def test_edge_slide_not_for_rods():
     assert "cross_section_cylinder" in a.reasons
     app = {n: s.applicable(_pen_feat(d_mm=1), None, CFG) for n, s in make_skills().items()}
     assert select_priority(app) is None                     # a 1 mm rod: no skill applies -> reported infeasible
+
+
+def _plate_feat(lip_top=0.025, lip_to_edge=0.008, R=0.10):
+    from thinobj.skills import SceneFeatures
+    y = 0.3 - lip_to_edge - R
+    return SceneFeatures(shape="plate", cross_section="flat", pose="lying", L=2 * R, W=2 * R, t=0.003, h_e=lip_top, pos=(0.0, y, 0.8),
+                         yaw=0.0, d_edge=0.3 - y, back_extent=R, edge_y=0.3, source="sim",
+                         extra={"plate_radius": R, "rim_slope": np.deg2rad(20)})
+
+
+def test_rim_lift_applicability_and_selection():
+    from thinobj.skills.rim_lift import GAP_MIN, LIP_EDGE_MAX, LIP_T_ASSUMED
+    skills = make_skills()
+    sk = skills["rim_lift"]
+    assert sk.applicable(_plate_feat(), None, CFG).ok
+    assert sk.applicable(_plate_feat(lip_top=GAP_MIN + LIP_T_ASSUMED - 0.002), None, CFG).reasons == ["lip_gap"]
+    assert sk.applicable(_plate_feat(lip_to_edge=LIP_EDGE_MAX + 0.01), None, CFG).reasons == ["lip_to_edge"]
+    assert sk.applicable(_pen_feat(), None, CFG).reasons == ["no_lip"]
+    app = {n: s.applicable(_plate_feat(), None, CFG) for n, s in skills.items()}
+    assert "plate" in app["direct_pinch"].reasons and select_priority(app) == "rim_lift"

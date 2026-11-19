@@ -138,6 +138,8 @@ class DirectPinch(Skill):
         """Formulation §2.A: h_e >= h_min (per cross-section: flat 7 mm, round 2 mm; GripperSpec), grasp width <= w_max - delta, side clearance >= b_f + delta (unknown until 9.2 = assumed),
         the object is free (not inside a holder: pose lying)."""
         g = g or self.g
+        if f.shape == "plate":                    # plates are picked up from below the rim (rim_lift), not pinched from above
+            return Applicability(False, ["plate"], {})
         m = {"h_e": f.h_e - g.h_min(f.cross_section), "width": (g.w_max - self.delta) - grasp_width(f)}
         if f.clearance is not None:
             m["clearance"] = f.clearance - (g.b_f + self.delta)

@@ -85,9 +85,16 @@ class ThinCfg:
     broad_band: float = 0.02
     # Phase 9.1: skill scenes (docs/faz9_yol_haritasi.md). shape=pen: thickness_mm is the diameter; shape=plate: the base thickness
     pen_half_len: float = 0.070        # pen half length (m), scaled by the size scale
-    plate_radius: float = 0.075        # plate radius (m), scaled
-    plate_rim_height: list = field(default_factory=lambda: [0.015, 0.025])   # rim top above the plate bottom (m) = reachable edge h_e
-    plate_rim_thick: float = 0.003
+    # service plate (data/service_plate.jpg): foot ring, flat well, rim rising to a lip that hangs above the table
+    plate_radius: float = 0.10         # plate radius (m), scaled by the size scale (17-23 cm plates)
+    plate_rim_height: list = field(default_factory=lambda: [0.022, 0.028])   # lip top above the table (m)
+    plate_rim_thick: float = 0.003     # rim / lip thickness (m)
+    plate_mass_range: list = field(default_factory=lambda: [0.10, 0.25])     # kg (light melamine to a light ceramic plate)
+    # gripper finger position gain (N/m); 0 = robosuite's 1000. Each finger pushes kp * (distance to closed), capped at 20 N: on a
+    # 3 mm lip that is ~1.6 N, too little for a 100-250 g plate held at its rim (a real Franka hand grips with ~70 N). 20000 reaches the
+    # 20 N cap after 1 mm of squeeze (40 N total). Used by the plate scene only; the Phase 8 scenes keep the default.
+    gripper_kp: float = 0.0
+    plate_edge_gap: list = field(default_factory=lambda: [0.003, 0.012])     # near lip to the free table edge (m)
     holder_inner_radius: float = 0.022  # scenario=holder: pen holder (ring of boxes), inner radius (m)
     holder_height: float = 0.09         # holder rim above the table (m): a 14 cm pen sticks out ~5 cm
     holder_wall: float = 0.004

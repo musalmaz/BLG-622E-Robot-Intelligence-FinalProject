@@ -23,21 +23,46 @@ def pen_object(name, radius, half_len, mass, friction, upright=False, rgba=(0.95
                            density=float(mass / vol), locations_relative_to_center=True, **phys)
 
 
-def plate_object(name, radius, base_t, rim_h, rim_t, mass, friction, n_seg=16, rgba=(0.85, 0.85, 0.8, 1), **phys):
-    """Base disk (thickness base_t) + rim of `n_seg` boxes (rim_t thick, rim_h tall measured from the bottom). Body origin = the centre
-    of the bounding box (half height rim_h / 2)."""
+def _qmul(a, b):
+    w1, x1, y1, z1 = a
+    w2, x2, y2, z2 = b
+    return [w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2, w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
+            w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2]
+
+
+def plate_geometry(radius, rim_h, lip_t, foot_h=0.005, well_t=0.003, well_frac=0.55):
+    """Service plate profile (data/service_plate.jpg): a foot ring, a flat well on it, and a rim rising outward from the well edge
+    to the lip. Returns the rim slope and the lip underside height above the table (the gap a finger slides into)."""
+    r_w = well_frac * radius
+    z_a = foot_h + well_t / 2                                  # rim centreline at the well edge
+    z_b = rim_h - lip_t / 2                                    # rim centreline at the lip
+    alpha = float(np.arctan2(z_b - z_a, radius - r_w))
+    lip_gap = float(z_b - (lip_t / 2) / np.cos(alpha))         # underside of the lip, at the outer edge
+    return dict(r_w=r_w, z_a=z_a, z_b=z_b, alpha=alpha, lip_gap=lip_gap, foot_r=0.45 * radius, foot_h=foot_h, well_t=well_t)
+
+
+def plate_object(name, radius, rim_h, lip_t, mass, friction, n_seg=24, rgba=(0.93, 0.9, 0.82, 1), **phys):
+    """Service plate (data/service_plate.jpg): foot ring (solid disk of 0.45 R, 5 mm), flat well (0.55 R, 3 mm) on the foot, and a rim of
+    `n_seg` tilted boxes (thickness lip_t) rising from the well edge to the lip at height rim_h. The lip hangs above the table, so a
+    finger can slide under it. Body origin = centre of the bounding box (half height rim_h / 2)."""
+    g = plate_geometry(radius, rim_h, lip_t)
     hz = rim_h / 2
-    types, sizes, locs, quats, names = ["cylinder"], [[radius, base_t / 2]], [[0.0, 0.0, -hz + base_t / 2]], [None], ["base"]
-    seg = 2 * (radius - rim_t / 2) * np.tan(np.pi / n_seg) + 1e-4
+    types = ["cylinder", "cylinder"]
+    sizes = [[g["foot_r"], g["foot_h"] / 2], [g["r_w"] + 0.002, g["well_t"] / 2]]
+    locs = [[0.0, 0.0, -hz + g["foot_h"] / 2], [0.0, 0.0, -hz + g["foot_h"] + g["well_t"] / 2]]
+    quats, names = [None, None], ["foot", "well"]
+    L = (radius - g["r_w"]) / np.cos(g["alpha"])
+    seg = 2 * radius * np.tan(np.pi / n_seg) + 0.002
+    q_pitch = [np.cos(-g["alpha"] / 2), 0.0, np.sin(-g["alpha"] / 2), 0.0]       # tilt the radial axis (local x) up by alpha
+    rm, zm = (g["r_w"] + radius) / 2, (g["z_a"] + g["z_b"]) / 2
     for i in range(n_seg):
         a = 2 * np.pi * i / n_seg
-        rr = radius - rim_t / 2
         types.append("box")
-        sizes.append([rim_t / 2, seg / 2, hz])
-        locs.append([rr * np.cos(a), rr * np.sin(a), 0.0])
-        quats.append([np.cos(a / 2), 0.0, 0.0, np.sin(a / 2)])
+        sizes.append([L / 2, seg / 2, lip_t / 2])
+        locs.append([rm * np.cos(a), rm * np.sin(a), -hz + zm])
+        quats.append(_qmul([np.cos(a / 2), 0.0, 0.0, np.sin(a / 2)], q_pitch))
         names.append(f"rim{i}")
-    vol = np.pi * radius ** 2 * base_t + n_seg * rim_t * seg * (rim_h - base_t)
+    vol = (np.pi * g["foot_r"] ** 2 * g["foot_h"] + np.pi * g["r_w"] ** 2 * g["well_t"] + n_seg * L * seg * lip_t)
     return CompositeObject(name=name, total_size=[radius, radius, hz], geom_types=types, geom_sizes=sizes, geom_locations=locs,
                            geom_quats=quats, geom_names=names, geom_frictions=[(friction, 5e-3, 1e-4)] * len(types),
                            rgba=list(rgba), density=float(mass / vol), locations_relative_to_center=True, **phys)

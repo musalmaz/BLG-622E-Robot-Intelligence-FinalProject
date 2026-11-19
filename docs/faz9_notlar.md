@@ -48,7 +48,7 @@ Formülasyon §4'teki beş sahne kuruldu (`thinobj/env/scenarios.py`, `SKILL_SCE
 |---|---|---|---|
 | `flat_table` | kitap veya disk, açık masa (Faz 8 sahnesi, değişmedi) | C kenara kaydırma | kalınlık (2–10 mm) |
 | `pen_table` | yatık kalem/pipet: silindir, çap 6–10 mm, uzunluk 14 cm × ölçek | A doğrudan sıkıştırma | çap |
-| `plate_table` | kenarı yüksek tabak: 3 mm taban diski (yarıçap 7,5 cm × ölçek) ve 16 parçalı halka kenar | A doğrudan sıkıştırma (kenardan) | kenar yüksekliği 15–25 mm |
+| `plate_table` | servis tabağı (`data/service_plate.jpg`): ayak, düz orta kısım, dışa yükselen kenar; kenarın dudağı masanın üstünde asılı (ilk sürüm: düz taban ve dik halka, aşağıdaki bölüme bakın) | **rim_lift: alttan kaldırma** | dudak üstü 22–28 mm, dudak altı boşluk 19–25 mm |
 | `pen_holder` | dik kalem, 16 parçalı kalemlikte (iç yarıçap 22 mm, yükseklik 9 cm) | B eksen boyunca çıkarma | tutucunun üstünde kalan kısım 25–59 mm |
 | `card_drawer` | kitap/kart, 4 duvarlı çekmecede (6 cm yüksek, her duvar nesnenin çevrel yarıçapından 1–4 cm uzakta) | D duvara yaslama | kalınlık; serbest kenar yok |
 
@@ -209,5 +209,57 @@ SGBM, sabit öncelikli seçici, tohumlar 930000+ (`tools/run_faz9_e2e.sh`, `resu
 - FFS ile değerlendirilmedi.
 - Kalem ve tabak tek nesneli sahnelerde ölçüldü. Kalabalık sahne ve nesneler arası boşluk yok.
 - Ortam tipi (çekmece mi, kalemlik mi) geometrik olarak düzenek gövde adlarından çıkıyor. Bu anlamsal etiketi VLM'in vermesi 9.7'nin işi.
+
+## Servis tabağı ve alttan kaldırma (rim_lift)
+
+Kullanıcı isteği: tabak `data/service_plate.jpg`'deki gibi olmalı ve yandan değil **alttan** kaldırılıp tutulmalı. 9.1–9.3'teki ilk tabak (düz taban, dik halka kenar, A ile yukarıdan kenar duvarı sıkıştırma) bununla değiştirildi. O bölümlerdeki tabak sonuçları (A 20/20) eski modele ait.
+
+**Model (`thinobj/env/objects.py: plate_object`):**
+- **Gövde:** ayak halkası (0,45 R, 5 mm), üstünde düz orta kısım (0,55 R, 3 mm) ve dışa doğru 19–24° eğimle yükselen 24 parçalı kenar (3 mm kalınlık).
+- **Boyutlar:** R = 10 cm × ölçek (çap 17–23 cm). Dudak üstü masadan 22–28 mm, dudak altı boşluk 19–25 mm. Kütle 100–250 g (melamin ile hafif porselen arası; ince nesnelerin 5–30 g'ı yerine).
+- **Görünüm:** krem sır, kenarda mavi fırça izleri. Doku stereo eşleştirme için ince benek de içeriyor.
+- **Yerleşim:** yakın dudak masa kenarından 3–12 mm içeride (`plate_edge_gap`); gerekçesi aşağıda.
+
+**Beceri (`thinobj/skills/rim_lift.py`):** el, kenara kaydırmanın kavramasındaki gibi yatay; parmaklar düşey kapanıyor. Sıra:
+
+1. El, ölçülen kenar eğimi kadar aşağı eğilir. Böylece parmaklar kenar yüzeyine paralel kayar. Yatay giren alt parmak, ayağa doğru alçalan kenar altına çarpardı.
+2. Parmaklar ~16 mm açılır. Gripper'da kısmi açıklık komutu yok: tam açıktan 8 kapama adımı verilip tutuluyor.
+3. El, dudağın robota en yakın noktasından kenar boyunca 12 mm içeri girer: alt parmak dudağın altına, üst parmak üstüne.
+4. Kapat, kaldır (yukarı ve hafifçe kenardan dışarı), tut.
+
+**Uygulanabilirlik:**
+- **Dudak altı boşluk ≥ 18 mm.** Dudağın alt yüzü üstten görünmüyor. Ölçülen dudak üstünden 4 mm (varsayılan dudak kalınlığı) düşülüyor.
+- **Yakın dudak serbest kenara ≤ 15 mm.** Panda el gövdesi kavrama noktasının 26 mm arkasından başlıyor ve kapanma ekseni boyunca ±10 cm uzanıyor. Yatay kavramada gövde ancak masa kenarından taşarak masaya çarpmıyor. Daha içerideki bir tabak için önce hazırlık becerisi (E: kenara itme) gerekir; yapılmadı.
+- **Kenar engelsiz.**
+- A (yukarıdan sıkıştırma) artık tabaklara uygulanmıyor. Öncelik: A > rim_lift > B > D > C.
+
+**Bulunan sorun: gripper kuvveti.** robosuite'un Panda parmakları konum kontrollü (kp = 1000 N/m, sınır 20 N). Kuvvet "kapanmaya kalan mesafe × kp" kadar: 3 mm'lik dudakta parmak başına yalnızca ~1,6 N. 145 g'lık tabak kaldırmanın başında kayıp düşüyordu (5/5 `dropped`). Gerçek Franka eli ~70 N ile kavrar. `env.thin.gripper_kp` ayarı eklendi (varsayılan 0 = robosuite değeri). Tabak sahnesinde 20000 kullanılıyor: 1 mm sıkıştırmada parmak başına 20 N sınırına ulaşıyor (toplam 40 N). Faz 8 sahneleri değişmedi.
+
+**Ayar** (6 tabak, tohum 940000–940005, simülasyon pozu, 12 ayar):
+- ~8 mm açıklıkta üst parmağın çarpışma ağı uçta pedin ötesine uzanıyor ve kenarın üstüne basıyor (`miss`).
+- ~24 mm açıklıkta alt parmak masaya çarpıyor (`robot_table_force`).
+- Seçilen ayar: ~16 mm açıklık, 12 mm giriş, kavrama noktası dudak merkezinin +4 mm üstü. Yükseklik ofseti +0 / +2 / +4 mm için sırasıyla 3/6, 5/6, 6/6.
+
+**Doğrulama** (yeni tohumlar 950000–950039, 40 tabak, ayarda kullanılmadı; `tools/run_faz9_rim_lift.sh`, `run_faz9_rim_lift2.sh`, `results/faz9/rim_lift/`):
+
+| özellik kaynağı | seçilen | başarı |
+|---|---|---|
+| simülasyon (oracle) | rim_lift 40/40 | **40/40** |
+| SGBM algısı | rim_lift 39/40 | **39/40** |
+
+- SGBM'deki tek hata kavrama hatası değil. Ölçülen dudak yüksekliği eşiğin 0,1 mm altında kaldı ve beceri uygulanamaz sayıldı (`lip_gap`). Eşik, ayarda ve doğrulamada denenen en alçak dudakta (22 mm) duruyor; daha alçak tabaklar denenmedi.
+- **Algı düzeltmesi:** ilk geçişte SGBM 30 tabağın 30'unu 17 mm kalınlığında disk olarak okudu. Eski tabak testi ("yüksek noktalar ince bir halka") yeni tabakta tutmadı, çünkü yükselen kenar alanın ~%70'i. Yeni test radyal yükseklik profili: dış bandın medyanı merkezden 6 mm yüksekse tabak. Sonrasında:
+
+| kaynak | n | sınıf | konum mm | dudak üstü (h_e) mm | kenar eğimi ° |
+|---|---|---|---|---|---|
+| SGBM | 30 | 30/30 | 0,3 / 0,6 | 0,2 / 0,4 | 0,3 / 0,5 |
+| gürültülü | 30 | 30/30 | 0,3 / 0,5 | 0,1 / 0,2 | 0,0 / 0,1 |
+
+**Sınırlar:**
+- **Kütle:** yalnızca 100–250 g denendi. Ağır porselen (400–600 g) denenmedi.
+- **Parmak kuvveti:** 20 N sınırı simülasyon modelinden geliyor.
+- **Konum:** dudağın masa kenarına yakın olması gerekiyor. Masanın ortasındaki tabak için E becerisi (kenara itme) yok.
+- **Kapalı çevrim yok:** dudak kaçarsa (`miss`) yeniden deneme yapılmıyor (9.6).
+- **Ayar örneklemi küçük:** 6 tabakla seçildi, doğrulama 40 tabakla yapıldı.
 
 **Sıradaki:** 9.4 (B, eksen boyunca çıkarma) veya 9.5 (D, duvara yaslama; önce fizibilite denemesi).

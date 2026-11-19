@@ -99,7 +99,9 @@ def sim_features(env) -> SceneFeatures:
         f = SceneFeatures(shape="plate", cross_section="flat", pose="lying", L=2 * info["radius"], W=2 * info["radius"],
                           t=float(info["thickness"]), h_e=float(info["h_e"]), pos=tuple(float(v) for v in pos), yaw=yaw,
                           d_edge=float(edge_y - pos[1]), back_extent=float(info["radius"]), edge_y=edge_y, source="sim",
-                          extra={"rim_radius": info["radius"] - rim_t / 2, "rim_t": rim_t, "rim_height": info["rim_height"]})
+                          extra={"rim_radius": info["radius"] - rim_t / 2, "rim_t": rim_t, "rim_height": info["rim_height"],
+                                 "plate_radius": info["radius"], "rim_slope": float(np.deg2rad(info["rim_slope_deg"])),
+                                 "lip_gap": info["lip_gap"]})
     # fixtures
     walls, blocked, clear = [], False, None
     if c.scenario == "holder":
