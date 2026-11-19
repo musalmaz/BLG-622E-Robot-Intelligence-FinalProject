@@ -68,4 +68,76 @@ Formülasyon §4'teki beş sahne kuruldu (`thinobj/env/scenarios.py`, `SKILL_SCE
 - Kalem çapı 6–10 mm. Pipet gibi ince ve hafif nesneler aynı modelle, daha küçük çap ve kütleyle kurulabilir ama ayrıca denenmedi.
 - Kalemlikte eğim her zaman denge eğimi (~20–22°). Dik duran kalem fiziksel olarak kararsız olduğu için yok.
 
-**Sıradaki (9.2, 9.3):** yeni sahneler için algı özellikleri; A becerisi ve h_min / l_c kalibrasyonu.
+## 9.3 A: Doğrudan sıkıştırma ve h_min kalibrasyonu
+
+**Beceri (`thinobj/skills/direct_pinch.py`):** aşamalar sırasıyla:
+
+1. **Yaklaş:** kavrama noktasının üstüne git. El aşağı bakar, kapanma ekseni kaleme veya tabak kenarının duvarına diktir. Gripper simetrik olduğu için el yaw'ı ±90° içinde tutulur.
+2. **İn:** parmak masaya ya da nesneye değene kadar 3 cm/s ile in (normal kuvvet > 3 N), sonra 1 mm geri çık.
+3. **Kapat:** açıklık nesne genişliğinin yarısından küçükse `miss`.
+4. **Kaldır**, sonra **tut**.
+
+Kavrama noktası:
+- **Kalem:** merkez.
+- **Tabak:** kenarın robota en yakın noktası.
+- **Yassı nesne:** merkez, kısa kenar boyunca kapanarak.
+
+Kalem ve tabak özellikleri şimdilik simülasyondan geliyor (`sim_features`); algıları 9.2'de eklenecek. Yassı nesnelerde seçili algı modu (SGBM) kullanılıyor.
+
+**Uygulanabilirlik:**
+- h_e ≥ h_min (kesit tipine göre)
+- kavrama genişliği ≤ w_max − 5 mm
+- nesne yatık olmalı; kalemlikteki dik kalem A değil B'dir
+- yan boşluk henüz ölçülmüyor (9.2)
+
+### Kalibrasyon (h_min)
+
+A, giderek incelen nesnelerde uygulanabilirliğe bakılmadan **zorla** koşuldu. Nesne konumu simülasyondan alındı, izleyici ve kurtarma yok, hücre başına 20 bölüm, tohumlar 910000+. Betikler `tools/run_faz9_calibration{,2,3}.sh`, tablo `python3 tools/faz9_calib_table.py`, ham veri `results/faz9/calib/`.
+
+| kenar tipi | 1 mm | 2 mm | 3 mm | 5 mm | 7 mm | 10 mm | 12 mm |
+|---|---|---|---|---|---|---|---|
+| yassı: Faz 8 kitapları (W 58–78 mm) | 0/20 | 0/20 | 12/20 | 13/20 | 20/20 | 20/20 | |
+| yassı: Faz 8 diskleri (Ø 51–69 mm) | 1/20 | 11/20 | 15/20 | 18/20 | 20/20 | 20/20 | |
+| yassı: dar şerit (30 × 100 mm) | 0/20 | 6/20 | 13/20 | 18/20 | 20/20 | 20/20 | |
+| **yassı toplam** | 1/60 | 17/60 | 40/60 | 49/60 | **60/60** | 60/60 | |
+| yuvarlak çubuk (kalem, Ø) | 0/20 | **20/20** | 20/20 | 20/20 | | 20/20 | 20/20 |
+| tabak kenarı (15–25 mm, Ø 13–17 cm) | | | | | | | 20/20 |
+
+(Çubukta 4, 6 ve 8 mm de 20/20.)
+
+- **Yassı kenarda h_min = 7 mm** (60/60, Wilson %95 GA alt sınırı ~%94). 5 mm'de %82, 3 mm'de %67, 2 mm'de %28.
+  - Başarısız kavramaların hepsi `miss`: açıklık 2,5–3,7 mm'ye kapanıyor. Yani parmak ucu alçak kenarın üstünden kayıp boşa kapanıyor.
+  - **Genişlik belirleyici değil.** 30 mm şerit ile 58–78 mm kitap aynı eğilimi gösteriyor; kitaplarda 75 mm'den dar ve geniş olanlar eşit oranda başarısız.
+- **Yuvarlak çubukta h_min = 2 mm.** Parmak ucu dokunup 1 mm geri çekildiğinde çubuğu ekseninin üstünden yakalıyor. 1 mm çubuk kavranıyor ama kaldırırken düşüyor (20/20 `dropped`). 1 ile 2 mm arası ölçülmedi.
+- **Formülasyonla ilişkisi:** "belirleyici olan kalınlık değil kenar yüksekliği" tezi simülasyonda doğrulandı. Aynı 2 mm'de yuvarlak çubuk 20/20, yassı kitap 0/20 başarılı. C'nin gerekçesi de korunuyor: 2–5 mm yassı nesnede A %28–82 başarı alırken C Faz 8'de %92–98 başarıyordu.
+- **Sınır:** bu MuJoCo'nun parmak ve temas modeli. Gerçek Panda'da yumuşak ped ve uç geometrisi h_min'i değiştirir; sayılar simülasyona özgü.
+- **Düzeltilen hata:** tabakta ilk kavrama noktası kenarın robottan uzak tarafındaydı. O nokta dirsek sınırı bölgesine düşüyordu (y < 0,13) ve 16/20 bölümde el aşağı inemedi. Robota yakın tarafa alınca 20/20 başarılı. Kaldırma aşaması ayrıca nesnenin yüksekliğine bakıyor: kol hedefe tam varamasa da nesne eşiğin üstündeyse başarı sayılıyor.
+- **l_c ölçülmedi.** C için Faz 7b'nin 20 mm değeri kullanılmaya devam ediyor.
+
+`GripperSpec` içine `h_min_flat = 7 mm` ve `h_min_round = 2 mm` yazıldı. C'ye de **yassı kesit** koşulu eklendi: itilen yuvarlak çubuk yuvarlanır ve C hiç çubukta denenmedi. Böylece 1 mm çubukta hiçbir beceri uygulanabilir değil ve bölüm "uygulanamaz" olarak raporlanıyor.
+
+### Seçim doğrulaması: 7 ve 10 mm yassı nesnelerde A mı C mi?
+
+Sabit öncelikli seçici (A > C) Faz 8 nihai doğrulamasının sahnelerinde ve tohumlarında koşuldu: SGBM, C için kural izleyici ve kurtarma, kutu/disk × 7/10 mm × 50 tohum, 200 bölüm. Faz 8'de yalnızca C ile alınan sonuçlarla eşleştirildi (`python3 tools/faz9_pair.py results/faz9/auto_flat/skill_auto_sgbm.jsonl results/faz8/final/rule/plan_fixed_grip_g20_sgbm.jsonl`).
+
+| hücre | seçici (A/C) | yalnızca C (Faz 8) | yalnızca seçici / yalnızca C başarılı | p | seçilen |
+|---|---|---|---|---|---|
+| kutu 7 mm | 98,0 | 94,0 | 2 / 0 | 0,50 | A 32, C 18 |
+| kutu 10 mm | 100 | 96,0 | 2 / 0 | 0,50 | A 34, C 16 |
+| disk 7 mm | 100 | 100 | 0 / 0 | 1,0 | A 48, C 2 |
+| disk 10 mm | 100 | 100 | 0 / 0 | 1,0 | A 50 |
+| **toplam** | **99,5** [97,2–99,9] | 97,5 | 4 / 0 | 0,125 | A 164, C 36 |
+
+- Seçici 200 bölümde 199 başarı aldı, yalnızca C 195. Fark **anlamlı değil** (p=0,125). Doğru okuma: kalın yassı nesnede A en az C kadar iyi ve daha basit (itme yok, 5 aşama). Tek hata C'nin seçildiği bir bölümde `robot_table_force`.
+- C'nin seçildiği 36 bölümün nedenleri:
+  - **Genişlik (31):** 75 mm'den geniş kitaplar A'nın genişlik koşulunu geçemiyor.
+  - **Eşik etkisi (5):** SGBM, gerçekte 7 mm olan nesneyi 6,89–6,99 mm ölçtü. SGBM kalınlık hatası küçük (σ ≈ 0,1 mm) ama tam eşikte seçimi değiştiriyor. C 7 mm'de de çalıştığı için zararsız.
+- Kalem ve tabak kalibrasyon sahnelerinde, yeni h_min ile seçici 2–12 mm çubukların ve tüm tabakların hepsinde A'yı seçiyor (160 + 20 bölüm, hepsi başarılı). 1 mm çubukta hiçbir beceri seçilmiyor. Bu **örneklem içi**: h_min aynı koşulardan belirlendi.
+
+**Sınırlar:**
+- A'nın kapalı çevrimi yok (9.6).
+- Kalem ve tabak algısı yok (9.2).
+- Kalabalık sahnede yan boşluk ölçülmüyor.
+- 7 mm eşiği yalnızca 5 ve 7 mm ölçümleri arasına konmuş. 6 mm yassı kenar ölçülmedi.
+
+**Sıradaki:** 9.2 (kalem, tabak, kalemlik ve çekmece için algı özellikleri) veya 9.4 (B, eksen boyunca çıkarma).

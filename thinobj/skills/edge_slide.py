@@ -28,6 +28,7 @@ class EdgeSlide(Skill):
           reachable       the pusher start y (centre - back_extent - 2 cm) >= the elbow-limit boundary
           free edge       nothing between the object and the edge (unknown until 9.2 = assumed free)
           on the table    centre inside the edge
+          flat            cross-section flat (a pushed round rod rolls; never tested)
         h_e < h_min is NOT a condition here: a thick object can still be slid; preferring the direct pinch (A) when h_e >= h_min is the
         selector's ranking, so C stays available as a fallback."""
         g = g or self.g
@@ -39,7 +40,9 @@ class EdgeSlide(Skill):
         reasons = [k for k, v in m.items() if v < 0]
         if f.edge_blocked:
             reasons.append("edge_blocked")
-        m["h_e_below_h_min"] = g.h_min - f.h_e              # information only (see above)
+        if f.cross_section != "flat":           # a pushed round rod rolls; the slide-and-pinch was only built and tested on flat objects
+            reasons.append("cross_section_" + f.cross_section)
+        m["h_e_below_h_min"] = g.h_min(f.cross_section) - f.h_e              # information only (see above)
         return Applicability(not reasons, reasons, {k: float(v) for k, v in m.items()})
 
     def overrides(self, f, cfg) -> list[str]:

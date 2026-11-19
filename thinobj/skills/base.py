@@ -11,13 +11,19 @@ import numpy as np
 
 @dataclass(frozen=True)
 class GripperSpec:
-    """Panda hand constants. `l_c` and `h_min` are NOT calibrated yet (9.3 measures them by direct-grasp trials on thinner and thinner
-    objects); the current values are the Phase 7b push target and a placeholder."""
+    """Panda hand constants. h_min is calibrated in simulation (9.3, docs/faz9_notlar.md): skill A forced on thinner and thinner objects,
+    20 episodes per cell. Flat edges (books, disks, 30 mm strips): 7 mm 60/60, 5 mm 49/60, 3 mm 40/60, 2 mm 17/60. Round rods: 2 mm 20/20,
+    1 mm 0/20. The fingertips slide over a low flat edge (the failed grasps close to ~3 mm on nothing); a rod is caught above its axis.
+    l_c is still the Phase 7b push target (not re-measured)."""
     w_max: float = 0.080            # largest opening (m)
     b_f: float = 0.020              # finger width (m)
     h_f: float = 0.010              # fingertip thickness (m): vertical clearance a finger needs under an object
     l_c: float = 0.020              # contact depth the fingers need (m) = overhang_grip of the edge slide (Phase 7b sweep)
-    h_min: float = 0.015            # lowest graspable edge height for a direct pinch (m), PLACEHOLDER until 9.3
+    h_min_flat: float = 0.007       # lowest graspable flat edge for a direct pinch (m): 100% from 7 mm
+    h_min_round: float = 0.002      # lowest graspable round object (diameter, m)
+
+    def h_min(self, cross_section: str = "flat") -> float:
+        return self.h_min_round if cross_section == "cylinder" else self.h_min_flat
 
 
 @dataclass
@@ -40,6 +46,7 @@ class SceneFeatures:
     clearance: float | None = None      # free space around the object c_i (m) (None: not measured yet, 9.2)
     env_type: str | None = None         # open_table | drawer | holder | clutter (VLM, 9.7)
     source: str = ""                    # perception mode the features came from
+    extra: dict = field(default_factory=dict)   # shape-specific: short_axis (box), rim_radius / rim_t (plate), axis (pen)
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -53,9 +60,36 @@ def features_from_state(s, source: str = "") -> SceneFeatures:
         L = W = 2 * float(s.size[0])
     else:
         L, W = 2 * float(max(s.size)), 2 * float(min(s.size))
+    extra = {"short_axis": "x" if s.size[0] <= s.size[-1] else "y"} if s.shape == "box" else {}
     return SceneFeatures(shape=s.shape, cross_section="flat", pose="lying", L=L, W=W, t=float(s.thickness), h_e=float(s.thickness),
                          pos=tuple(float(v) for v in s.pos), yaw=float(s.yaw), d_edge=float(s.edge_distance),
-                         back_extent=float(s.back_extent()), edge_y=float(s.edge_y), source=source)
+                         back_extent=float(s.back_extent()), edge_y=float(s.edge_y), source=source, extra=extra)
+
+
+def sim_features(env) -> SceneFeatures:
+    """Phase 9.1 shapes (pen, plate) from the simulator: the ground truth until 9.2 adds their perception (source = 'sim')."""
+    from robosuite.utils import transform_utils as T
+    info, bid = env.obj_info, env.cube_body_id
+    pos = env.sim.data.body_xpos[bid].copy()
+    R = T.quat2mat(T.convert_quat(env.sim.data.body_xquat[bid].copy(), to="xyzw"))
+    yaw = float(np.arctan2(R[1, 0], R[0, 0]))
+    edge_y = env.table_full_size[1] / 2
+    if info["shape"] == "pen":
+        upright = info["pose"] == "upright"
+        axis = R[:, 2] if upright else R[:, 1]
+        L, W = info["length"], info["thickness"]
+        back = abs(axis[1]) * L / 2 + W / 2 if not upright else W / 2
+        extra = {"axis": [float(v) for v in axis]}
+        cs = "cylinder"
+    else:
+        L = W = 2 * info["radius"]
+        back = info["radius"]
+        rim_t = info["rim_t"]
+        extra = {"rim_radius": info["radius"] - rim_t / 2, "rim_t": rim_t, "rim_height": info["rim_height"]}
+        cs, upright = "flat", False
+    return SceneFeatures(shape=info["shape"], cross_section=cs, pose=info["pose"], L=float(L), W=float(W), t=float(info["thickness"]),
+                         h_e=float(info["h_e"]), pos=tuple(float(v) for v in pos), yaw=yaw, d_edge=float(edge_y - pos[1]),
+                         back_extent=float(back), edge_y=float(edge_y), source="sim", extra=extra)
 
 
 def probe_features(ctx, seed: int = 0) -> SceneFeatures:
@@ -64,6 +98,8 @@ def probe_features(ctx, seed: int = 0) -> SceneFeatures:
     from ..perception.depth import PerceptionError
     from ..perception.state import oracle_state
     mode = ctx.cfg.ablation.perception
+    if ctx.env.obj_info.get("shape") in ("pen", "plate"):          # no perception for these shapes yet (9.2)
+        return sim_features(ctx.env)
     if mode == "oracle":
         return features_from_state(oracle_state(ctx.env), "oracle")
     saved = ctx.rng

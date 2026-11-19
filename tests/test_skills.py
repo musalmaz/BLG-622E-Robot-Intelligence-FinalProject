@@ -81,3 +81,37 @@ def test_phase8_objects_are_edge_slide_applicable():
 
 def test_closed_loop_default_spec():
     assert ClosedLoopFSM.__init__.__defaults__[-1] is None      # spec=None -> EDGE_SLIDE_RECOVERY (Phase 6-8 behaviour)
+
+
+def _pen_feat(d_mm=8, yaw=0.3, pose="lying"):
+    from thinobj.skills import SceneFeatures
+    t = d_mm / 1000
+    return SceneFeatures(shape="pen", cross_section="cylinder", pose=pose, L=0.14, W=t, t=t, h_e=t, pos=(0.0, 0.22, 0.8 + t / 2), yaw=yaw,
+                         d_edge=0.08, back_extent=0.07, edge_y=0.3, source="sim")
+
+
+def test_direct_pinch_grasp_pose_and_applicability():
+    from thinobj.skills.direct_pinch import _wrap_half_pi, grasp_pose, grasp_width
+    sk = make_skills()["direct_pinch"]
+    f = _pen_feat(yaw=2.0)
+    xy, phi = grasp_pose(f)
+    assert np.allclose(xy, [0.0, 0.22]) and -np.pi / 2 <= phi <= np.pi / 2 and np.isclose(np.cos(2 * phi), np.cos(4.0))
+    assert grasp_width(f) == 0.008
+    assert np.isclose(_wrap_half_pi(np.pi), 0.0) and np.isclose(_wrap_half_pi(-np.pi / 2 - 0.1), np.pi / 2 - 0.1)
+    g = GripperSpec()
+    assert g.h_min("cylinder") == 0.002 and g.h_min("flat") == 0.007
+    assert sk.applicable(_pen_feat(d_mm=2), None, CFG).ok
+    assert sk.applicable(_pen_feat(d_mm=1), None, CFG).reasons == ["h_e"]
+    assert "pose_upright" in sk.applicable(_pen_feat(d_mm=8, pose="upright"), None, CFG).reasons
+    # flat objects: below 7 mm the edge slide (C), from 7 mm the direct pinch (A) under the fixed priority
+    for t, want in ((0.002, "edge_slide"), (0.005, "edge_slide"), (0.007, "direct_pinch"), (0.010, "direct_pinch")):
+        flat = features_from_state(_box(0.24, hx=0.03, hy=0.035, t=t))
+        app = {n: s.applicable(flat, None, CFG) for n, s in make_skills().items()}
+        assert select_priority(app) == want, (t, app)
+
+
+def test_edge_slide_not_for_rods():
+    a = make_skills()["edge_slide"].applicable(_pen_feat(d_mm=1), None, CFG)
+    assert "cross_section_cylinder" in a.reasons
+    app = {n: s.applicable(_pen_feat(d_mm=1), None, CFG) for n, s in make_skills().items()}
+    assert select_priority(app) is None                     # a 1 mm rod: no skill applies -> reported infeasible

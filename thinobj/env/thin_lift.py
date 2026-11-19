@@ -176,7 +176,7 @@ class ThinLift(Lift):
             rim_h = float(self.rng.uniform(*c.plate_rim_height))
             obj = plate_object("thin", R, t, rim_h, c.plate_rim_thick, mass, mu, **phys)
             h_e = rim_h
-            info = dict(length=2 * R, pose="lying", radius=float(R), rim_height=rim_h)
+            info = dict(length=2 * R, pose="lying", radius=float(R), rim_height=rim_h, rim_t=float(c.plate_rim_thick))
         if c.object_texture:
             self._texture_object(obj)
         self.obj_info = dict(shape=shape, thickness=t, mass=float(mass), friction=float(mu), scale=float(k), asset="",

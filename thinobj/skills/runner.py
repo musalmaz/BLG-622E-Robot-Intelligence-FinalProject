@@ -19,6 +19,7 @@ def run_skill_episode(env, cfg, skills: dict, seed: int, skill: str = "auto", ma
     if probe or skill == "auto":
         feats = probe_features(ctx, seed)
         app = applicable_skills(skills, feats, cfg)
+    ctx.feat = feats
     chosen = select_priority(app) if skill == "auto" else skill
     row = dict(seed=seed, skill_req=skill, skill=chosen, features=feats.to_dict() if feats else None,
                applicable={n: dict(ok=a.ok, reasons=a.reasons, margins=a.margins) for n, a in app.items()})
@@ -38,4 +39,5 @@ def run_skill_episode(env, cfg, skills: dict, seed: int, skill: str = "auto", ma
         obs, *_ = env.step(act)
         ctx.obs = obs
         steps += 1
-    return dict(row, success=bool(env._check_success()), result=fsm.result, steps=steps, log=getattr(fsm, "log", []))
+    info = {k: v for k, v in ctx.info.items() if isinstance(v, (int, float, str, bool))}
+    return dict(row, success=bool(env._check_success()), result=fsm.result, steps=steps, log=getattr(fsm, "log", []), info=info)

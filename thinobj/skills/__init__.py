@@ -1,5 +1,6 @@
 """Phase 9: skill library and selection (docs/faz9_yol_haritasi.md)."""
-from .base import Applicability, GripperSpec, SceneFeatures, Skill, features_from_state, probe_features
+from .base import Applicability, GripperSpec, SceneFeatures, Skill, features_from_state, probe_features, sim_features
+from .direct_pinch import DirectPinch
 from .edge_slide import EdgeSlide
 
 # formulation §3 initial ranking: direct pinch > axial extraction > wall lean > edge slide (fewer contacts and steps first).
@@ -9,7 +10,7 @@ PRIORITY = ["direct_pinch", "axial_extract", "wall_lean", "edge_slide"]
 
 def make_skills(g: GripperSpec | None = None) -> dict:
     g = g or GripperSpec()
-    return {s.name: s for s in (EdgeSlide(g),)}
+    return {s.name: s for s in (DirectPinch(g), EdgeSlide(g))}
 
 
 def applicable_skills(skills: dict, f: SceneFeatures, cfg, g: GripperSpec | None = None) -> dict:
