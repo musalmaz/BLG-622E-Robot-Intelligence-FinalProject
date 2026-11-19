@@ -1,6 +1,6 @@
 # Faz 8: birleşik sonuç özeti
 
-Bu dosya Faz 8'in tüm koşularını tek yerde toplar: ablasyonlar, açık çevrim ve Slide benzeri baseline'lar, genelleme, DexDiff benzeri senaryolar (Broad yeniden koşusu dahil) ve iki kameralı algı + planlayıcı koşuları. Ayrıntılı yorumlar ve sınırlamalar kaynak dosyalarda: `faz8_notlar.md`, `faz8_dexdiff_notlar.md`, `faz8_stereo_notlar.md`. Ham tablolar: `results/faz8/tables.md`, `tables.csv`.
+Bu dosya Faz 8'in tüm koşularını tek yerde toplar: ablasyonlar, açık çevrim ve Slide benzeri baseline'lar, genelleme, DexDiff benzeri senaryolar (Broad yeniden koşusu dahil) iki kameralı algı + planlayıcı koşuları ve izleyicinin SGBM verisiyle yeniden eğitimi. Ayrıntılı yorumlar ve sınırlamalar kaynak dosyalarda: `faz8_notlar.md`, `faz8_dexdiff_notlar.md`, `faz8_stereo_notlar.md`. Ham tablolar: `results/faz8/tables.md`, `tables.csv`.
 
 **Ortak ölçüt:** nesne alt yüzü masadan en az 4 cm yukarıda 2 saniye kesintisiz kalırsa başarı (`ThinLift._check_success`, FlatLab'deki ölçüt). Bölüm sayıları "n". Hücreler arasında tohumlar aynı (800000'den), eşleştirilmiş testler McNemar (kesin, iki yönlü). Aralıklar %95 Wilson. Kutu = FlatLab kitap görseli, kutu fiziği. Disk = düz silindir.
 
@@ -20,6 +20,7 @@ Bu dosya Faz 8'in tüm koşularını tek yerde toplar: ablasyonlar, açık çevr
 | **VLM planlayıcı** | gemma3 (CPU), kütüphane modu: sahne görüntüsü + bilgi ile strateji seçer. Gerçekte her bölümde `mid` seçti (Faz 7 bulgusuyla tutarlı). |
 | **şekilsiz planlayıcı** (`planner_nogeom`) | ölçülen şekil bilgisi olmadan her nesne için varsayılan `mid`. |
 | **gürültülü derinlik** | simülasyon derinliğine gerçekçi gürültü + simülasyondan maske. Ana algı kipi. |
+| **yeniden eğitilmiş izleyici** | aynı GRU, SGBM algısıyla toplanan hata verisiyle (`data/failure_sgbm`, train 1200 bölüm) yeniden eğitildi, geri kalan her şey aynı. |
 | **SGBM / FFS** | iki kameralı (stereo) algı: klasik SGBM eşleştirme / FoundationStereo (FFS), maske simülasyondan. |
 | **oracle** | gerçek durum (algı yok). Üst sınır / izleyici testi için. |
 | **tork/gripper gizleme** | izleyiciden torklar ve/veya gripper açıklığı çıkarım anında maskelenir, model yeniden eğitilmedi (bilgi değeri değil, model bağımlılığını da içerir). |
@@ -39,6 +40,7 @@ Sayım: 5 kalınlık (2, 3, 5, 7, 10 mm) × kutu/disk × 50 tohum = **500 bölü
 | kural planlayıcı | şekle göre strateji | 500 | 95,8 | 0,007 |
 | şekilsiz planlayıcı | hep `mid` | 500 | 95,0 | 0,001 |
 | SGBM | stereo algı | 500 | 95,0 | 0,001 |
+| SGBM, izleyici SGBM verisiyle yeniden eğitilmiş | SGBM algı, yeniden eğitilmiş öğrenilmiş izleyici | 500 | 97,0 | 0,115 (SGBM'e karşı 14 / 6) |
 | oracle + öğrenilmiş izleyici | gerçek durum | 500 | 18,4 | <0,001 (izleyici yanlış alarmı, 340 `robot_table_force`) |
 | oracle + kural izleyici | | 500 | 100 | 0,016 |
 | oracle + izleyicisiz | | 500 | 100 | 0,016 |
@@ -92,7 +94,20 @@ Sayım: 4 senaryo × 2/5/10 mm × kutu/disk × 20 tohum (800000–800019) = **48
 | SGBM | kural | 92,5 | 95,6 |
 | SGBM | VLM | 92,9 | 93,5 |
 
+Yeniden eğitilmiş SGBM izleyicisi ile aynı ızgara (SGBM, `grip_20`): **96,7** (n=480; eski öğrenilmiş izleyiciye karşı 14 / 0, p<0,001; kural izleyiciye karşı 1 / 0, p=1,0; gürültülü derinlik referansına karşı 3 / 16, p=0,004).
+
 Her hücre n=480. Algı etkisi: referansa karşı FFS ve SGBM p<0,001. İzleyici etkisi: FFS'te öğrenilmiş → kural +27,7 puan (134 / 1), SGBM'de +2,7 (13 / 0). Planlayıcı etkisi: kural planlayıcı `grip_20`'den farksız, VLM planlayıcı kural izleyicide `grip_20`'den kötü (FFS p=0,015, SGBM p=0,007). **Çekince:** planlayıcılı ve planlayıcısız koşuların stratejileri farklı (`grip_20` / kural: `shallow`+`mid` / VLM: hep `mid`), fark planlama kararından çok stratejiyi içeriyor. Kalan çekinceler `faz8_stereo_notlar.md`'de.
+
+### 5b. İzleyicinin SGBM verisiyle yeniden eğitilmesi
+
+Veri: orijinal hata veri setiyle aynı bölmeler, tohumlar ve bozulmalar, algı SGBM (train 1200, val 200, test_seen 200, test_unseen 200 bölüm; toplama ~4 s/bölüm). Çevrimdışı (SGBM test verisi, k=5): eski model test_seen F1 0,858 ve yanlış alarm 0,07, yeni model F1 0,714 ve yanlış alarm 0,06. Yani eski izleyici SGBM verisinde zaten çalışıyordu, çevrimdışı ölçüm "dağılım kayması" hipotezini desteklemedi. Çevrimiçi:
+
+| test | n | eski izleyici | yeniden eğitilmiş | kural izleyici |
+|---|---|---|---|---|
+| ana ızgara `sgbm` | 500 | 95,0 | 97,0 (p=0,115) | – |
+| stereo ızgarası `sgbm/grip` | 480 | 93,8 | 96,7 (p<0,001) | 96,5 |
+
+Kazanç yanlış alarmdan: `robot_table_force` hataları 22 → 8, `miss` alarmı 64 → 23, `grasp_fail` 17 → 3 (stereo ızgarası). Kalan fark gürültülü derinliğe karşı (99,4) algıdan. Çevrimdışı/çevrimiçi çelişkinin olası nedeni: hata verisi `adaptive` itme modunda ve kontrollü bozulmayla, test `grip_20` modunda toplandı (test edilmedi). Tek eğitim tohumu, FFS için yeniden eğitim yapılmadı.
 
 ## 6. Her testin kaç kez koşulduğu (özet)
 
@@ -102,7 +117,9 @@ Her hücre n=480. Algı etkisi: referansa karşı FFS ve SGBM p<0,001. İzleyici
 | §3 genelleme | 4 | 250 | 1000 |
 | §4 DexDiff senaryoları (geçerli) | 5 koşul × 4 senaryo = 20 hücre | 300 | 6000 |
 | §5 stereo + planlayıcı + izleyici | 12 | 480 | 5760 |
-| **geçerli toplam** | | | **20 760** |
+| §5 ek: SGBM, yeniden eğitilmiş izleyici | 1 (stereo ızgarası) | 480 | 480 |
+| §2 ek: SGBM, yeniden eğitilmiş izleyici | 1 (ana ızgara) | 500 | 500 |
+| **geçerli toplam** | | | **21 740** |
 | geçersiz, saklı: hatalı `planner_nogeom` | 1 | 500 | 500 |
 | geçersiz, saklı: eski Broad bandı | 5 | 300 | 1500 |
 
@@ -113,9 +130,9 @@ Her bölüm bir kez koşuldu (aynı tohumlarla koşullar arası eşleştirme var
 1. **Geri besleme (itme sonrası yeniden ölçme/doğrulama) en büyük katkı:** açık çevrim 85,8 → doğrulamalı/kurtarmasız 95,0 → tam 98,6 (ana ızgara); DexDiff senaryolarında 88,8 → 96,9 → 98,0.
 2. **Hedefin ölçülmesi katkı yapıyor:** `grip_20` sabit 14 mm'den iyi (açık çevrimde +10, doğrulamalıda +6 puan, DexDiff senaryolarında).
 3. **Kurtarma küçük ama gerçek katkı:** özellikle 3 mm ve kutuda; senaryolarda tek başına anlamlı değil (p=0,064 birleşik).
-4. **Öğrenilmiş izleyici torka bağımlı** (62,4'e düşüş, inferans-anı maskelemesi, yeniden eğitim yok) ve **gürültülü derinlik dışı algıda yanlış alarm veriyor** (oracle %18,4, FFS 69,0). Kural izleyici her algıda sorunsuz, öğrenilmiş izleyiciyle aynı başarı (98,4 vs 98,6).
+4. **Öğrenilmiş izleyici torka bağımlı** (62,4'e düşüş, inferans-anı maskelemesi, yeniden eğitim yok) ve **gürültülü derinlik dışı algıda yanlış alarm veriyor** (oracle %18,4, FFS 69,0, SGBM 93,8). SGBM verisiyle yeniden eğitim SGBM'i 96,7'ye çıkardı (kural izleyiciyle aynı), FFS için denenmedi. Kural izleyici her algıda sorunsuz, öğrenilmiş izleyiciyle aynı başarı (98,4 vs 98,6).
 5. **İki kameralı algı bu kurulumda gürültülü derinliği geçmiyor** (yalnızca sonuç değil, gerçekçilik farkı). Planlayıcı (kural ve VLM) `grip_20`'ye bir şey katmıyor, VLM hep `mid` seçiyor.
 6. **Duvarlı senaryolar sistemi zorlamıyor** (stratejimiz kenara itme; duvar üstünden geçiyor). Broad gerçek uzak kenar değil.
 
 ## 8. Yapılmayanlar
-Boyut/sürtünme/kütle/kamera genellemesi, FFS ve SGBM verisiyle izleyici yeniden eğitimi, duvara it ve kaldır stratejisi, ACT/diffusion policy baseline'ı, tohumlar arası tekrar.
+Boyut/sürtünme/kütle/kamera genellemesi, FFS verisiyle izleyici yeniden eğitimi (SGBM için yapıldı), duvara it ve kaldır stratejisi, ACT/diffusion policy baseline'ı, tohumlar arası tekrar.
