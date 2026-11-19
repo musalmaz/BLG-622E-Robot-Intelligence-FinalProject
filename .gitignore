@@ -11,3 +11,4 @@ logs/
 third_party/
 /data/
 results/faz7/vlm_cache/
+results/faz9/**/*.log

@@ -1,0 +1,41 @@
+"""Phase 9: one episode = probe the scene -> applicability of every skill -> select -> run the selected skill (closed loop)."""
+from __future__ import annotations
+
+from ..control.arm import ArmController
+from ..control.fsm import Ctx, StrategyFSM
+from ..control.recovery import ClosedLoopFSM, make_monitor
+from . import applicable_skills, probe_features, select_priority
+
+
+def run_skill_episode(env, cfg, skills: dict, seed: int, skill: str = "auto", max_steps: int = 2400, probe: bool = True) -> dict:
+    """`skill`: a registered skill name (run it whatever the applicability says, the regression / scene x skill matrix mode) or
+    `auto` (fixed-priority selector; no applicable skill -> the episode is reported as `infeasible` without moving the arm)."""
+    env.reseed(seed)
+    obs = env.reset()
+    ctx = Ctx(env, cfg, ArmController(env, cfg), obs, seed=seed)
+    # the monitor (torch/CUDA for the learned one) must be built BEFORE the first perception render, or the EGL context breaks
+    monitor = make_monitor(cfg) if cfg.ablation.recovery_on else None
+    feats, app = None, {}
+    if probe or skill == "auto":
+        feats = probe_features(ctx, seed)
+        app = applicable_skills(skills, feats, cfg)
+    chosen = select_priority(app) if skill == "auto" else skill
+    row = dict(seed=seed, skill_req=skill, skill=chosen, features=feats.to_dict() if feats else None,
+               applicable={n: dict(ok=a.ok, reasons=a.reasons, margins=a.margins) for n, a in app.items()})
+    if chosen is None:
+        return dict(row, success=False, result="infeasible", steps=0, log=[])
+    sk = skills[chosen]
+    sk.configure(cfg, feats)
+    if cfg.ablation.recovery_on and sk.recovery is not None:
+        fsm = ClosedLoopFSM(ctx, sk.phases(), monitor, spec=sk.recovery)
+    else:
+        fsm = StrategyFSM(ctx, sk.phases())
+    steps = 0
+    while steps < max_steps:
+        act = fsm.step()
+        if act is None:
+            break
+        obs, *_ = env.step(act)
+        ctx.obs = obs
+        steps += 1
+    return dict(row, success=bool(env._check_success()), result=fsm.result, steps=steps, log=getattr(fsm, "log", []))

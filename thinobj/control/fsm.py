@@ -92,7 +92,8 @@ class StrategyFSM:
 
     def __init__(self, ctx, strategy: str, on_event=lambda *a, **k: None):
         self.ctx = ctx
-        self.states = list(STRATEGIES[strategy])
+        # strategy: a name in STRATEGIES or (Phase 9) a skill's phase list [(name, primitive), ...]
+        self.states = list(STRATEGIES[strategy] if isinstance(strategy, str) else strategy)
         self.on_event = on_event
         self.safety = SafetyLayer(ctx.cfg)
         self.idx = -1

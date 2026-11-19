@@ -19,7 +19,8 @@ execution errors (cfg.perturb) are transient and do not recur after the correcti
 correction, not the physics of removing a persistent bias."""
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
+from typing import Callable
 
 import numpy as np
 
@@ -70,12 +71,30 @@ def classify_failure(state: str, reason: str) -> str:
     return "grasp_fail"             # lift, hold
 
 
+@dataclass(frozen=True)
+class RecoverySpec:
+    """Phase 9: what the closed loop needs to know about a skill's phase list. The monitor classes stay the same five
+    (dataset.CLASSES); each skill says which phases they are valid in and where a correction restarts."""
+    push_phase: int                                  # restart point of `no_contact` / replan (the pre-grasp manipulation)
+    align_phase: int                                 # restart point of `miss` / `grasp_fail`
+    insert_phase: int                                # monitor `miss` / `grasp_fail` alarms are ignored before this phase
+    classify: Callable[[str, str], str]              # (state name, primitive failure reason) -> failure type
+    retreat_push: Callable                           # ctx -> motion generator before re-pushing
+    open_and_back: Callable                          # ctx -> motion generator before re-grasping
+    push_fields: tuple = PUSH_FIELDS
+    grasp_fields: tuple = GRASP_FIELDS
+
+
+EDGE_SLIDE_RECOVERY = RecoverySpec(PH_PUSH, PH_ALIGN, PH_INSERT, classify_failure, retreat_push, open_and_back)
+
+
 class ClosedLoopFSM:
     """Drop-in for StrategyFSM (step(), idx, done, result, states). Needs no change in the caller loop: the previous step's
     observation/action are recorded at the start of the next `step()` (ctx.obs is updated by the caller after env.step)."""
 
-    def __init__(self, ctx, strategy, monitor=None, on_event=lambda *a, **k: None, replanner=None):
+    def __init__(self, ctx, strategy, monitor=None, on_event=lambda *a, **k: None, replanner=None, spec=None):
         self.ctx, self.monitor, self.replanner = ctx, monitor, replanner
+        self.spec = spec or EDGE_SLIDE_RECOVERY
         self.inner = StrategyFSM(ctx, strategy, on_event)
         self.inner.on_fail = self._on_fail
         rc = ctx.cfg.recovery
@@ -121,17 +140,17 @@ class ClosedLoopFSM:
 
     # ---- failure handling
     def _alarm(self, ftype):
-        ph = self.inner.idx
-        if ftype == "no_contact" and ph != PH_PUSH:
+        ph, sp = self.inner.idx, self.spec
+        if ftype == "no_contact" and ph != sp.push_phase:
             return
-        if ftype == "overshoot" and ph != PH_PUSH:      # (the perception is also stale while the arm occludes the object later on)
+        if ftype == "overshoot" and ph != sp.push_phase:  # (the perception is also stale while the arm occludes the object later on)
             return
-        if ftype in ("miss", "grasp_fail") and ph < PH_INSERT:
+        if ftype in ("miss", "grasp_fail") and ph < sp.insert_phase:
             return
         self._handle(ftype, "monitor")
 
     def _on_fail(self, fsm, state, reason):
-        return self._handle(classify_failure(state, reason), f"primitive:{state}:{reason}")
+        return self._handle(self.spec.classify(state, reason), f"primitive:{state}:{reason}")
 
     def _reset_monitor(self):
         if self.monitor is not None:
@@ -166,19 +185,19 @@ class ClosedLoopFSM:
                 p = self.replanner.replan(ftype)
                 if p is not None:
                     self.log[-1]["strategy"] = p.strategy
-            self.inner.jump(PH_PUSH, retreat_push(self.ctx) if self.ctx.obs is not None else None)
+            self.inner.jump(self.spec.push_phase, self.spec.retreat_push(self.ctx) if self.ctx.obs is not None else None)
             self.counts, self.total = {}, 0
             self._reset_monitor()
             return True
         self.counts[ftype] = n + 1
         self.total += 1
         if ftype == "no_contact":
-            self.ctx.cfg.perturb = _nominal(self.ctx.cfg.perturb, PUSH_FIELDS)
-            self.inner.jump(PH_PUSH, retreat_push(self.ctx))
+            self.ctx.cfg.perturb = _nominal(self.ctx.cfg.perturb, self.spec.push_fields)
+            self.inner.jump(self.spec.push_phase, self.spec.retreat_push(self.ctx))
             action = "retreat_and_repush"
         else:
-            self.ctx.cfg.perturb = _nominal(self.ctx.cfg.perturb, GRASP_FIELDS)
-            self.inner.jump(PH_ALIGN, open_and_back(self.ctx))
+            self.ctx.cfg.perturb = _nominal(self.ctx.cfg.perturb, self.spec.grasp_fields)
+            self.inner.jump(self.spec.align_phase, self.spec.open_and_back(self.ctx))
             action = "open_realign_regrasp"
         self.log.append(dict(step=self.t, type=ftype, source=source, action=action))
         self._reset_monitor()
@@ -229,9 +248,10 @@ def make_monitor(cfg):
 RULE_PARAMS = dict(behind=0.03, sweep=0.0, moved=0.004, n_sweeps=2, n_lost=10, miss_margin=0.0, gf_margin=0.003)
 
 
-def make_fsm(ctx, strategy, on_event=lambda *a, **k: None, replanner=None):
+def make_fsm(ctx, strategy, on_event=lambda *a, **k: None, replanner=None, spec=None):
     """StrategyFSM when ablation.recovery_on is false, ClosedLoopFSM otherwise. `replanner` (Phase 7): on the closed-loop `replan` the
-    high-level planner is asked for a new strategy."""
+    high-level planner is asked for a new strategy. `strategy`: a STRATEGIES name or (Phase 9) a skill's phase list; `spec`: that
+    skill's RecoverySpec (default: edge slide)."""
     if not ctx.cfg.ablation.recovery_on:
         return StrategyFSM(ctx, strategy, on_event)
-    return ClosedLoopFSM(ctx, strategy, make_monitor(ctx.cfg), on_event, replanner)
+    return ClosedLoopFSM(ctx, strategy, make_monitor(ctx.cfg), on_event, replanner, spec)

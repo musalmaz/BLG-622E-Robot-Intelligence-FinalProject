@@ -21,14 +21,13 @@ env:
     stereo_target: [0.0, 0.2, 0.8]
 control:
   strategy: slide_pinch
+  overhang_mode: feedback
+  overhang_grip: 0.020
 ablation:
   perception: stereo
   monitor: rule
   recovery_on: true
 perception:
   stereo_method: sgbm
-control:
-  overhang_mode: feedback
-  overhang_grip: 0.020
 recovery:
   model: data/monitor/gru_sgbm.pt
