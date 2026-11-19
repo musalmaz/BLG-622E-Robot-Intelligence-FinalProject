@@ -137,5 +137,8 @@ Her bölüm bir kez koşuldu (aynı tohumlarla koşullar arası eşleştirme var
 5. **İki kameralı algı bu kurulumda gürültülü derinliği geçmiyor** (yalnızca sonuç değil, gerçekçilik farkı). Planlayıcı (kural ve VLM) `grip_20`'ye bir şey katmıyor, VLM hep `mid` seçiyor.
 6. **Duvarlı senaryolar sistemi zorlamıyor** (stratejimiz kenara itme; duvar üstünden geçiyor). Broad gerçek uzak kenar değil.
 
-## 8. Yapılmayanlar
+## 8. Nihai sistem
+Seçilen sistem ve yeni tohumlarla doğrulaması `faz8_nihai_sistem.md`'de: SGBM + `grip_20` + doğrulamalı itme + kural izleyici/kurtarma, planlayıcı yok. Yeni tohumlar (900000+, 500 bölüm): kural izleyici 96,4 [94,4–97,7], öğrenilmiş izleyici (SGBM'de eğitilmiş) 96,0 (eşleştirilmiş 4 / 2, p=0,69). Geçerli toplam 22 220 + 1000 = 23 220 bölüm.
+
+## 9. Yapılmayanlar
 Boyut/sürtünme/kütle/kamera genellemesi, FFS verisiyle ayrı izleyici eğitimi (SGBM'de eğitilmiş izleyici FFS'e aktarıldı), duvara it ve kaldır stratejisi, ACT/diffusion policy baseline'ı, tohumlar arası tekrar.

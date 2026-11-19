@@ -28,6 +28,7 @@ p.add_argument("--open-loop", action="store_true", help="baseline: perceive once
 p.add_argument("--no-torque", action="store_true", help="ablation: joint torques hidden from the monitor")
 p.add_argument("--no-width", action="store_true", help="ablation: gripper opening hidden from monitor and grasp check")
 p.add_argument("--pool", default=None, help="FlatLab asset pool (thinobj.env.pools.POOLS: seen, unseen_instance, unseen_class, unseen_all, knife); box only")
+p.add_argument("--config", default="configs/oracle.yaml", help="base config (nihai sistem: configs/final.yaml)")
 p.add_argument("--scenario", default="empty", choices=["basic", "empty", "broad", "surround"], help="DexDiff-like scenario (thinobj/env/scenarios.py)")
 p.add_argument("--set", nargs="*", default=[], help="extra config overrides, e.g. env.thin.robot_base_xy=[0,0.62]")
 p.add_argument("--shapes", nargs="+", default=["box", "disk"])
@@ -78,7 +79,7 @@ for shape in a.shapes:
                 for _, (_, old) in env_cache.items():
                     old.close()
                 env_cache.clear()
-                cfg = load_config("configs/oracle.yaml", [f"env.thin.thickness_mm={th}", f"env.thin.shape={shape}",
+                cfg = load_config(a.config, [f"env.thin.thickness_mm={th}", f"env.thin.shape={shape}",
                                                            *(["ablation.perception=" + a.perception] if a.perception in ("oracle", "noisy_depth") else
                                                              ["ablation.perception=stereo", f"perception.stereo_method={a.perception}"]),
                                                            *(pool_override(a.pool) if a.pool else []), *scenario_override(a.scenario), *a.set, f"ablation.monitor={a.monitor}",

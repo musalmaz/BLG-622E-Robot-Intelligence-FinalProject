@@ -1,0 +1,34 @@
+# Faz 8 nihai sistem (docs/faz8_ozet.md, docs/faz8_nihai_sistem.md): iki kameralı algi (SGBM) + feedback modu grip_20 + kural izleyici
+# + kapali cevrim kurtarma; planlayici yok. Ogrenilmis izleyici esdeger alternatif: ablation.monitor=learned (SGBM verisiyle egitilmis agirlik).
+name: final
+seed: 0
+env:
+  horizon: 1800
+  camera_height: 128
+  camera_width: 128
+  camera_obs: false     # oracle/algi kamera gozlemini kullanmaz; adim basina render maliyetini ve tampon karisikligini onler
+  thin:
+    robot_base_xy: [0.0, 0.72]
+    robot_base_z: 0.22
+    robot_yaw_deg: -90
+    home_q: [0.037, -0.316, 0.067, -1.36, 0.024, 1.074, 0.899]   # el masanin ~10 cm ustunde, kenarin disinda, asagi bakar
+    x_range: [-0.08, 0.08]
+    edge_dist_range: [0.03, 0.09]
+    table_texture: true   # stereo eslestirme icin dokulu masa (yalniz gorunum; fizigi etkilemez)
+    # Algi kamerasi: -x yanindan bakis. Itme sirasinda kol varsayilan (on-ust) bakista nesneyi kapatiyordu
+    # (gorunurluk min %0); yandan bakista ortalama %97, en kotu %81 (bkz. docs/faz3_notlar.md).
+    stereo_pos: [-0.55, 0.20, 1.10]
+    stereo_target: [0.0, 0.2, 0.8]
+control:
+  strategy: slide_pinch
+ablation:
+  perception: stereo
+  monitor: rule
+  recovery_on: true
+perception:
+  stereo_method: sgbm
+control:
+  overhang_mode: feedback
+  overhang_grip: 0.020
+recovery:
+  model: data/monitor/gru_sgbm.pt
