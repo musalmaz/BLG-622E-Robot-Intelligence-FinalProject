@@ -54,3 +54,27 @@ def test_holder_needs_a_pen():
     cfg = load_config("configs/final.yaml", ["env.thin.scenario=holder", "env.thin.shape=box"])
     with pytest.raises(ValueError):
         make_env(cfg)
+
+
+@pytest.mark.parametrize("scene,shape", [("flat_table", "box"), ("flat_table", "disk"), ("pen_table", "pen"), ("plate_table", "plate"),
+                                         ("pen_holder", "pen"), ("card_drawer", "box")])
+def test_scene_perception(scene, shape):
+    """9.2: the perceived class / pose / edge obstruction match the simulator, h_e within 3 mm (noisy depth, one seed)."""
+    from thinobj.perception.scene import scene_features
+    from thinobj.skills.base import depth_cfg, sim_features
+    th = SKILL_SCENES[scene][2][-1]
+    cfg = load_config("configs/final.yaml", scene_override(scene) + [f"env.thin.shape={shape}", f"env.thin.thickness_mm={th}",
+                                                                     "ablation.perception=noisy_depth"])
+    env = make_env(cfg)
+    try:
+        env.reseed(5)
+        env.reset()
+        g = sim_features(env)
+        f = scene_features(env, depth_cfg(cfg), np.random.default_rng(0), "noisy")
+        assert (f.shape, f.cross_section, f.pose) == (g.shape, g.cross_section, g.pose)
+        assert bool(f.edge_blocked) == bool(g.edge_blocked)
+        assert abs(f.h_e - g.h_e) < 0.003
+        if scene in ("card_drawer", "pen_holder", "pen_table", "plate_table"):
+            assert f.extra["camera"] == "stereo_top_left"
+    finally:
+        env.close()

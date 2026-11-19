@@ -67,55 +67,102 @@ def features_from_state(s, source: str = "") -> SceneFeatures:
 
 
 def sim_features(env) -> SceneFeatures:
-    """Phase 9.1 shapes (pen, plate) from the simulator: the ground truth until 9.2 adds their perception (source = 'sim')."""
+    """Ground-truth scene features from the simulator (every shape and the fixtures). Used as the `oracle` perception mode and as the
+    reference of the 9.2 perception evaluation."""
     from robosuite.utils import transform_utils as T
     info, bid = env.obj_info, env.cube_body_id
     pos = env.sim.data.body_xpos[bid].copy()
     R = T.quat2mat(T.convert_quat(env.sim.data.body_xquat[bid].copy(), to="xyzw"))
     yaw = float(np.arctan2(R[1, 0], R[0, 0]))
-    edge_y = env.table_full_size[1] / 2
-    if info["shape"] == "pen":
+    edge_y = float(env.table_full_size[1] / 2)
+    c = env.thin
+    if info["shape"] in ("box", "disk"):
+        from ..perception.state import oracle_state
+        f = features_from_state(oracle_state(env), "sim")
+    elif info["shape"] == "pen":
         upright = info["pose"] == "upright"
         axis = R[:, 2] if upright else R[:, 1]
         L, W = info["length"], info["thickness"]
         back = abs(axis[1]) * L / 2 + W / 2 if not upright else W / 2
+        h_e = info["h_e"]
         extra = {"axis": [float(v) for v in axis]}
-        cs = "cylinder"
+        if upright:                                          # measured on the settled pose: top of the pen above the rim
+            ax = axis if axis[2] > 0 else -axis
+            top = pos[2] + ax[2] * L / 2 + (W / 2) * np.sqrt(max(0.0, 1 - ax[2] ** 2))
+            h_e = float(top - env.table_z - c.holder_height)
+            extra["tilt_deg"] = float(np.degrees(np.arccos(np.clip(ax[2], -1, 1))))
+        f = SceneFeatures(shape="pen", cross_section="cylinder", pose=info["pose"], L=float(L), W=float(W), t=float(W), h_e=float(h_e),
+                          pos=tuple(float(v) for v in pos), yaw=yaw, d_edge=float(edge_y - pos[1]), back_extent=float(back),
+                          edge_y=edge_y, source="sim", extra=extra)
     else:
-        L = W = 2 * info["radius"]
-        back = info["radius"]
         rim_t = info["rim_t"]
-        extra = {"rim_radius": info["radius"] - rim_t / 2, "rim_t": rim_t, "rim_height": info["rim_height"]}
-        cs, upright = "flat", False
-    return SceneFeatures(shape=info["shape"], cross_section=cs, pose=info["pose"], L=float(L), W=float(W), t=float(info["thickness"]),
-                         h_e=float(info["h_e"]), pos=tuple(float(v) for v in pos), yaw=yaw, d_edge=float(edge_y - pos[1]),
-                         back_extent=float(back), edge_y=float(edge_y), source="sim", extra=extra)
+        f = SceneFeatures(shape="plate", cross_section="flat", pose="lying", L=2 * info["radius"], W=2 * info["radius"],
+                          t=float(info["thickness"]), h_e=float(info["h_e"]), pos=tuple(float(v) for v in pos), yaw=yaw,
+                          d_edge=float(edge_y - pos[1]), back_extent=float(info["radius"]), edge_y=edge_y, source="sim",
+                          extra={"rim_radius": info["radius"] - rim_t / 2, "rim_t": rim_t, "rim_height": info["rim_height"]})
+    # fixtures
+    walls, blocked, clear = [], False, None
+    if c.scenario == "holder":
+        hc = env.holder_center
+        f.extra["holder"] = dict(center=(float(hc[0]), float(hc[1])), radius=c.holder_inner_radius + c.holder_wall,
+                                 height=c.holder_height)
+        walls.append(dict(name="holder", dist=c.holder_inner_radius + c.holder_wall, height=c.holder_height))
+    else:
+        for name, w in getattr(env, "wall_info", {}).items():
+            p_, s_ = np.array(w["pos"]), np.array(w["size"])
+            # nearest point of the wall box (xy) to the object centre
+            q = np.clip(np.array(f.pos[:2]), p_[:2] - s_[:2], p_[:2] + s_[:2])
+            d = float(np.hypot(*(q - np.array(f.pos[:2]))))
+            walls.append(dict(name=name, dist=d, height=float(2 * s_[2])))
+            if p_[1] > f.pos[1] and abs(q[0] - f.pos[0]) < f.L / 2 and name == "wall_front":
+                blocked = True
+            clear = d - f.L / 2 if clear is None else min(clear, d - f.L / 2)
+    f.walls, f.edge_blocked, f.clearance = walls, blocked, (None if clear is None else float(clear))
+    return f
+
+
+def depth_cfg(cfg):
+    """The DepthCfg the executor's perception uses (control.fsm.Ctx._perceive), for the scene probe."""
+    from ..perception.depth import DepthCfg
+    pc = cfg.perception
+    src = {"stereo": pc.stereo_method, "noisy_depth": "noisy"}[cfg.ablation.perception]
+    return DepthCfg(width=pc.width, height=pc.height, sigma_disp_px=pc.sigma_disp_px, dropout=pc.dropout, source=src,
+                    stereo_block=pc.stereo_block, stereo_mode=pc.stereo_mode, light=pc.light, cam_noise=pc.cam_noise, glare=pc.glare,
+                    blur_px=pc.blur_px, mask_source=pc.mask_source, seg_weights=pc.seg_weights)
 
 
 def probe_features(ctx, seed: int = 0) -> SceneFeatures:
     """Measure the scene once WITHOUT touching the executor's state: a separate rng and no write to ctx._state / ctx._full_px, so a
-    skill run after the probe behaves exactly as without it (checked by the 9.0 regression)."""
-    from ..perception.depth import PerceptionError
-    from ..perception.state import oracle_state
-    mode = ctx.cfg.ablation.perception
-    if ctx.env.obj_info.get("shape") in ("pen", "plate"):          # no perception for these shapes yet (9.2)
+    skill run after the probe behaves exactly as without it (checked by the 9.0 regression).
+    oracle -> the simulator's features. Otherwise the 9.2 scene perception (thinobj/perception/scene.py: object class and geometry,
+    holder, walls, edge_blocked, clearance). For a box / disk seen by the side pair, the object fields come from the Phase 3-8 estimator
+    (perceive_depth: slightly better position, 0.6 vs 0.8 mm median for books with SGBM, and the one validated end to end in Phase 8 and
+    the 9.3 selection run); the fixture fields stay from the scene perception."""
+    from dataclasses import replace
+    from ..perception.depth import PerceptionError, perceive_depth
+    from ..perception.scene import scene_features
+    cfg = ctx.cfg
+    if cfg.ablation.perception == "oracle":
         return sim_features(ctx.env)
-    if mode == "oracle":
-        return features_from_state(oracle_state(ctx.env), "oracle")
-    saved = ctx.rng
-    ctx.rng = np.random.default_rng([seed, 9])
-    try:
+    c = depth_cfg(cfg)
+    src = c.source
+    for k in range(5):
+        try:
+            f = scene_features(ctx.env, c, np.random.default_rng([seed, 9, k]), src)
+            break
+        except PerceptionError:
+            if k == 4:
+                raise
+    if f.shape in ("box", "disk") and f.extra.get("camera") == c.camera:
         for k in range(5):
             try:
-                s = ctx._perceive()
+                o = features_from_state(perceive_depth(ctx.env, c, np.random.default_rng([seed, 9, 100 + k])), src)
                 break
             except PerceptionError:
                 if k == 4:
-                    raise
-    finally:
-        ctx.rng = saved
-    src = mode if mode != "stereo" else ctx.cfg.perception.stereo_method
-    return features_from_state(s, src)
+                    return f
+        f = replace(o, edge_blocked=f.edge_blocked, walls=f.walls, clearance=f.clearance, extra={**f.extra, **o.extra})
+    return f
 
 
 @dataclass

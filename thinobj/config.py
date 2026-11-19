@@ -69,6 +69,11 @@ class ThinCfg:
     stereo_pos: list = field(default_factory=lambda: [0.35, 0.10, 1.30])  # cift merkezi (dunya)
     stereo_target: list = field(default_factory=lambda: [0.02, 0.15, 0.80])
     stereo_fovy: float = 45.0
+    # Phase 9.2: optional second (overhead) stereo pair `stereo_top_left/right`; the side pair cannot see into a drawer. The perception
+    # uses whichever pair sees more of the object. Off by default (the Phase 8 scenes keep their model unchanged).
+    stereo_top: bool = False
+    stereo_top_pos: list = field(default_factory=lambda: [0.0, 0.10, 1.35])
+    stereo_top_target: list = field(default_factory=lambda: [0.0, 0.21, 0.80])
     # Faz 8: DexDiff benzeri senaryolar (yaklasik; docs/faz8_dexdiff_notlar.md). empty = varsayilan sahne (duvar yok)
     scenario: str = "empty"            # empty | basic (arkada tek duvar) | broad (kenar uzak) | surround (arka + iki yan duvar, onu acik)
     wall_height: float = 0.03          # duvar yuksekligi (m): nesneden (<=10 mm) yuksek, elin altinda

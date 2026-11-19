@@ -251,6 +251,11 @@ class ThinLift(Lift):
             arena.set_camera(name, cam_pos + sgn * half * right, quat,
                              camera_attribs={"fovy": str(c.stereo_fovy)})
         self.stereo_right_axis = right
+        if c.stereo_top:
+            tp = np.asarray(c.stereo_top_pos, float) + [0, 0, dz]
+            q2, right2 = look_at_quat(tp, np.asarray(c.stereo_top_target, float) + [0, 0, dz])
+            for name, sgn in (("stereo_top_left", -1), ("stereo_top_right", 1)):
+                arena.set_camera(name, tp + sgn * half * right2, q2, camera_attribs={"fovy": str(c.stereo_fovy)})
 
         self.cube = self.thin_obj = self._sample_object()  # `cube` adi Lift ile uyum icin
         hy = self.table_full_size[1] / 2
@@ -306,10 +311,19 @@ class ThinLift(Lift):
             raise ValueError(f"env.thin.scenario={self.thin.scenario!r}; allowed: {sorted(self.WALLS)}")
         if self.thin.scenario == "holder" and self.thin.shape != "pen":
             raise ValueError("env.thin.scenario=holder needs env.thin.shape=pen")
+        # Phase 9.2: the holder / drawer fixtures get a noise texture (stereo matching fails on uniform faces). The Phase 8 walls stay
+        # plain so the Phase 8 stereo results remain reproducible.
+        textured = self.thin.scenario in ("holder", "drawer")
+        if textured:
+            tex = _noise_texture(ASSET_DIR / "fixture_noise.png", size=256, seed=7)
+            ET.SubElement(arena.asset, "texture", name="fixture_tex", type="2d", file=str(tex))
+            ET.SubElement(arena.asset, "material", name="fixture_mat", texture="fixture_tex", texrepeat="3 3", texuniform="true",
+                          specular="0.1")
         for n in self.WALLS[self.thin.scenario]:
             body = ET.SubElement(arena.worldbody, "body", name=n, pos="0 0 -1")
-            ET.SubElement(body, "geom", name=n + "_g", type="box", size="0.01 0.01 0.01", rgba="0.55 0.55 0.6 1",
-                          friction="0.5 0.005 0.0001", contype="1", conaffinity="1", group="1")
+            extra = dict(material="fixture_mat", rgba="1 1 1 1") if textured else dict(rgba="0.55 0.55 0.6 1")
+            ET.SubElement(body, "geom", name=n + "_g", type="box", size="0.01 0.01 0.01",
+                          friction="0.5 0.005 0.0001", contype="1", conaffinity="1", group="1", **extra)
 
     def _place_walls(self):
         c, m = self.thin, self.sim.model

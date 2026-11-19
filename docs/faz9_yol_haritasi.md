@@ -50,7 +50,7 @@ Toplam kabaca 3–4 hafta, D zorlanırsa bir hafta daha. Önerilen sıra: 9.0 �
 
 - [x] 9.0 Altyapı (ayrıntı: `docs/faz9_notlar.md`)
 - [x] 9.1 Sahneler (`docs/faz9_notlar.md`)
-- [ ] 9.2 Algı özellikleri
+- [x] 9.2 Algı özellikleri (tepe stereo çifti, sınıflandırma ve kenar engeli 1140/1140)
 - [x] 9.3 A: Doğrudan sıkıştırma ve h_min kalibrasyonu (yassı 7 mm, yuvarlak 2 mm; l_c ölçülmedi)
 - [ ] 9.4 B: Eksen boyunca çıkarma
 - [ ] 9.5 D: Duvara yaslama (önce fizibilite denemesi)

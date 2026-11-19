@@ -140,4 +140,72 @@ Sabit öncelikli seçici (A > C) Faz 8 nihai doğrulamasının sahnelerinde ve t
 - Kalabalık sahnede yan boşluk ölçülmüyor.
 - 7 mm eşiği yalnızca 5 ve 7 mm ölçümleri arasına konmuş. 6 mm yassı kenar ölçülmedi.
 
-**Sıradaki:** 9.2 (kalem, tabak, kalemlik ve çekmece için algı özellikleri) veya 9.4 (B, eksen boyunca çıkarma).
+## 9.2 Algı: sahne özellikleri
+
+**Ne yapıldı:** formülasyon §1'deki özellikler tek bir derinlik ölçümünden çıkarılıyor (`thinobj/perception/scene.py`). Bunlar:
+- kesit (yassı / silindir), şekil (kutu, disk, tabak, kalem), duruş (yatık / dik)
+- L, W, t, h_e, merkez, yön / kalem ekseni
+- tabak kenarı (yarıçap, yükseklik, duvar kalınlığı)
+- kalemlik (merkez, yarıçap, yükseklik)
+- duvarlar (mesafe, yükseklik), kenar engeli (`edge_blocked`), yan boşluk (`clearance`)
+
+Faz 3'teki gibi segmentasyon (hangi piksel nesne, hangisi düzenek) simülasyondan alınıyor; tüm geometri ölçülen derinlikten geliyor (gürültülü derinlik veya SGBM/FFS).
+
+- **Sınıflandırma kuralları:**
+  - **Dik kalem:** kalemliğin içinde ve kalemlik yüksekliğinin %80'inden uzun. Görünen noktaların 3B ana ekseni ve eksen boyunca en uç nokta kullanılıyor.
+  - **Yatık çubuk:** uzun / kısa kenar > 3 ve yüksekliği genişliğinin yarısından fazla. İkinci koşul dar yassı şeridi ayırıyor.
+  - **Tabak:** yüksek noktalar bir halka oluşturuyor, içi alçak.
+  - **Diğerleri:** kutu/disk; ayrımı Faz 3'teki doluluk oranı yapıyor.
+- **İkinci (tepe) stereo çifti** (`env.thin.stereo_top`): yan kamera çekmecenin içini göremiyor (6 cm duvarlar kartı tamamen gizliyor). Tepe çifti yalnızca yeni beceri sahnelerinde açık; Faz 8 sahnelerinin modeli değişmedi. Algı, nesneyi daha çok piksel gören çifti seçiyor. O görünümde ölçüm başarısız olursa diğer çifti deniyor.
+- **Düzeneklere doku:** kalemlik ve çekmece duvarlarına gürültü dokusu eklendi, çünkü SGBM düz yüzde eşleşmiyor. Faz 8 duvarları değiştirilmedi.
+- **Probe'a bağlandı (`probe_features`):**
+  - `oracle` modunda simülasyon özellikleri kullanılıyor (`sim_features`, artık düzenekleri de içeriyor).
+  - Diğer modlarda sahne algısı kullanılıyor.
+  - Yan kameradan görülen kutu/diskte nesne alanları Faz 3–8 tahmincisinden geliyor: o tahminci uçtan uca doğrulandı ve konumu biraz daha iyi. Düzenek alanları sahne algısından geliyor.
+
+**İki ölçüm hatası bulundu ve düzeltildi (ilk denemede, SGBM):**
+- **Kalemlik yüksekliği:** yüksek yüzdelikle 3–7 mm fazla çıkıyordu (kenardaki stereo aykırı noktaları). Üst bandın medyanına geçildi; hata ±0,5 mm.
+- **Kalemin açıkta kalan uzunluğu:** tüm noktaların 97. yüzdeliği ucu kesiyordu (−7 mm). Eksen boyunca en uç noktaya geçildi; hata ±1 mm.
+
+**Değerlendirme** (`tools/eval_scene_features.py`, özet `python3 tools/faz9_perception_table.py`): her sahne, şekil ve kalınlık için 30 tohum (920000+), gürültülü derinlik ve SGBM, toplam 1140 ölçüm, simülasyonla karşılaştırma. Değerler mutlak hatanın medyanı / 95. yüzdeliği.
+
+| kaynak | sahne | n | ölçüm | sınıf | kenar engeli | konum mm | h_e mm | yön ° | L mm |
+|---|---|---|---|---|---|---|---|---|---|
+| SGBM | kitap, açık masa | 150 | 150/150 | 150/150 | 150/150 | 0,8 / 2,1 | 0,2 / 0,4 | 0,2 / 0,9 | 0,7 / 2,3 |
+| SGBM | disk, açık masa | 150 | 150/150 | 150/150 | 150/150 | 3,6 / 5,9 | 0,2 / 0,3 | – | 2,4 / 3,7 |
+| SGBM | yatık kalem | 90 | 90/90 | 90/90 | 90/90 | 0,3 / 0,6 | 0,4 / 1,2 | 0,0 / 0,1 | 1,5 / 2,1 |
+| SGBM | tabak | 30 | 30/30 | 30/30 | 30/30 | 1,2 / 1,8 | 0,5 / 1,0 | – | 3,2 / 4,3 |
+| SGBM | kalemlikte kalem | 60 | 60/60 | 60/60 | 60/60 | 2,9 / 6,3 (kalemlik merkezi) | 0,4 / 2,1 | 1,0 / 9,7 (eksen) | – |
+| SGBM | çekmecede kart | 90 | 90/90 | 90/90 | 90/90 | 0,1 / 0,2 | 0,5 / 0,7 | 0,0 / 0,1 | 1,4 / 1,8 |
+| gürültülü | (aynı 6 sahne) | 570 | 570/570 | 570/570 | 570/570 | ≤ 4,8 / 7,1 | ≤ 2,2 / 2,4 | ≤ 0,8 / 1,6 | ≤ 2,4 / 7,2 |
+
+- **Sınıflandırma ve kenar engeli iki kaynakta da 1140/1140 doğru**, ölçüm başarısızlığı yok.
+- Gürültülü derinlikte yatık kalemin h_e'si (çapı) 2,2 mm fazla çıkıyor: üst yüzdelik gürültüyü topluyor. SGBM'de bu hata 0,4 mm. Kalem çapları 6–10 mm olduğu için yuvarlak h_min'e (2 mm) göre karar değişmiyor.
+- Çekmecede yan boşluk (`clearance`) yaklaşık 2 mm az ölçülüyor (24 mm'ye karşı 26 mm).
+- Yassı nesnelerde Faz 3–8 tahmincisiyle karşılaştırma (aynı sahneler, SGBM): kitap konumu 0,6 / 1,4 mm (yeni 0,8 / 2,1), disk konumu 2,5 / 4,8 mm (yeni 3,6 / 5,9). Kalınlık ve yön aynı. Probe bu yüzden yan kameradaki kutu/diskte eski tahminciyi kullanıyor.
+
+### Uçtan uca (algılanan özelliklerle)
+
+SGBM, sabit öncelikli seçici, tohumlar 930000+ (`tools/run_faz9_e2e.sh`, `results/faz9/e2e/`):
+
+| sahne | bölüm | seçilen | sonuç |
+|---|---|---|---|
+| yatık kalem (6/8/10 mm) | 60 | A | **60/60 başarı** |
+| tabak | 20 | A | **20/20 başarı** |
+| çekmecede kart (2/3/5 mm) | 30 | yok | 30/30 `infeasible` (doğru: D henüz yok) |
+| kalemlikte kalem (8/10 mm) | 20 | yok | 20/20 `infeasible` (doğru: B henüz yok) |
+
+**Ret nedenleri doğru:**
+- **Çekmece:** C için `edge_blocked`, A için `h_e` (kenar < 7 mm). Ayrıca bazı sahnelerde A için `clearance` veya `width`.
+- **Kalemlik:** A için `pose_upright`, C için `cross_section_cylinder`.
+- **D için not:** çekmece sahnelerinin 24/30'unda C'nin erişim koşulu da sağlanmıyor. Çekmece masa kenarından daha uzakta. D'nin robota en yakın (ön) duvarı kullanması gerekecek.
+
+**Test altyapısı:** `tests/conftest.py` artık `MUJOCO_GL=egl`'i robosuite yüklenmeden önce ayarlıyor. `thinobj.env`'i `runner`'dan önce içe aktaran bir test modülü başka bir GL arka ucuyla açılıyordu ve ekran dışı `mujoco.Renderer` süreci sessizce öldürüyordu. Yeni algı testleri: `tests/test_skill_scenes.py::test_scene_perception` (6 sahne, gürültülü derinlik). Testler: 61 geçiyor.
+
+**Sınırlar:**
+- Segmentasyon simülasyondan geliyor (Faz 3 varsayımı). Gerçek RGB bölütleme (Faz 3'teki U-Net) yeni şekiller için eğitilmedi.
+- FFS ile değerlendirilmedi.
+- Kalem ve tabak tek nesneli sahnelerde ölçüldü. Kalabalık sahne ve nesneler arası boşluk yok.
+- Ortam tipi (çekmece mi, kalemlik mi) geometrik olarak düzenek gövde adlarından çıkıyor. Bu anlamsal etiketi VLM'in vermesi 9.7'nin işi.
+
+**Sıradaki:** 9.4 (B, eksen boyunca çıkarma) veya 9.5 (D, duvara yaslama; önce fizibilite denemesi).
