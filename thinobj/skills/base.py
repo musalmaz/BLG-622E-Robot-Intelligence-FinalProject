@@ -91,6 +91,8 @@ def sim_features(env) -> SceneFeatures:
             top = pos[2] + ax[2] * L / 2 + (W / 2) * np.sqrt(max(0.0, 1 - ax[2] ** 2))
             h_e = float(top - env.table_z - c.holder_height)
             extra["tilt_deg"] = float(np.degrees(np.arccos(np.clip(ax[2], -1, 1))))
+            extra["axis"] = [float(v) for v in ax]
+            extra["top"] = [float(v) for v in pos + ax * L / 2]          # tip on the axis
         f = SceneFeatures(shape="pen", cross_section="cylinder", pose=info["pose"], L=float(L), W=float(W), t=float(W), h_e=float(h_e),
                           pos=tuple(float(v) for v in pos), yaw=yaw, d_edge=float(edge_y - pos[1]), back_extent=float(back),
                           edge_y=edge_y, source="sim", extra=extra)

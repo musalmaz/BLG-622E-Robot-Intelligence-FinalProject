@@ -262,4 +262,40 @@ Kullanıcı isteği: tabak `data/service_plate.jpg`'deki gibi olmalı ve yandan 
 - **Kapalı çevrim yok:** dudak kaçarsa (`miss`) yeniden deneme yapılmıyor (9.6).
 - **Ayar örneklemi küçük:** 6 tabakla seçildi, doğrulama 40 tabakla yapıldı.
 
-**Sıradaki:** 9.4 (B, eksen boyunca çıkarma) veya 9.5 (D, duvara yaslama; önce fizibilite denemesi).
+## 9.4 B: Eksen boyunca çıkarma (kalemlikteki kalem)
+
+**Beceri (`thinobj/skills/axial_extract.py`):**
+1. El kalemin ekseni boyunca yukarıdan gelir (yaklaşma = −eksen). Kapanma ekseni eğim düzlemine dik ve yatay: parmaklar kalemin dayandığı kenara değil yanlara açılır. Gripper yarım dönüşe göre simetrik olduğu için iki kapanma yönünden mevcut el yönelimine yakın olan seçiliyor; diğeri bilek sınırlarına takılıyordu.
+2. **Kavrama noktası alçakta,** tutucu kenarına yakın: parmak uçları (kavrama noktasının 12,5 mm ötesi) kenarın 5 mm üstünde kalıyor ve uçtan en fazla 10 cm aşağı iniliyor.
+3. Kapat. Açıklık 3 mm'den küçükse `miss`.
+4. Eksen boyunca tutucu derinliği / cos(eğim) + 5 cm çek, sonra 5 cm düşey kaldır, tut.
+5. Kalem yükselmediyse `jammed` (parmaklar hâlâ kalemdeyse) ya da `slipped` olarak raporlanıyor.
+
+**Uygulanabilirlik:** nesne dik ve kalemlikte, eksen boyunca açıkta kalan uzunluk ≥ 22 mm (parmak ucu erişimi + kenar payı + en az kavrama derinliği), genişlik gripper açıklığının içinde. Öncelik: A > rim_lift > **B** > D > C.
+
+**Montaj sorunu ve karar:** Faz 8 montajında (taban masanın 58 cm altında, kenara kaydırmanın kenar altı kavraması için) el kalemlik üstünde masanın ancak ~10–14 cm yukarısına ulaşıyor. Kalem ucu 12–16 cm yükseklikte (ilk denemede 8 bölümün 6'sı `approach_unreachable`). Kalemliği 7 cm'ye indirmek ve alçaktan kavramak kenara yakın sahnelerde 4/8 verdi; kenardan uzaktakiler yine erişim dışındaydı.
+
+**Kullanıcı kararı: sahneye özgü montaj.** Kalemlik sahnesinde robot tabanı 30 cm yukarıda (`robot_base_z = 0,52`, `scenarios.HIGH_MOUNT`). Diğer sahneler ve Faz 8 sonuçları değişmedi. Kalemlik 9 cm ve başarı ölçütü (4 cm, 2 s) ilk haline döndü. Sonuçlar kendi montajlarıyla raporlanıyor; bu tek fiziksel robotla birebir uyuşmuyor.
+
+**Diğer düzeltmeler:**
+- **Kavrama kuvveti:** kalemlik sahnesinde de `gripper_kp = 20000` kullanılıyor. Varsayılanla 8 mm kalemde parmak başına ~4 N kalıyordu; kol 14 cm çektiğinde kalem 3 cm çıkıyor ve kayıyordu.
+- **Algılanan çap:** SGBM'de dik kalemin çapı, eğik kalemin üstten izdüşümünün kısa kenarından alınıyordu (8–10 mm kalem için 12–30 mm). Bu, kavrama kontrolünde yanlış `miss` üretiyordu (40'ta 15). Çap artık noktaların eğim düzlemine dik yöndeki yayılımından ölçülüyor (medyan 8 mm kalem için 6,2, 10 mm için 9,0 mm). Yine de 95. yüzdelik 16–25 mm. Bu yüzden B'nin kavrama kontrolü çaptan bağımsız (açıklık > 3 mm).
+
+**Doğrulama** (yeni tohumlar 960000–960019, 8 ve 10 mm kalem, 40 sahne; `tools/run_faz9_axial.sh`, `results/faz9/axial/`):
+
+| özellik kaynağı | seçilen | başarı | hatalar |
+|---|---|---|---|
+| simülasyon (oracle) | B 40/40 | **38/40** | 2 `dropped`: çekme tamamlanamadı (kalem 3,6 ve 8 cm çıktı) |
+| SGBM | B 40/40 | **38/40** | 1 `dropped` (çekme tamamlanamadı), 1 gerçek `miss` |
+
+- SGBM'deki `miss` bölümünde kavrama derinliği 9 cm hesaplandı. Açıkta kalan uzunluk h_e / cos(eğim) ile bulunuyor, yani algılanan eksenin eğimi yanlışsa kavrama derinliği şişiyor.
+- Ara sonuçlar (çap ve kontrol düzeltmesinden önce; 25/40 ve 36/40) `*.before_*.jsonl` dosyalarında.
+
+**Sınırlar:**
+- **Montaj:** sahneye özgü.
+- **Sıkışma:** tutucu içi sürtünme düşük (kalem tutucuya yalnızca kenardan dayanıyor), gerçek bir sıkışma testi yok.
+- **Kalem boyu:** yalnızca 12–16 cm, Ø 8–10 mm kalemler denendi.
+- **Kapalı çevrim yok:** `miss` ya da `slipped` olunca yeniden deneme yapılmıyor (9.6).
+- **Tohum seti:** doğrulama tohumları ilk denemedeki 900000–900003'ten farklı. Düzeltmeler bu doğrulama koşusunun sonuçlarına bakılarak yapıldı; temiz bir tutma (holdout) testi değil.
+
+**Sıradaki:** 9.5 (D, duvara yaslama; önce fizibilite denemesi).

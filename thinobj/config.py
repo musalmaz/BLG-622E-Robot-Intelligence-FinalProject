@@ -92,7 +92,7 @@ class ThinCfg:
     plate_mass_range: list = field(default_factory=lambda: [0.10, 0.25])     # kg (light melamine to a light ceramic plate)
     # gripper finger position gain (N/m); 0 = robosuite's 1000. Each finger pushes kp * (distance to closed), capped at 20 N: on a
     # 3 mm lip that is ~1.6 N, too little for a 100-250 g plate held at its rim (a real Franka hand grips with ~70 N). 20000 reaches the
-    # 20 N cap after 1 mm of squeeze (40 N total). Used by the plate scene only; the Phase 8 scenes keep the default.
+    # 20 N cap after 1 mm of squeeze (40 N total). Used by the plate and pen-holder scenes; the other scenes keep the default.
     gripper_kp: float = 0.0
     plate_edge_gap: list = field(default_factory=lambda: [0.003, 0.012])     # near lip to the free table edge (m)
     holder_inner_radius: float = 0.022  # scenario=holder: pen holder (ring of boxes), inner radius (m)

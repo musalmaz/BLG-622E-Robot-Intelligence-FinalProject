@@ -12,13 +12,17 @@ def override(name: str) -> list:
     return [f"env.thin.scenario={name}"]
 
 
+# Phase 9.4: the Phase 8 mount (base z 0.22, 58 cm below the table) is built for the edge slide's under-edge pinch; over a pen holder
+# the hand then reaches only ~10-14 cm above the table, below a pen tip (12-16 cm). The holder scene raises the base by 30 cm (user
+# decision: scene-specific mount; docs/faz9_notlar.md). The other scenes keep the Phase 8 mount.
+HIGH_MOUNT = "env.thin.robot_base_z=0.52"
 TOP = "env.thin.stereo_top=true"      # overhead stereo pair (9.2); flat_table keeps the Phase 8 model unchanged
 SKILL_SCENES = {
     # scene: (overrides, expected skill, default thicknesses mm)
     "flat_table":  (["env.thin.scenario=empty"], "edge_slide", [2, 3, 5, 7, 10]),                        # book / disk on an open table (C)
     "pen_table":   (["env.thin.shape=pen", "env.thin.scenario=empty", TOP], "direct_pinch", [6, 8, 10]),       # pen / straw lying (A)
     "plate_table": (["env.thin.shape=plate", "env.thin.scenario=empty", TOP, "env.thin.gripper_kp=20000"], "rim_lift", [3]),   # service plate, lifted from below its rim
-    "pen_holder":  (["env.thin.shape=pen", "env.thin.scenario=holder", TOP], "axial_extract", [8, 10]),        # pen in a holder (B)
+    "pen_holder":  (["env.thin.shape=pen", "env.thin.scenario=holder", TOP, "env.thin.gripper_kp=20000", HIGH_MOUNT], "axial_extract", [8, 10]),        # pen in a holder (B)
     "card_drawer": (["env.thin.shape=box", "env.thin.scenario=drawer", TOP], "wall_lean", [2, 3, 5]),          # card / book in a drawer (D)
 }
 

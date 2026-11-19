@@ -135,3 +135,31 @@ def test_rim_lift_applicability_and_selection():
     assert sk.applicable(_pen_feat(), None, CFG).reasons == ["no_lip"]
     app = {n: s.applicable(_plate_feat(), None, CFG) for n, s in skills.items()}
     assert "plate" in app["direct_pinch"].reasons and select_priority(app) == "rim_lift"
+
+
+def _holder_feat(exposed_vertical=0.05, tilt_deg=20.0, d_mm=8):
+    from thinobj.skills import SceneFeatures
+    t = np.deg2rad(tilt_deg)
+    axis = [np.sin(t), 0.0, np.cos(t)]
+    return SceneFeatures(shape="pen", cross_section="cylinder", pose="upright", L=0.14, W=d_mm / 1000, t=d_mm / 1000,
+                         h_e=exposed_vertical, pos=(0.0, 0.25, 0.89), yaw=0.0, d_edge=0.05, back_extent=0.004, edge_y=0.3, source="sim",
+                         extra={"axis": axis, "top": [0.0, 0.25, 0.8 + 0.09 + exposed_vertical],
+                                "holder": {"center": (0.0, 0.25), "radius": 0.026, "height": 0.09}})
+
+
+def test_axial_extract_frame_and_applicability():
+    from thinobj.control.arm import R_DOWN
+    from thinobj.skills.axial_extract import EXPOSED_MIN, _frame, exposed_along_axis
+    skills = make_skills()
+    sk = skills["axial_extract"]
+    f = _holder_feat()
+    a, R = _frame(f, R_DOWN)
+    assert np.allclose(R.T @ R, np.eye(3), atol=1e-9) and np.isclose(np.linalg.det(R), 1.0)
+    assert np.allclose(R[:, 2], -a) and abs(R[2, 1]) < 1e-9                 # approach down the axis, closing axis horizontal
+    assert np.isclose(exposed_along_axis(f), 0.05 / np.cos(np.deg2rad(20)))
+    assert sk.applicable(f, None, CFG).ok
+    short = _holder_feat(exposed_vertical=(EXPOSED_MIN - 0.003) * np.cos(np.deg2rad(20)))
+    assert sk.applicable(short, None, CFG).reasons == ["exposed"]
+    assert sk.applicable(_pen_feat(), None, CFG).reasons == ["not_in_holder"]
+    app = {n: s.applicable(f, None, CFG) for n, s in skills.items()}
+    assert select_priority(app) == "axial_extract"

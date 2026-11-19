@@ -128,10 +128,16 @@ def object_features(env, M, holder=None):
         s_ax = (Q - ctr) @ axis
         tip = ctr + axis * float(np.percentile(s_ax, 99.5))
         h_tip = float(tip @ n + d0)
+        # diameter: spread of the points across the lean plane (horizontal, perpendicular to the axis). The footprint's short side
+        # (used first) is the projection of the tilted pen, 12-30 mm for an 8-10 mm pen, and broke the grasp check (false `miss`).
+        cdir = np.cross(axis, [0.0, 0.0, 1.0])
+        cdir = cdir / max(np.linalg.norm(cdir), 1e-9)
+        pc = (Q - ctr) @ cdir
+        diam = float(np.clip(np.percentile(pc, 97) - np.percentile(pc, 3), 0.002, 0.03))
         out.update(shape="pen", cross_section="cylinder", pose="upright", h_e=float(h_tip - holder["height"]),
-                   L=float(hmax), W=float(min(short, 0.03)), t=float(min(short, 0.03)), yaw=float(np.arctan2(axis[1], axis[0])),
+                   L=float(hmax), W=diam, t=diam, yaw=float(np.arctan2(axis[1], axis[0])),
                    extra={"axis": [float(v) for v in axis], "tilt_deg": float(np.degrees(np.arccos(np.clip(axis[2], -1, 1)))),
-                          "top": [float(v) for v in Q[np.argmax(h)]]})
+                          "top": [float(v) for v in tip]})
         out["pos"] = (float(holder["center"][0]), float(holder["center"][1]), env.table_z + holder["height"])
         return out
     med = float(np.median(h))
