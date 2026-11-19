@@ -23,7 +23,7 @@ p.add_argument("--n", type=int, default=100)
 p.add_argument("--seed0", type=int, required=True)
 p.add_argument("--shard", default="a")
 p.add_argument("--p-nominal", type=float, default=0.25)
-p.add_argument("--perception", default="noisy_depth", choices=["oracle", "noisy_depth"])
+p.add_argument("--perception", default="noisy_depth", choices=["oracle", "noisy_depth", "sgbm", "ffs"], help="sgbm/ffs: stereo matching (mask from the simulator)")
 p.add_argument("--max-steps", type=int, default=1500)
 p.add_argument("--max-new", type=int, default=30,
                help="exit after this many NEW episodes (process memory grows ~100 MB/episode; the caller restarts and resumes)")
@@ -50,7 +50,8 @@ def get_env(shape, th):
     k = (shape, th)
     if k not in envs:
         ov = [f"env.thin.thickness_mm={th}", f"env.thin.shape={shape}", "control.overhang_mode=adaptive",
-              f"ablation.perception={a.perception}", "ablation.recovery_on=false",
+              *(["ablation.perception=" + a.perception] if a.perception in ("oracle", "noisy_depth") else ["ablation.perception=stereo", f"perception.stereo_method={a.perception}"]),
+              "ablation.recovery_on=false",
               *override("unseen_all" if UNSEEN else "seen")]      # box objects: held-out FlatLab assets only in test_unseen
         if UNSEEN:
             ov.append("env.thin.size_scale_range=[1.2,1.35]")

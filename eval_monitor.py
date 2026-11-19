@@ -15,12 +15,13 @@ from thinobj.monitor.rules import RuleMonitor
 
 p = argparse.ArgumentParser()
 p.add_argument("--model", default="data/monitor/gru.pt")
+p.add_argument("--data", default="data/failure", help="failure dataset root")
 p.add_argument("--out", default="results/faz5/monitor_eval.json")
 p.add_argument("--confirms", default="1,3,5,8")
 a = p.parse_args()
 confirms = [int(c) for c in a.confirms.split(",")]
 
-tr = load_split("train")
+tr = load_split("train", a.data)
 rule = RuleMonitor()
 rule.fit(tr, metrics.f1_class)
 print("fitted rule params:", rule.params())
@@ -29,7 +30,7 @@ print("learned:", meta)
 
 res = {"rule_params": rule.params(), "model_meta": meta, "results": {}}
 for split in ["val", "test_seen", "test_unseen"]:
-    E = load_split(split)
+    E = load_split(split, a.data)
     for name, mon in [("rule", rule), ("learned", learned)]:
         preds = [mon.predict_episode(e) for e in E]
         for k in confirms:
@@ -40,7 +41,7 @@ for split in ["val", "test_seen", "test_unseen"]:
                   f"delay med {r['delay_median_s']} s", flush=True)
 
 # streaming == vectorised, and per-step latency (CPU, batch 1) of both monitors
-E = load_split("val")[:5]
+E = load_split("val", a.data)[:5]
 mism = 0; n = 0
 for e in E:
     learned.reset()

@@ -25,11 +25,12 @@ p.add_argument("--normal-weight", type=float, default=3.0, help="extra multiplie
 p.add_argument("--fa-penalty", type=float, default=0.5, help="model selection: val macroF1 - fa_penalty * val false-alarm rate")
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--out", default="data/monitor/gru.pt")
+p.add_argument("--data", default="data/failure", help="failure dataset root (train/val splits)")
 a = p.parse_args()
 torch.manual_seed(a.seed); np.random.seed(a.seed)
 dev = "cuda" if torch.cuda.is_available() else "cpu"
 
-tr, va = load_split("train"), load_split("val")
+tr, va = load_split("train", a.data), load_split("val", a.data)
 Wtr = np.concatenate([windows(e) for e in tr]); ytr = np.concatenate([e["y"] for e in tr])
 flat = Wtr[:, -1]
 mean, std = flat.mean(0), flat.std(0) + 1e-6

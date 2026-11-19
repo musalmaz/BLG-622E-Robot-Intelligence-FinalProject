@@ -16,6 +16,7 @@ Success = object held 4 cm above the table for 2 s. Intervals: 95% Wilson. p: ex
 | planner_nogeom: planner without measured shape (always `mid`) | 500 | 475/500 = 95.0% [92.7, 96.6] | 23 / 5 / 0.001 | 526 | 1.03 |
 | oracle: perception: oracle, LEARNED monitor (monitor false alarms, see notes) | 500 | 92/500 = 18.4% [15.2, 22.0] | 402 / 1 / 0.000 | 1026 | 3.07 |
 | sgbm: perception: stereo SGBM | 500 | 475/500 = 95.0% [92.7, 96.6] | 23 / 5 / 0.001 | 501 | 0.27 |
+| sgbm_retrained: perception: stereo SGBM, learned monitor RETRAINED on SGBM failure data (compare with `sgbm`) | 500 | 485/500 = 97.0% [95.1, 98.2] | 14 / 6 / 0.115 | 486 | 0.19 |
 | oracle_monrule: perception: oracle, rule monitor | 500 | 500/500 = 100.0% [99.2, 100.0] | 0 / 7 / 0.016 | 380 | 0.01 |
 | oracle_monnone: perception: oracle, no monitor/recovery | 500 | 500/500 = 100.0% [99.2, 100.0] | 0 / 7 / 0.016 | 380 | 0.01 |
 | open_loop: BASELINE open loop: one measurement, push distance computed once, no re-measure/verify/grasp check/monitor/recovery | 500 | 429/500 = 85.8% [82.5, 88.6] | 68 / 4 / 0.000 | 398 | 0.00 |
@@ -37,6 +38,7 @@ Success = object held 4 cm above the table for 2 s. Intervals: 95% Wilson. p: ex
 | planner_nogeom | 81/100 | 96/100 | 100/100 | 99/100 | 99/100 |
 | oracle | 26/100 | 21/100 | 14/100 | 15/100 | 16/100 |
 | sgbm | 94/100 | 96/100 | 95/100 | 97/100 | 93/100 |
+| sgbm_retrained | 95/100 | 99/100 | 97/100 | 97/100 | 97/100 |
 | oracle_monrule | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 |
 | oracle_monnone | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 |
 | open_loop | 86/100 | 71/100 | 89/100 | 90/100 | 93/100 |
@@ -58,6 +60,7 @@ Success = object held 4 cm above the table for 2 s. Intervals: 95% Wilson. p: ex
 | planner_nogeom | 236/250 = 94.4% [90.8, 96.6] | 239/250 = 95.6% [92.3, 97.5] |
 | oracle | 66/250 = 26.4% [21.3, 32.2] | 26/250 = 10.4% [7.2, 14.8] |
 | sgbm | 229/250 = 91.6% [87.5, 94.4] | 246/250 = 98.4% [96.0, 99.4] |
+| sgbm_retrained | 239/250 = 95.6% [92.3, 97.5] | 246/250 = 98.4% [96.0, 99.4] |
 | oracle_monrule | 250/250 = 100.0% [98.5, 100.0] | 250/250 = 100.0% [98.5, 100.0] |
 | oracle_monnone | 250/250 = 100.0% [98.5, 100.0] | 250/250 = 100.0% [98.5, 100.0] |
 | open_loop | 210/250 = 84.0% [78.9, 88.0] | 219/250 = 87.6% [82.9, 91.1] |
@@ -79,6 +82,7 @@ Success = object held 4 cm above the table for 2 s. Intervals: 95% Wilson. p: ex
 | planner_nogeom | 25 | safety:robot_table_force: 12, fail:push_timeout: 5, fail:no_contact_budget: 4, None: 3, fail:push: 1 |
 | oracle | 408 | safety:robot_table_force: 340, fail:hold: 27, None: 17, fail:grasp_fail_budget: 14, fail:no_contact_budget: 4, fail:close: 3, fail:miss_budget: 3 |
 | sgbm | 25 | safety:robot_table_force: 17, fail:push_verify_failed: 4, None: 3, fail:hold: 1 |
+| sgbm_retrained | 15 | safety:robot_table_force: 8, fail:push_verify_failed: 4, None: 3 |
 | oracle_monrule | 0 |  |
 | oracle_monnone | 0 |  |
 | open_loop | 71 | fail:hold: 71 |
@@ -169,6 +173,7 @@ Paired against `empty` (same shape, thickness, seed): only empty / only scenario
 | sgbm/rule/rule | 480 | 459/480 = 95.6% [93.4, 97.1] | 117/120 = 97.5% [92.9, 99.1] | 118/120 = 98.3% [94.1, 99.5] | 106/120 = 88.3% [81.4, 92.9] | 118/120 = 98.3% [94.1, 99.5] | 222/240 = 92.5% [88.5, 95.2] | 237/240 = 98.8% [96.4, 99.6] | 20 / 2 / 0.000 |
 | sgbm/vlm/learned | 480 | 446/480 = 92.9% [90.3, 94.9] | 113/120 = 94.2% [88.4, 97.1] | 111/120 = 92.5% [86.4, 96.0] | 107/120 = 89.2% [82.3, 93.6] | 115/120 = 95.8% [90.6, 98.2] | 212/240 = 88.3% [83.7, 91.8] | 234/240 = 97.5% [94.7, 98.8] | 33 / 2 / 0.000 |
 | sgbm/vlm/rule | 480 | 449/480 = 93.5% [91.0, 95.4] | 113/120 = 94.2% [88.4, 97.1] | 114/120 = 95.0% [89.5, 97.7] | 106/120 = 88.3% [81.4, 92.9] | 116/120 = 96.7% [91.7, 98.7] | 212/240 = 88.3% [83.7, 91.8] | 237/240 = 98.8% [96.4, 99.6] | 30 / 2 / 0.000 |
+| sgbm/grip/retrained | 480 | 464/480 = 96.7% [94.7, 97.9] | 117/120 = 97.5% [92.9, 99.1] | 118/120 = 98.3% [94.1, 99.5] | 110/120 = 91.7% [85.3, 95.4] | 119/120 = 99.2% [95.4, 99.9] | 224/240 = 93.3% [89.4, 95.9] | 240/240 = 100.0% [98.4, 100.0] | 16 / 3 / 0.004 |
 
 Paired contrasts (same episodes; only A / only B / exact McNemar p). Planner effect = same perception and monitor; perception effect = same planner and monitor.
 
@@ -188,6 +193,9 @@ Paired contrasts (same episodes; only A / only B / exact McNemar p). Planner eff
 | sgbm/vlm/rule vs sgbm/grip/rule | 480 | 449/480 = 93.5% [91.0, 95.4] | 463/480 = 96.5% [94.4, 97.8] | 5 / 19 / 0.007 |
 | sgbm/vlm/rule vs sgbm/rule/rule | 480 | 449/480 = 93.5% [91.0, 95.4] | 459/480 = 95.6% [93.4, 97.1] | 3 / 13 / 0.021 |
 | sgbm/grip/rule vs sgbm/grip/learned | 480 | 463/480 = 96.5% [94.4, 97.8] | 450/480 = 93.8% [91.2, 95.6] | 13 / 0 / 0.000 |
+| sgbm/grip/retrained vs sgbm/grip/learned | 480 | 464/480 = 96.7% [94.7, 97.9] | 450/480 = 93.8% [91.2, 95.6] | 14 / 0 / 0.000 |
+| sgbm/grip/retrained vs sgbm/grip/rule | 480 | 464/480 = 96.7% [94.7, 97.9] | 463/480 = 96.5% [94.4, 97.8] | 1 / 0 / 1.000 |
+| sgbm/grip/retrained vs noisy_depth/grip/learned (reference) | 480 | 464/480 = 96.7% [94.7, 97.9] | 477/480 = 99.4% [98.2, 99.8] | 3 / 16 / 0.004 |
 | ffs/grip/learned vs noisy_depth/grip/learned (reference) | 480 | 331/480 = 69.0% [64.7, 72.9] | 477/480 = 99.4% [98.2, 99.8] | 2 / 148 / 0.000 |
 | sgbm/grip/learned vs noisy_depth/grip/learned (reference) | 480 | 450/480 = 93.8% [91.2, 95.6] | 477/480 = 99.4% [98.2, 99.8] | 3 / 30 / 0.000 |
 | sgbm/grip/learned vs ffs/grip/learned | 480 | 450/480 = 93.8% [91.2, 95.6] | 331/480 = 69.0% [64.7, 72.9] | 123 / 4 / 0.000 |

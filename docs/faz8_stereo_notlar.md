@@ -32,3 +32,16 @@ Betikler: `tools/run_faz8_stereo_full.sh`, `tools/run_faz8_stereo_rulemon.sh`. T
 - Planlayıcılı koşularda strateji farkı planlayıcı etkisiyle karışık (madde 4). Temiz bir karşılaştırma için planlayıcının `grip_20`'yi de seçenek olarak içermesi gerekir.
 - Öğrenilmiş izleyici FFS/SGBM verisiyle yeniden eğitilmedi.
 - DexDiff'in Surround ve Broad'u yaklaşıktır (`docs/faz8_dexdiff_notlar.md`).
+
+## Ek: öğrenilmiş izleyicinin SGBM verisiyle yeniden eğitilmesi
+
+Veri: `tools/collect_failure_dataset_sgbm.sh` (`collect_failures.py --perception sgbm`), orijinal bölmelerle aynı tohumlar ve bozulmalar (train 3×400, val 200, test_seen 200, test_unseen 200, `data/failure_sgbm/`, git dışı). Eğitim: `train_monitor.py --data data/failure_sgbm --out data/monitor/gru_sgbm.pt` (aynı GRU ayarları, en iyi epoch 6, val macro-F1 0,631). Çevrimdışı karşılaştırma: `results/faz8/monitor_sgbm/eval_{gru,gru_sgbm}.json`. Çevrimiçi testler: `tools/run_faz8_sgbm_retrained.sh`.
+
+| test | n | eski izleyici | SGBM'de yeniden eğitilmiş | kural izleyici |
+|---|---|---|---|---|
+| ana ızgara `sgbm` | 500 | 95,0 | 97,0 (14 / 6, p=0,115) | – |
+| stereo ızgarası `sgbm/grip` | 480 | 93,8 | 96,7 (14 / 0, p<0,001) | 96,5 |
+
+- Kazanç yanlış alarmların azalmasından geliyor: `robot_table_force` hataları 22 → 8 (stereo ızgarası), `miss` alarmı 64 → 23, `grasp_fail` 17 → 3. Yeni izleyici kural izleyiciden ayırt edilemiyor (1 / 0, p=1,0). SGBM hâlâ gürültülü derinliğin altında (96,7 vs 99,4, p=0,004), kalan fark algıdan.
+- Çevrimdışı ölçümde eski izleyici SGBM verisinde zaten düşük yanlış alarm veriyordu (test_seen 0,07, yeni 0,06; F1 eski 0,858, yeni 0,714), buna rağmen çevrimiçi alarmlar belirgin fazlaydı. Olası neden: veri `adaptive` itme modunda ve kontrollü bozulmayla toplandı, çevrimiçi koşu `grip_20` modunda (hipotez, test edilmedi).
+- Tek eğitim tohumu, FFS için yeniden eğitim yapılmadı.
