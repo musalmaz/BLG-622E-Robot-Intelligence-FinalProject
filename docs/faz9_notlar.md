@@ -2,6 +2,8 @@
 
 Yol haritası: `docs/faz9_yol_haritasi.md`.
 
+**Canlı izleme:** `python run_skills_live.py --scene <sahne>` (ekran gerekir). Her bölümde MuJoCo penceresi açılır. Terminale şunlar yazılır: ölçülen sahne özellikleri, her becerinin uygulanabilir olup olmadığı (değilse sağlanmayan koşullar), seçilen beceri, aşama geçişleri ve sonuç. Hiçbir beceri uygulanamıyorsa sahne `--hold` saniye hareketsiz gösterilir. Tuşlar: SPACE duraklat/devam, N sonraki bölüm, ESC çık. Seçenekler: `--perception oracle|noisy_depth|sgbm|ffs`, `--skill auto|direct_pinch|edge_slide`, `--camera free|frontview|stereo_left|stereo_top_left`, `--speed`. Ekransız: `tools/preview_skill_scenes.py` (PNG).
+
 ## 9.0 Altyapı: beceri arayüzü
 
 **Ne yapıldı:** Faz 0–8 sistemi (kenara kaydırma, C) davranışı değiştirilmeden bir beceri arayüzünün arkasına taşındı. Yeni beceriler (A, B, D) aynı arayüzle eklenecek.
