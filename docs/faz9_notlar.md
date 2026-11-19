@@ -38,4 +38,34 @@ Beceri yolu (`eval_skills.py --skill edge_slide`, sahne ölçümü açık), Faz 
 
 **Sınırlar:** regresyon 40 bölümle sınırlı ve yalnızca SGBM ile kural izleyici yapılandırmasında (nihai sistem) koşuldu. Öğrenilmiş izleyici ve diğer algı modları için arayüz aynı kodu kullanıyor (`ClosedLoopFSM`, `make_monitor`), ama bölüm bölüm karşılaştırılmadı.
 
-**Sıradaki (9.1, 9.3):** silindir (kalem/pipet), kenarı yüksek tabak, kalemlik ve çekmece sahneleri; A becerisi ve h_min / l_c kalibrasyonu.
+## 9.1 Sahneler
+
+Formülasyon §4'teki beş sahne kuruldu (`thinobj/env/scenarios.py`, `SKILL_SCENES`). Her sahnenin config değişiklikleri, beklenen becerisi ve varsayılan kalınlıkları tanımlı. `thickness_mm` şekle göre anlam taşır: kutu/disk için kalınlık, kalem için çap, tabak için taban kalınlığı.
+
+| sahne | nesne / düzenek | beklenen beceri | h_e (erişilebilir kenar yüksekliği) |
+|---|---|---|---|
+| `flat_table` | kitap veya disk, açık masa (Faz 8 sahnesi, değişmedi) | C kenara kaydırma | kalınlık (2–10 mm) |
+| `pen_table` | yatık kalem/pipet: silindir, çap 6–10 mm, uzunluk 14 cm × ölçek | A doğrudan sıkıştırma | çap |
+| `plate_table` | kenarı yüksek tabak: 3 mm taban diski (yarıçap 7,5 cm × ölçek) ve 16 parçalı halka kenar | A doğrudan sıkıştırma (kenardan) | kenar yüksekliği 15–25 mm |
+| `pen_holder` | dik kalem, 16 parçalı kalemlikte (iç yarıçap 22 mm, yükseklik 9 cm) | B eksen boyunca çıkarma | tutucunun üstünde kalan kısım 25–59 mm |
+| `card_drawer` | kitap/kart, 4 duvarlı çekmecede (6 cm yüksek, her duvar nesnenin çevrel yarıçapından 1–4 cm uzakta) | D duvara yaslama | kalınlık; serbest kenar yok |
+
+**Uygulama:**
+- Nesneler (`thinobj/env/objects.py`) robosuite `CompositeObject` olarak kuruldu: tek gövde ve serbest eklem. Böylece yerleştirme, `cube_body_id` ve nesne maskesi kutudaki gibi çalışıyor.
+- Kalemlik ve çekmece, Faz 8 duvarları gibi statik kutular (`_add_walls` / `_place_walls`). Her bölümde nesne konumuna göre yerleştiriliyor.
+- Eski sahnelerin rastgele sayı sırası değişmedi. Kısa regresyon (kutu/disk × 2/10 mm, 4 bölüm) Faz 8 sonuçlarıyla adım adım aynı.
+- **Başarı ölçütü** genelleştirildi: kalem ve tabakta nesnenin en alt noktası çarpışma geometrilerinden hesaplanıyor (`body_bottom_z`), ölçüt aynı (4 cm yukarıda, 2 s). Kalemlikte referans masanın değil **tutucu kenarının** üstü: kalem tamamen çıkıp kenarın 4 cm üstüne çıkmalı.
+
+**Bulunan ve düzeltilen fiziksel sorunlar:**
+- **Yuvarlanan kalem:** varsayılan temas modelinde (condim 3) yuvarlanma sürtünmesi yok. Yuvarlak kalem reset sonrası 2 s'de 4–8 mm yuvarlanıyordu. Kaleme condim 6 ve yuvarlanma sürtünmesi 2e-3 verildi. Kayma artık 0,5 mm, kutu ile aynı ve yalnızca yerleşmeden kaynaklanıyor. Gerçek kalemlerin çoğu da bu yüzden altıgen.
+- **Kalemlikteki eğim:** kalem önce rastgele eğimle konuyordu. Hangi açıyla başlarsa başlasın ~21°'ye düşüp 12 mm kayıyordu, çünkü dayanma noktası kalemin ucu değil tutucunun kenarı. Kalem artık doğrudan denge eğimine konuyor: tan θ = (2(r_i − r) − 0,5 mm) / H, azimut rastgele. Yerleşme kayması 0,6–0,7 mm. Bir durumda (8 mm kalem, tohum 1) kalemin tabanı 16-genin köşesine 3,7 mm kayıp duruyor.
+
+**Doğrulama:** `tools/preview_skill_scenes.py` her sahneyi kurup 2–3 s bekletiyor; kaymayı, son hızı ve yüksekliği raporluyor, görüntüleri `results/faz9/scenes/contact_sheet.png` dosyasına yazıyor. `tests/test_skill_scenes.py` beş sahnede şunları kontrol ediyor: yerleşme, h_e, kalemliğin halka sayısı ve kalemin içeride kalması, çekmece duvarlarının nesneyi dört yandan çevirmesi, kalemliğin kalemsiz kurulamaması. Testler: 53 geçiyor.
+
+**Sınırlar ve 9.2'ye kalanlar:**
+- Algı yeni şekilleri henüz tanımıyor. `oracle_state` ve stereo tahmincisi yalnızca kutu/disk biliyor. `SceneFeatures` kalem, tabak ve düzenekler için 9.2'de doldurulacak (kesit tipi, ana eksen, kalemlik ve çekmece duvarları, kenar engeli).
+- Kalemlik ve çekmece duvarları dokusuz. Stereo eşleştirme için dokuya 9.2'de bakılacak.
+- Kalem çapı 6–10 mm. Pipet gibi ince ve hafif nesneler aynı modelle, daha küçük çap ve kütleyle kurulabilir ama ayrıca denenmedi.
+- Kalemlikte eğim her zaman denge eğimi (~20–22°). Dik duran kalem fiziksel olarak kararsız olduğu için yok.
+
+**Sıradaki (9.2, 9.3):** yeni sahneler için algı özellikleri; A becerisi ve h_min / l_c kalibrasyonu.

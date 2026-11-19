@@ -49,7 +49,7 @@ Toplam kabaca 3–4 hafta, D zorlanırsa bir hafta daha. Önerilen sıra: 9.0 �
 ## Durum
 
 - [x] 9.0 Altyapı (ayrıntı: `docs/faz9_notlar.md`)
-- [ ] 9.1 Sahneler
+- [x] 9.1 Sahneler (`docs/faz9_notlar.md`)
 - [ ] 9.2 Algı özellikleri
 - [ ] 9.3 A: Doğrudan sıkıştırma ve h_min / l_c kalibrasyonu
 - [ ] 9.4 B: Eksen boyunca çıkarma

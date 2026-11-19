@@ -77,7 +77,17 @@ class ThinCfg:
     surround_half_width: float = 0.075   # yan duvarlarin nesne merkezine yatay uzakligi (en az cevrel yaricap + 1,5 cm)
     surround_front_margin: float = 0.03  # yan duvarlar masa kenarindan bu kadar once biter (parmaklar girebilsin)
     broad_pusher_y_min: float = 0.14   # broad: pusher start y lower bound (m); below ~0.13 the elbow joint saturates (no contact, fail:push)
-    broad_band: float = 0.02           # broad: width of the centre-to-edge distance band (m), placed at the farthest reachable end
+    broad_band: float = 0.02
+    # Phase 9.1: skill scenes (docs/faz9_yol_haritasi.md). shape=pen: thickness_mm is the diameter; shape=plate: the base thickness
+    pen_half_len: float = 0.070        # pen half length (m), scaled by the size scale
+    plate_radius: float = 0.075        # plate radius (m), scaled
+    plate_rim_height: list = field(default_factory=lambda: [0.015, 0.025])   # rim top above the plate bottom (m) = reachable edge h_e
+    plate_rim_thick: float = 0.003
+    holder_inner_radius: float = 0.022  # scenario=holder: pen holder (ring of boxes), inner radius (m)
+    holder_height: float = 0.09         # holder rim above the table (m): a 14 cm pen sticks out ~5 cm
+    holder_wall: float = 0.004
+    drawer_wall_height: float = 0.06    # scenario=drawer: 4 walls; >= L sin(theta*) + delta for the wall lean (formulation §2.D)
+    drawer_gap: list = field(default_factory=lambda: [0.01, 0.04])  # object circumradius to each wall's inner face (m)           # broad: width of the centre-to-edge distance band (m), placed at the farthest reachable end
 
 
 @dataclass
