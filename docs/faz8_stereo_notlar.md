@@ -45,3 +45,16 @@ Veri: `tools/collect_failure_dataset_sgbm.sh` (`collect_failures.py --perception
 - Kazanç yanlış alarmların azalmasından geliyor: `robot_table_force` hataları 22 → 8 (stereo ızgarası), `miss` alarmı 64 → 23, `grasp_fail` 17 → 3. Yeni izleyici kural izleyiciden ayırt edilemiyor (1 / 0, p=1,0). SGBM hâlâ gürültülü derinliğin altında (96,7 vs 99,4, p=0,004), kalan fark algıdan.
 - Çevrimdışı ölçümde eski izleyici SGBM verisinde zaten düşük yanlış alarm veriyordu (test_seen 0,07, yeni 0,06; F1 eski 0,858, yeni 0,714), buna rağmen çevrimiçi alarmlar belirgin fazlaydı. Olası neden: veri `adaptive` itme modunda ve kontrollü bozulmayla toplandı, çevrimiçi koşu `grip_20` modunda (hipotez, test edilmedi).
 - Tek eğitim tohumu, FFS için yeniden eğitim yapılmadı.
+
+## Ek: SGBM'de eğitilmiş izleyicinin FFS'e aktarımı
+
+`tools/run_faz8_ffs_sgbmmonitor.sh`: stereo ızgarası (4 senaryo × 2/5/10 mm × kutu/disk × 20 = 480 bölüm), FFS algı, `grip_20`, izleyici `data/monitor/gru_sgbm.pt` (FFS verisi hiç görülmedi, FFS verisiyle yeniden eğitim yapılmadı).
+
+| izleyici (FFS, `grip_20`) | başarı | eşleştirilmiş |
+|---|---|---|
+| gürültülü derinlikte eğitilmiş (eski) | 69,0 | – |
+| SGBM'de eğitilmiş | **96,9** | eskiye karşı 135 / 1, p<0,001 |
+| kural | 96,7 | SGBM-eğitilmişe karşı 3 / 2, p=1,0 |
+| gürültülü derinlik, referans | 99,4 | SGBM-eğitilmişe karşı 3 / 15, p=0,008 |
+
+Alarmlı bölüm 180 → 41 (kural izleyicide 35); `robot_table_force` hataları 139 → 10; `miss` 270 → 15, `grasp_fail` 265 → 28. Yani yanlış alarmlar gürültülü derinlik sinyaline özgü eğitimden geliyordu, herhangi bir gerçek stereo sinyaliyle eğitilmiş izleyici FFS'e de aktarılıyor. FFS algısının kendisi referansın altında (96,9 vs 99,4). Tek eğitim tohumu.

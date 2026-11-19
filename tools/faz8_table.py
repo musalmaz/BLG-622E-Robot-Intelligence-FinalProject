@@ -183,6 +183,9 @@ def stereo_section():
     d = rows_of(ROOT / "stereo" / "sgbm_grip_retrained", "")
     if d:
         conds["sgbm/grip/retrained"] = d
+    d = rows_of(ROOT / "stereo" / "ffs_grip_sgbmmon", "")
+    if d:
+        conds["ffs/grip/sgbm-monitor"] = d
     ref = "noisy_depth/grip/learned (reference)"
     ok = lambda d: {k: r["success"] for k, r in d.items()}
     out = ["", "## Stereo perception (FFS, SGBM) x planner x monitor, DexDiff-like scenarios (20 episodes per cell; condition = perception/planner/monitor; grip = no planner, grip_20)", "",
@@ -200,7 +203,8 @@ def stereo_section():
         for mon in ("learned", "rule"):
             pairs += [(f"{per}/rule/{mon}", f"{per}/grip/{mon}"), (f"{per}/vlm/{mon}", f"{per}/grip/{mon}"), (f"{per}/vlm/{mon}", f"{per}/rule/{mon}")]
         pairs += [(f"{per}/grip/rule", f"{per}/grip/learned")]              # monitor effect
-    pairs += [("sgbm/grip/retrained", "sgbm/grip/learned"), ("sgbm/grip/retrained", "sgbm/grip/rule"), ("sgbm/grip/retrained", ref),
+    pairs += [("ffs/grip/sgbm-monitor", "ffs/grip/learned"), ("ffs/grip/sgbm-monitor", "ffs/grip/rule"), ("ffs/grip/sgbm-monitor", ref),
+              ("sgbm/grip/retrained", "sgbm/grip/learned"), ("sgbm/grip/retrained", "sgbm/grip/rule"), ("sgbm/grip/retrained", ref),
               ("ffs/grip/learned", ref), ("sgbm/grip/learned", ref), ("sgbm/grip/learned", "ffs/grip/learned"),
               ("ffs/rule/learned", ref), ("sgbm/rule/learned", ref)]
     for a, b in pairs:

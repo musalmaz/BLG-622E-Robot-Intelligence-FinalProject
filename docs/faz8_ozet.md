@@ -107,6 +107,8 @@ Veri: orijinal hata veri setiyle aynı bölmeler, tohumlar ve bozulmalar, algı 
 | ana ızgara `sgbm` | 500 | 95,0 | 97,0 (p=0,115) | – |
 | stereo ızgarası `sgbm/grip` | 480 | 93,8 | 96,7 (p<0,001) | 96,5 |
 
+**FFS'e aktarım:** SGBM'de eğitilmiş izleyici FFS'te (stereo ızgarası, `grip_20`, n=480, FFS verisi hiç görülmedi) **96,9** verdi: eski izleyiciye (69,0) karşı 135 / 1 (p<0,001), kural izleyiciye (96,7) karşı 3 / 2 (p=1,0), gürültülü derinlik referansına (99,4) karşı 3 / 15 (p=0,008). Alarmlı bölüm 180 → 41, `robot_table_force` hataları 139 → 10. Yani yanlış alarm sorunu gürültülü derinlik sinyaline özel eğitimdendi, herhangi bir gerçek stereo sinyaliyle eğitilmiş izleyici FFS'e de aktarılıyor.
+
 Kazanç yanlış alarmdan: `robot_table_force` hataları 22 → 8, `miss` alarmı 64 → 23, `grasp_fail` 17 → 3 (stereo ızgarası). Kalan fark gürültülü derinliğe karşı (99,4) algıdan. Çevrimdışı/çevrimiçi çelişkinin olası nedeni: hata verisi `adaptive` itme modunda ve kontrollü bozulmayla, test `grip_20` modunda toplandı (test edilmedi). Tek eğitim tohumu, FFS için yeniden eğitim yapılmadı.
 
 ## 6. Her testin kaç kez koşulduğu (özet)
@@ -119,7 +121,8 @@ Kazanç yanlış alarmdan: `robot_table_force` hataları 22 → 8, `miss` alarm�
 | §5 stereo + planlayıcı + izleyici | 12 | 480 | 5760 |
 | §5 ek: SGBM, yeniden eğitilmiş izleyici | 1 (stereo ızgarası) | 480 | 480 |
 | §2 ek: SGBM, yeniden eğitilmiş izleyici | 1 (ana ızgara) | 500 | 500 |
-| **geçerli toplam** | | | **21 740** |
+| §5 ek: FFS, SGBM'de eğitilmiş izleyici | 1 (stereo ızgarası) | 480 | 480 |
+| **geçerli toplam** | | | **22 220** |
 | geçersiz, saklı: hatalı `planner_nogeom` | 1 | 500 | 500 |
 | geçersiz, saklı: eski Broad bandı | 5 | 300 | 1500 |
 
@@ -130,9 +133,9 @@ Her bölüm bir kez koşuldu (aynı tohumlarla koşullar arası eşleştirme var
 1. **Geri besleme (itme sonrası yeniden ölçme/doğrulama) en büyük katkı:** açık çevrim 85,8 → doğrulamalı/kurtarmasız 95,0 → tam 98,6 (ana ızgara); DexDiff senaryolarında 88,8 → 96,9 → 98,0.
 2. **Hedefin ölçülmesi katkı yapıyor:** `grip_20` sabit 14 mm'den iyi (açık çevrimde +10, doğrulamalıda +6 puan, DexDiff senaryolarında).
 3. **Kurtarma küçük ama gerçek katkı:** özellikle 3 mm ve kutuda; senaryolarda tek başına anlamlı değil (p=0,064 birleşik).
-4. **Öğrenilmiş izleyici torka bağımlı** (62,4'e düşüş, inferans-anı maskelemesi, yeniden eğitim yok) ve **gürültülü derinlik dışı algıda yanlış alarm veriyor** (oracle %18,4, FFS 69,0, SGBM 93,8). SGBM verisiyle yeniden eğitim SGBM'i 96,7'ye çıkardı (kural izleyiciyle aynı), FFS için denenmedi. Kural izleyici her algıda sorunsuz, öğrenilmiş izleyiciyle aynı başarı (98,4 vs 98,6).
+4. **Öğrenilmiş izleyici torka bağımlı** (62,4'e düşüş, inferans-anı maskelemesi, yeniden eğitim yok) ve **gürültülü derinlik dışı algıda yanlış alarm veriyor** (oracle %18,4, FFS 69,0, SGBM 93,8). SGBM verisiyle yeniden eğitim SGBM'i 96,7'ye çıkardı (kural izleyiciyle aynı), aynı izleyici FFS'e de aktarıldı (69,0 → 96,9). Kural izleyici her algıda sorunsuz, öğrenilmiş izleyiciyle aynı başarı (98,4 vs 98,6).
 5. **İki kameralı algı bu kurulumda gürültülü derinliği geçmiyor** (yalnızca sonuç değil, gerçekçilik farkı). Planlayıcı (kural ve VLM) `grip_20`'ye bir şey katmıyor, VLM hep `mid` seçiyor.
 6. **Duvarlı senaryolar sistemi zorlamıyor** (stratejimiz kenara itme; duvar üstünden geçiyor). Broad gerçek uzak kenar değil.
 
 ## 8. Yapılmayanlar
-Boyut/sürtünme/kütle/kamera genellemesi, FFS verisiyle izleyici yeniden eğitimi (SGBM için yapıldı), duvara it ve kaldır stratejisi, ACT/diffusion policy baseline'ı, tohumlar arası tekrar.
+Boyut/sürtünme/kütle/kamera genellemesi, FFS verisiyle ayrı izleyici eğitimi (SGBM'de eğitilmiş izleyici FFS'e aktarıldı), duvara it ve kaldır stratejisi, ACT/diffusion policy baseline'ı, tohumlar arası tekrar.
