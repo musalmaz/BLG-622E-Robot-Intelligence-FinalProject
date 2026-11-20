@@ -5,6 +5,8 @@ import argparse, json, os
 os.environ.setdefault("MUJOCO_GL", "egl")
 from pathlib import Path
 
+import numpy as np
+
 from thinobj.config import load_config
 from thinobj.env.pools import override as pool_override
 from thinobj.env.scenarios import SKILL_SCENES, scene_override, override as scenario_override
@@ -29,12 +31,18 @@ p.add_argument("--n", type=int, default=20)
 p.add_argument("--seed0", type=int, default=900000)
 p.add_argument("--max-new", type=int, default=15)
 p.add_argument("--max-steps", type=int, default=2400)
+p.add_argument("--perturb-grasp", type=float, default=0.0,
+               help="9.6: first-attempt grasp-point error (mm), horizontal, random direction per episode (seeded); 0 = none")
+p.add_argument("--perturb-grasp-z", type=float, default=0.0, help="9.6: first-attempt vertical grasp error (mm), random sign per episode")
 p.add_argument("--out-dir", default="results/faz9")
 a = p.parse_args()
 
 skills = make_skills()
 assert a.skill == "auto" or a.skill in skills, f"unknown skill {a.skill!r}; registered: {sorted(skills)}"
-path = Path(a.out_dir) / (f"skill_{a.skill}_{a.perception}.jsonl" if a.scene is None else f"{a.scene}_{a.skill}_{a.perception}.jsonl")
+tag = (f"skill_{a.skill}_{a.perception}" if a.scene is None else f"{a.scene}_{a.skill}_{a.perception}") \
+    + (f"_pg{a.perturb_grasp:g}" + (f"z{a.perturb_grasp_z:g}" if a.perturb_grasp_z else "") + ("_norec" if a.no_recovery else "")
+       if (a.perturb_grasp or a.perturb_grasp_z) else "")   # earlier runs keep their names
+path = Path(a.out_dir) / f"{tag}.jsonl"
 path.parent.mkdir(parents=True, exist_ok=True)
 done = set()
 if path.exists():
@@ -63,7 +71,13 @@ for shape in a.shapes:
                                              f"ablation.monitor={a.monitor}", f"ablation.recovery_on={str(not a.no_recovery).lower()}"])
                 env_cache[(shape, th)] = (cfg, make_env(cfg))
             cfg, env = env_cache[(shape, th)]
-            r = run_skill_episode(env, cfg, skills, seed, a.skill, a.max_steps, probe=not a.no_probe)
+            off = None
+            if a.perturb_grasp or a.perturb_grasp_z:
+                prng = np.random.default_rng([seed, 96])
+                ang = prng.uniform(-np.pi, np.pi)
+                zs = prng.choice([-1.0, 1.0])
+                off = [a.perturb_grasp * 1e-3 * np.cos(ang), a.perturb_grasp * 1e-3 * np.sin(ang), zs * a.perturb_grasp_z * 1e-3]
+            r = run_skill_episode(env, cfg, skills, seed, a.skill, a.max_steps, probe=not a.no_probe, grasp_offset=off)
             row = dict(shape=shape, thickness_mm=th, scene=a.scene, **r)
             with open(path, "a") as f:
                 f.write(json.dumps(row) + "\n")

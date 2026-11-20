@@ -1,13 +1,15 @@
 """Phase 9: one episode = probe the scene -> applicability of every skill -> select -> run the selected skill (closed loop)."""
 from __future__ import annotations
 
+import numpy as np
+
 from ..control.arm import ArmController
 from ..control.fsm import Ctx, StrategyFSM
 from ..control.recovery import ClosedLoopFSM, make_monitor
 from . import applicable_skills, probe_features, select_priority
 
 
-def prepare_skill_episode(env, cfg, skills: dict, seed: int, skill: str = "auto", probe: bool = True):
+def prepare_skill_episode(env, cfg, skills: dict, seed: int, skill: str = "auto", probe: bool = True, grasp_offset=None):
     """Reset, probe the scene, select. Returns (ctx, fsm, row): fsm is None when no skill applies (row result `infeasible`)."""
     env.reseed(seed)
     obs = env.reset()
@@ -26,8 +28,13 @@ def prepare_skill_episode(env, cfg, skills: dict, seed: int, skill: str = "auto"
         return ctx, None, dict(row, success=False, result="infeasible", steps=0, log=[])
     sk = skills[chosen]
     sk.configure(cfg, feats)
+    if grasp_offset is not None:
+        ctx.grasp_offset = np.asarray(grasp_offset, float)    # 9.6: deliberate first-attempt grasp error
     if cfg.ablation.recovery_on and sk.recovery is not None:
         fsm = ClosedLoopFSM(ctx, sk.phases(), monitor, spec=sk.recovery)
+    elif cfg.ablation.recovery_on:                           # Phase 9 skills: rule monitor + re-measure / re-select / restart (9.6)
+        from .closed_loop import SkillLoop
+        fsm = SkillLoop(ctx, skills, chosen, max_retries=cfg.recovery.max_per_type, monitor=cfg.ablation.monitor != "none", seed=seed)
     else:
         fsm = StrategyFSM(ctx, sk.phases())
     return ctx, fsm, row
@@ -38,10 +45,11 @@ def finish_row(env, ctx, fsm, row, steps):
     return dict(row, success=bool(env._check_success()), result=fsm.result, steps=steps, log=getattr(fsm, "log", []), info=info)
 
 
-def run_skill_episode(env, cfg, skills: dict, seed: int, skill: str = "auto", max_steps: int = 2400, probe: bool = True) -> dict:
+def run_skill_episode(env, cfg, skills: dict, seed: int, skill: str = "auto", max_steps: int = 2400, probe: bool = True,
+                      grasp_offset=None) -> dict:
     """`skill`: a registered skill name (run it whatever the applicability says, the regression / scene x skill matrix mode) or
     `auto` (fixed-priority selector; no applicable skill -> the episode is reported as `infeasible` without moving the arm)."""
-    ctx, fsm, row = prepare_skill_episode(env, cfg, skills, seed, skill, probe)
+    ctx, fsm, row = prepare_skill_episode(env, cfg, skills, seed, skill, probe, grasp_offset)
     if fsm is None:
         return row
     steps = 0

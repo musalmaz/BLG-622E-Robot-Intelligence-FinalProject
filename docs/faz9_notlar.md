@@ -298,4 +298,85 @@ Kullanıcı isteği: tabak `data/service_plate.jpg`'deki gibi olmalı ve yandan 
 - **Kapalı çevrim yok:** `miss` ya da `slipped` olunca yeniden deneme yapılmıyor (9.6).
 - **Tohum seti:** doğrulama tohumları ilk denemedeki 900000–900003'ten farklı. Düzeltmeler bu doğrulama koşusunun sonuçlarına bakılarak yapıldı; temiz bir tutma (holdout) testi değil.
 
-**Sıradaki:** 9.5 (D, duvara yaslama; önce fizibilite denemesi).
+## 9.5 D: Duvara yaslama, fizibilite denemesi (sonuç: bu kurulumda olumsuz)
+
+Yol haritası D için önce bir fizibilite denemesi öngörüyordu: ince rijit nesne MuJoCo'da Panda ile duvara karşı döndürülebiliyor mu? Simülasyon pozu kullanıldı. Nesne kenarları duvarlara hizalı (yaw 0). Çekmece x yönünde genişletildi (`drawer_gap_x`, iç genişlik ~25 cm), böylece el gövdesi duvarlar arasına sığıyor.
+
+**Deneme 1: yakın kenardan açılı itme** (`tools/faz9_wall_lean_feasibility.py`)
+- Parmak ucu masa seviyesinde nesnenin robota yakın kenarına değiyor ve nesneyi arka duvara kadar itiyor.
+- Sonra duvara doğru ve φ açısıyla yukarı devam ediyor. Amaç, yakın kenarın sürtünmeyle kalkması ve uzak alt kenarın duvar–masa köşesinde mafsal olması.
+- Izgara: t ∈ {2, 5} mm, φ ∈ {20, 35, 50}°, uç yüksekliği ∈ {0,5, 1,5} mm, 2 tohum (24 deneme). 6 cm duvar.
+- **En büyük eğim 0,4°**, hiçbir denemede nesne yaslanmadı. Parmak 2–5 mm'lik yan yüzün üstünden kayıp geçiyor. İnce nesnede itme kuvvetinin çizgisi uzak temas noktasından geçtiği için tork oluşmuyor.
+
+**Deneme 2: duvar tarafından bastırıp sürükleme** (`tools/faz9_wall_lean_feasibility2.py`)
+- Nesne duvara dayalı. Parmak üst yüzeye duvar kenarından 4–10 mm içeride 2–6 mm bastırıp duvara doğru sürüklüyor.
+- Fikir: sürtünme kuvveti uzak alt köşenin t kadar üstünde etki eder ve yakın ucu kaldıran bir tork üretir. 30 g, 2 mm'lik nesne için ~6 N itme gerekiyor.
+- **6 cm duvar:** parmak nesneye hiç değemedi (16 denemenin 16'sında temas kuvveti ≈ 0). Panda el gövdesi parmak uçlarının ~4 cm üstünde başlıyor ve 6,3 cm kalın. 6 cm'lik duvarda el, duvar üstüne çarpmadan parmak ucunu duvarın ~3 cm yakınına, masa seviyesine indiremiyor. Duvara dayalı uç bu yüzden erişilemez.
+- **3 cm duvar** (el duvar üstünden geçebiliyor; 24 deneme): 5 mm nesnede temas var (6–14 N bastırma, 2–5 N itme), ama **eğim en fazla 0,8°**. 2 mm nesnede yine temas yok.
+
+**Sonuç:** formülasyondaki D (duvara it, döndürüp yasla, kavra) bu kurulumda (Panda paralel gripper, 2–5 mm rijit nesne, MuJoCo) basit itme primitifleriyle çalışmadı. Toplam 64 denemede en büyük eğim 0,8°. Nedenler:
+
+1. **Geometri:** derin bir çekmecede (6 cm) el gövdesi parmak ucunun duvar–taban köşesine ulaşmasını engelliyor. Alçak duvarda ise kararlı yaslanma aralığı dar: L = 8,4 cm, 3 cm duvar için θ yaklaşık 37–45° arası.
+2. **Mekanik:** 2–5 mm'lik rijit nesnede kenardan ya da üstten uygulanan itme, döndürmeye yetecek torku üretmiyor. Moment kolu nesnenin kalınlığı kadar. Ya parmak kayıyor ya da nesne yalnızca öteleniyor.
+
+Formülasyonun dayandığı çalışmada (Zhou & Held) bu hareket pekiştirmeli öğrenmeyle öğrenilmiş bir politikayla ve daha kalın kutularla elde ediliyordu. Bu iki fark burada da belirleyici görünüyor. Denenmeyenler: öğrenilmiş politika, esnek nesne (kart bükülür), vantuz veya ince uçlu parmak, nesneyi önce dikleştirecek bir yardımcı düzenek (rampa).
+
+**Deneme 3: açık gripperla alttan kepçeleme** (kullanıcı önerisi; `tools/faz9_scoop_feasibility.py`)
+
+Fikir: nesne duvara dayalı. El açık ve aşağı doğru β açısıyla eğik; parmaklar dikey düzlemde kapanıyor. Parmak masaya değene kadar inip duvara doğru kayıyor. Alt parmak ucu yakın kenarın altına kama gibi girmeli, duvar nesnenin kaçmasını önlemeli. Sonra kapat ve kaldır.
+
+- **Çekmecede** (β ∈ {25, 40, 55}°, açıklık 80 / 48 mm, 3 ve 6 cm duvar, düşük ve yüksek montaj; 48 deneme): **el çekmeceye inemedi.** Eğik elin gövdesi robota bakan ön duvarın üstüne çarpıyor (`robot_contact_force: wall_front|hand`). Çarpmadığı durumlarda da parmaklar masanın 3–8 cm üstünde takıldı.
+- **Tek duvar, ön duvar yok** (Faz 8 `basic` sahnesi, 3 cm arka duvar; mekanizmayı tek başına test etmek için; 24 deneme): el masaya iniyor, ama masaya ilk değen yer **parmağın gövdesi** (`finger1_collision`). O anda ped masanın 15–23 mm üstünde. Panda parmak gövdesi pedin altında kalın, eğik tutulunca parmak ucu masa seviyesine inemiyor ve 2–5 mm'lik kenarın altına giremiyor. **Hiçbir denemede nesne kalkmadı** (en büyük eğim 3°, kapanınca açıklık 1,3–1,7 mm, yani boşa kapandı). β = 25°'de ayrıca masa kuvveti sınırı aşıldı.
+
+Formülasyondaki "kepçeleme standart Panda parmaklarıyla kapsam dışı" notu böylece ölçümle doğrulandı. Bu hareket ancak parmak ucunda ince bir kama ya da tırnak (≤ 1–2 mm) olsaydı denenebilirdi. Bu bir uç efektör değişikliği.
+
+**Karar (kullanıcı): D kapsam dışı.** Çekmece sahnesi "uygulanamaz" olarak raporlanıyor ve seçicinin bunu doğru söyleyebildiğini gösteren örnek olarak kalıyor. Deneme 3 `--live` ile canlı izlenebiliyor (`tools/faz9_scoop_feasibility.py` başındaki örnek komut). Seçicide D yok; A, rim_lift, B ve C'nin hiçbiri uygulanamıyor ve bu doğru. `drawer_gap_x` ayarı eklendi (varsayılan boş, mevcut çekmece sahnesini değiştirmiyor).
+
+## 9.6 Yeni beceriler için kapalı çevrim
+
+**Yapı (`thinobj/skills/closed_loop.py`, `SkillLoop`):** A, rim_lift ve B için. C, Faz 6'nın `ClosedLoopFSM`'ini kullanmaya devam ediyor.
+
+- **Hata kaynakları:**
+  1. Becerinin kendi kontrolleri: bir aşama başarısız dönüyor (`miss`, `dropped`, `slipped`, `jammed`, `lift`, erişilemeyen yaklaşma, zaman aşımı).
+  2. **Kural izleyici** (`ablation.monitor = rule`): kaldırma, çekme ve tutma aşamalarında gripper açıklığı, kapanma anındaki değerin yarısının altına 5 adım üst üste düşerse `grasp_lost`. Yalnızca gözlenebilir sinyal kullanılıyor ve becerinin tutma sonundaki kontrolünden önce yakalıyor.
+- **Düzeltme:**
+  1. Gripper'ı aç, 8 cm yukarı çekil, nesnenin yerleşmesini bekle.
+  2. Sahneyi **yeniden ölç**.
+  3. Uygulanabilirliği yeniden kontrol edip **yeniden seç** (nesnenin durumu değiştiyse başka bir beceri ya da hiçbiri seçilebilir).
+  4. Seçilen beceriyi baştan başlat.
+- **Bütçe:** bölüm başına 2 yeniden deneme. Güvenlik durmaları sonlandırıcı. Hiçbir beceri uygulanamazsa bölüm `fail:<neden>_infeasible` ile biter.
+
+**Deney:** bu becerilerin kendi hata oranı çok düşük (A 60/60, rim_lift 39/40, B 38/40). Bu yüzden Faz 4/6'daki gibi **ilk denemenin kavrama noktasına kasıtlı yatay sapma** eklendi (`eval_skills.py --perturb-grasp`, yön her bölümde rastgele). Faz 6 varsayımıyla aynı şekilde hata geçici: yeniden deneme sapma olmadan, yeni ölçümle yapılıyor.
+
+Sapma büyüklüğü, kurtarmasız koşuda yaklaşık yarısı ya da daha fazlası başarısız olacak şekilde seçildi (tarama 980000+, `results/faz9/perturb_sweep/`):
+
+| sahne | denenen sapma (kurtarmasız başarı, 10 tohum) | seçilen |
+|---|---|---|
+| yatık kalem (A) | 30 mm 10/10, 40 mm 7/10, 50 mm 4/10 | 50 mm |
+| tabak (rim_lift) | 15 mm 7/10, 25 mm 5/10; dikey 3 mm 9/10, 5 mm 6/10 | 25 mm yatay |
+| kalemlik (B) | 15 mm 1/10, 25 ve 35 mm 0/10 | 15 mm |
+
+Tabakta dikey sapma seçilmedi: çoğunlukla masaya çarpıp güvenlik durmasıyla bitiyor ve döngüyü test etmiyor.
+
+**Sonuç** (simülasyon özellikleri, yeni tohumlar 990000–990029, aynı tohumlarla eşleştirilmiş; `tools/run_faz9_recovery.sh`, `results/faz9/recovery/`):
+
+| sahne | kurtarmasız | kapalı çevrim [%95 GA] | yalnızca kapalı / yalnızca kurtarmasız başarılı | McNemar p |
+|---|---|---|---|---|
+| yatık kalem (A, 50 mm) | 56,7 | **100** [88,6–100] | 13 / 0 | < 0,001 |
+| tabak (rim_lift, 25 mm) | 40,0 | **76,7** [59,1–88,2] | 11 / 0 | 0,001 |
+| kalemlik (B, 15 mm) | 40,0 | **96,7** [83,3–99,4] | 17 / 0 | < 0,001 |
+
+- **Tetikleyiciler:** kalemde 13 `miss` (ve 1 erişilemeyen yaklaşma), tabakta 15 `miss` ve 1 izleyici `grasp_lost`, kalemlikte 17 `miss` ve **4 izleyici `grasp_lost`**. İzleyicinin katkısı küçük; düzeltmelerin çoğunu becerinin kendi kavrama kontrolü başlatıyor.
+- **Yeniden deneme sayısı:** çoğu bölümde 1. İkinci yeniden deneme kalemde 1, kalemlikte 3 bölümde gerekti.
+- **Tabakta kalan hatalar:** 7 bölüm. 5'i `miss_infeasible`: ıskalayan parmak tabağı içeri itiyor, dudak masa kenarından 15 mm'den fazla uzaklaşıyor ve rim_lift artık uygulanamıyor (yeniden koşuyla doğrulandı: neden `lip_to_edge`). Tabağı kenara geri itecek hazırlık becerisi (E) bunları kurtarabilirdi. Diğer 2 hata güvenlik durması (masa kuvveti), iki koşulda da aynı.
+- **Okuma:** bu sonuçlar, enjekte edilen hataya karşı ölçülen kurtarmayı gösteriyor. Hata tekrarlansaydı (kalıcı kalibrasyon hatası gibi) aynı yeniden deneme yetmeyebilirdi. Faz 6 ile aynı sınır.
+
+**Testler:** `tests/test_skill_loop.py` (izleyici kuralı ve bütçe, simülatörsüz). Toplam 65 test geçiyor.
+
+**Sınırlar:**
+- Algı yerine simülasyon özellikleri kullanıldı (döngüyü algıdan ayırmak için). SGBM ile kapalı çevrim koşulmadı.
+- Sapma büyüklüğü sahne başına tek seviye.
+- Öğrenilmiş izleyici yok. Faz 8'de kural izleyici öğrenilmişle eşitti; burada eğitilmedi.
+- Yeniden seçim beceri değiştirebiliyor, ama bu deneylerde hiç değiştirmedi (hep aynı beceri ya da hiçbiri).
+
+**Sıradaki:** 9.7 (seçici: VLM, kural, lojistik regresyon, oracle).

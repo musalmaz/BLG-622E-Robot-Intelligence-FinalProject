@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 from robosuite.utils import transform_utils as T
 
-from .base import Applicability, GripperSpec, SceneFeatures, Skill
+from .base import Applicability, GripperSpec, SceneFeatures, Skill, grasp_offset
 from ..control import primitives as P
 from ..control.arm import R_DOWN
 from ..control.safety import contact_summary
@@ -52,6 +52,7 @@ def grasp_width(f: SceneFeatures) -> float:
 def approach(ctx):
     f = ctx.feat
     xy, phi = grasp_pose(f)
+    xy = xy + grasp_offset(ctx)[:2]                  # 9.6 perturbation (first attempt only; zero by default)
     ctx.R_grasp = T.euler2mat([0, 0, phi]) @ R_DOWN
     ctx.grasp_xy = xy
     c = ctx.cfg.control

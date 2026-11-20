@@ -169,6 +169,12 @@ def probe_features(ctx, seed: int = 0) -> SceneFeatures:
     return f
 
 
+def grasp_offset(ctx) -> np.ndarray:
+    """9.6: a deliberate grasp-point error (world, m) the evaluation injects on the first attempt (ctx.grasp_offset); zero otherwise."""
+    off = getattr(ctx, "grasp_offset", None)
+    return np.zeros(3) if off is None else np.asarray(off, float)
+
+
 @dataclass
 class Applicability:
     ok: bool

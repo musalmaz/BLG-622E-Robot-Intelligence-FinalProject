@@ -53,7 +53,7 @@ Toplam kabaca 3–4 hafta, D zorlanırsa bir hafta daha. Önerilen sıra: 9.0 �
 - [x] 9.2 Algı özellikleri (tepe stereo çifti, sınıflandırma ve kenar engeli 1140/1140)
 - [x] 9.3 A: Doğrudan sıkıştırma ve h_min kalibrasyonu (yassı 7 mm, yuvarlak 2 mm; l_c ölçülmedi)
 - [x] 9.4 B: Eksen boyunca çıkarma (kalemlik sahnesinde yükseltilmiş montaj; 38/40 sim, 38/40 SGBM)
-- [ ] 9.5 D: Duvara yaslama (önce fizibilite denemesi)
-- [ ] 9.6 Beceriye özgü izleyiciler
+- [x] 9.5 D: Duvara yaslama, fizibilite denemesi: bu kurulumda olumsuz (itme/bastırma 64 denemede en büyük eğim 0,8°; alttan kepçeleme 72 denemede 0 kaldırma). Kullanıcı kararı: D kapsam dışı
+- [x] 9.6 Kapalı çevrim (kural izleyici + yeniden ölç / yeniden seç / yeniden başlat): kasıtlı hatayla A 56,7→100, rim_lift 40→76,7, B 40→96,7
 - [ ] 9.7 Seçici (kural, lojistik regresyon, VLM, oracle)
 - [ ] 9.8 Deneyler

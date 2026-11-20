@@ -99,7 +99,9 @@ class ThinCfg:
     holder_height: float = 0.09         # holder rim above the table (m): a 14 cm pen sticks out ~5 cm
     holder_wall: float = 0.004
     drawer_wall_height: float = 0.06    # scenario=drawer: 4 walls; >= L sin(theta*) + delta for the wall lean (formulation §2.D)
-    drawer_gap: list = field(default_factory=lambda: [0.01, 0.04])  # object circumradius to each wall's inner face (m)           # broad: width of the centre-to-edge distance band (m), placed at the farthest reachable end
+    drawer_gap: list = field(default_factory=lambda: [0.01, 0.04])  # object circumradius to each wall's inner face (m)
+    drawer_gap_x: list = field(default_factory=list)    # left / right walls (m); empty = drawer_gap. 9.5: the Panda hand body (6 x 21 cm)
+                                                        # only reaches the drawer floor if the drawer is wider than the hand           # broad: width of the centre-to-edge distance band (m), placed at the farthest reachable end
 
 
 @dataclass

@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 from robosuite.utils import transform_utils as T
 
-from .base import Applicability, GripperSpec, SceneFeatures, Skill
+from .base import Applicability, GripperSpec, SceneFeatures, Skill, grasp_offset
 from ..control import primitives as P
 from ..control.arm import R_DOWN, R_MID, R_PINCH
 
@@ -35,7 +35,8 @@ def _lip_frame(ctx):
     R = f.extra["plate_radius"]
     alpha = f.extra.get("rim_slope", np.deg2rad(20.0))
     z_mid = ctx.env.table_z + f.h_e - LIP_T_ASSUMED / 2 + Z_OFFSET
-    return c + R * u, u, alpha, z_mid
+    off = grasp_offset(ctx)                          # 9.6 perturbation (first attempt only; zero by default)
+    return c + R * u + off[:2], u, alpha, z_mid + off[2]
 
 
 def _rim_R(ctx, lip_xy, u, alpha):

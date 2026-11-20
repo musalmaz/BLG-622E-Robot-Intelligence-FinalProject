@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .base import Applicability, GripperSpec, SceneFeatures, Skill
+from .base import Applicability, GripperSpec, SceneFeatures, Skill, grasp_offset
 from ..control import primitives as P
 
 TIP_REACH = 0.0125          # fingertips beyond the grip point along the approach (m), measured (docs/faz9_notlar.md, rim lift)
@@ -57,7 +57,7 @@ def approach_axis(ctx):
     exposed = exposed_along_axis(f)
     depth = float(np.clip(exposed - TIP_REACH - RIM_CLEAR, DEPTH_MIN, DEPTH_MAX))
     ctx.info["grip_depth"] = depth
-    ctx.axis_grip = tip - a * depth
+    ctx.axis_grip = tip - a * depth + grasp_offset(ctx)     # 9.6 perturbation (first attempt only; zero by default)
     pre = tip + a * (TIP_REACH + 0.01)                # fingertips just above the pen tip
     cur = ctx.obs["robot0_eef_pos"]
     high = pre[2]
