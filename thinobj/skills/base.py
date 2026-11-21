@@ -14,16 +14,26 @@ class GripperSpec:
     """Panda hand constants. h_min is calibrated in simulation (9.3, docs/faz9_notlar.md): skill A forced on thinner and thinner objects,
     20 episodes per cell. Flat edges (books, disks, 30 mm strips): 7 mm 60/60, 5 mm 49/60, 3 mm 40/60, 2 mm 17/60. Round rods: 2 mm 20/20,
     1 mm 0/20. The fingertips slide over a low flat edge (the failed grasps close to ~3 mm on nothing); a rod is caught above its axis.
-    l_c is still the Phase 7b push target (not re-measured)."""
+    l_c is still the Phase 7b push target (not re-measured).
+    9.8: short flat objects are pinched much lower: the fingers close over the whole object (coins, small cards). A forced with SGBM and
+    the closed loop: 3 mm and length <= 50 mm 60/60; 2 mm and length < 30 mm 27/30, 30-50 mm ~50%, longer ~25%. `h_min_short` holds
+    (largest length, h_min) steps; the thresholds sit 0.2 mm under the measured thickness (SGBM thickness sigma ~0.1 mm)."""
     w_max: float = 0.080            # largest opening (m)
     b_f: float = 0.020              # finger width (m)
     h_f: float = 0.010              # fingertip thickness (m): vertical clearance a finger needs under an object
     l_c: float = 0.020              # contact depth the fingers need (m) = overhang_grip of the edge slide (Phase 7b sweep)
     h_min_flat: float = 0.007       # lowest graspable flat edge for a direct pinch (m): 100% from 7 mm
     h_min_round: float = 0.002      # lowest graspable round object (diameter, m)
+    h_min_short: tuple = ((0.030, 0.0018), (0.050, 0.0028))   # flat and short: (length <= L, h_min); 2 mm below 30 mm, 3 mm up to 50 mm
 
-    def h_min(self, cross_section: str = "flat") -> float:
-        return self.h_min_round if cross_section == "cylinder" else self.h_min_flat
+    def h_min(self, cross_section: str = "flat", length: float | None = None) -> float:
+        if cross_section == "cylinder":
+            return self.h_min_round
+        if length is not None:
+            for L, h in self.h_min_short:
+                if length <= L:
+                    return h
+        return self.h_min_flat
 
 
 @dataclass

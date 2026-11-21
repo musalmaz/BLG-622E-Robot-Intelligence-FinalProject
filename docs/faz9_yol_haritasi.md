@@ -56,4 +56,4 @@ Toplam kabaca 3–4 hafta, D zorlanırsa bir hafta daha. Önerilen sıra: 9.0 �
 - [x] 9.5 D: Duvara yaslama, fizibilite denemesi: bu kurulumda olumsuz (itme/bastırma 64 denemede en büyük eğim 0,8°; alttan kepçeleme 72 denemede 0 kaldırma). Kullanıcı kararı: D kapsam dışı
 - [x] 9.6 Kapalı çevrim (kural izleyici + yeniden ölç / yeniden seç / yeniden başlat): kasıtlı hatayla A 56,7→100, rim_lift 40→76,7, B 40→96,7
 - [x] 9.7 Seçici (kural, rastgele, lojistik regresyon, VLM gemma3 / qwen2.5vl, oracle) sahne×beceri matrisinde (180 sahne, SGBM, kapalı çevrim): filtreyle tüm seçiciler eşit (%88,3–89,4; oracle 92,2, p=0,062). Filtresiz gemma3 %77,2 (p<0,001): uygulanabilirlik filtresi asıl katkı
-- [ ] 9.8 Deneyler
+- [x] 9.8 Deneyler: uçtan uca (yeni tohumlar, SGBM, kapalı çevrim) kapsamdaki sahnelerde sistem %97,8, yalnız C (Faz 8) %64,7 (106/0, p<10⁻¹⁹); kalem, tabak, kalemlik 120/120. Bozuk para ve küçük kartlar "kapsam dışı" beklenirken A ile kaldırılabiliyor: A'nın h_min'i boya bağlı yapıldı, yeni tohumlarda kısa nesneler 7/120 → 81/120. Çekmecede ret doğru (zorlanan beceriler 6/120)

@@ -108,6 +108,12 @@ def test_direct_pinch_grasp_pose_and_applicability():
         flat = features_from_state(_box(0.24, hx=0.03, hy=0.035, t=t))
         app = {n: s.applicable(flat, None, CFG) for n, s in make_skills().items()}
         assert select_priority(app) == want, (t, app)
+    # 9.8: short flat objects (coin, small card) are pinched from 2-3 mm; a 1 mm coin and a 2 mm 40 mm card are not
+    assert g.h_min("flat", 0.025) == 0.0018 and g.h_min("flat", 0.040) == 0.0028 and g.h_min("flat", 0.060) == 0.007
+    for hx, hy, t, ok in ((0.0125, 0.0125, 0.002, True), (0.0125, 0.0125, 0.001, False), (0.020, 0.0125, 0.003, True),
+                          (0.020, 0.0125, 0.002, False), (0.03, 0.035, 0.003, False)):
+        flat = features_from_state(_box(0.24, hx=hx, hy=hy, t=t))
+        assert sk.applicable(flat, None, CFG).ok == ok, (hx, hy, t, sk.applicable(flat, None, CFG))
 
 
 def test_edge_slide_not_for_rods():

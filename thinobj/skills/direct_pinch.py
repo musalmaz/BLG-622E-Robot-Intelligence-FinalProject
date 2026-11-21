@@ -141,7 +141,7 @@ class DirectPinch(Skill):
         g = g or self.g
         if f.shape == "plate":                    # plates are picked up from below the rim (rim_lift), not pinched from above
             return Applicability(False, ["plate"], {})
-        m = {"h_e": f.h_e - g.h_min(f.cross_section), "width": (g.w_max - self.delta) - grasp_width(f)}
+        m = {"h_e": f.h_e - g.h_min(f.cross_section, f.L), "width": (g.w_max - self.delta) - grasp_width(f)}
         if f.clearance is not None:
             m["clearance"] = f.clearance - (g.b_f + self.delta)
         reasons = [k for k, v in m.items() if v < 0]

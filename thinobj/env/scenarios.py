@@ -29,6 +29,15 @@ SKILL_SCENES = {
     "wide_drawer": (["env.thin.shape=box", "env.thin.scenario=drawer", TOP, HIGH_MOUNT, "env.thin.yaw_range_deg=[0,0]",
                      "env.thin.drawer_gap=[0.015,0.03]", "env.thin.drawer_gap_x=[0.07,0.08]", "env.thin.drawer_gap_front=[0.10,0.12]"],
                     "wall_lean", [2, 5]),
+    # 9.8: short objects at the limit of C. C needs a non-empty overhang range: o_min = 20 mm <= back extent (along the push) - 2 mm,
+    # so a back extent >= 22 mm; A needs h >= h_min (7 mm). Coin and small card: expected infeasible (reported, arm not moved).
+    # Short card: the boundary (C applies at most yaws: back extent up to the circumradius 20-27 mm).
+    "coin_table":  (["env.thin.shape=disk", "env.thin.scenario=empty", "env.thin.disk_radius=0.0125"], None, [2, 3]),   # coin, 21-29 mm
+    # object_style=plain: the default style (book) sizes every box from book_half_xy and ignores box_half_xy
+    "small_card":  (["env.thin.shape=box", "env.thin.scenario=empty", "env.thin.object_style=plain", "env.thin.box_half_xy=[0.015,0.010]"],
+                    None, [2, 3]),                                                                                    # 26-35 x 17-23 mm
+    "short_card":  (["env.thin.shape=box", "env.thin.scenario=empty", "env.thin.object_style=plain", "env.thin.box_half_xy=[0.020,0.0125]"],
+                    "edge_slide", [2, 3]),                                                                            # 34-46 x 21-29 mm
 }
 
 

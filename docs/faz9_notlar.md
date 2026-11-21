@@ -471,3 +471,76 @@ VLM çağrıları: 4 koşuda hata 0, geçersiz yanıt 0 (her model 165 filtreli 
 - D kapsam dışı olduğu için çekmece kategorisinde gerçek bir seçim yok.
 
 **Sıradaki:** 9.8 deneyler.
+
+## 9.8 Uçtan uca deneyler ve kapsam dışı nesneler
+
+**Kurulum** (`tools/run_faz9_e2e98.sh`, `results/faz9/e2e98/`, tablo `python3 tools/faz9_e2e_table.py`):
+- Yeni tohumlar 1100000+, hücre başına 20 bölüm, SGBM algı, kural izleyici ve kapalı çevrim.
+- **Sistem (auto):** algı → uygulanabilirlik filtresi → kural seçici → beceri → kapalı çevrim (yeniden ölç, yeniden seç).
+- **Yalnız C (Faz 8 sistemi):** aynı sahne ve tohumlarda kenara kaydırma zorla koşuldu. Beceri kütüphanesinin katkısı eşleştirilmiş olarak ölçülüyor.
+- **Kapsam dışı beklenen sahneler:** çekmece, yeni `coin_table` (Ø 21–29 mm bozuk para) ve `small_card` (26–35 × 17–23 mm). Reddin doğru olup olmadığını görmek için buralarda C ve A da zorla koşuldu. `short_card` (34–46 × 21–29 mm) sınır vakası.
+
+**Kapsamdaki sahneler** (sistem ile yalnız C):
+
+| sahne | sistem % | yalnız C % | yalnız sistem / yalnız C başarılı | seçilen |
+|---|---|---|---|---|
+| düz kutu 2 / 3 / 5 mm | 95 / 85 / 95 | 95 / 85 / 95 | 0 / 0 | C |
+| düz kutu 7 / 10 mm | 100 / 100 | 95 / 95 | 2 / 0 | A 28, C 12 |
+| düz disk 2 / 3 / 5 mm | 90 / 100 / 100 | 90 / 100 / 100 | 0 / 0 | C |
+| düz disk 7 / 10 mm | 100 / 100 | 100 / 100 | 0 / 0 | A |
+| masada kalem 6 / 8 / 10 mm | 100 / 100 / 100 | 30 / 25 / 25 | 44 / 0 | A |
+| tabak | 100 | 0 | 20 / 0 | rim_lift |
+| kalemlik 8 / 10 mm | 100 / 100 | 0 / 0 | 40 / 0 | B |
+| **toplam (320)** | **97,8** [95,6–98,9] | 64,7 [59,3–69,7] | **106 / 0** (p < 10⁻¹⁹) | |
+
+- **Düz nesnelerde sistem Faz 8 ile aynı** (193 ve 191/200). Sistemin bütün hataları ince nesnelerde C'den geliyor: masa kuvveti güvenlik durması, itme hatası, adım sınırı. Faz 8'in bilinen hata türleri.
+- **Yeni sahnelerde fark tamamen beceri kütüphanesinden:** sistem 120/120, yalnız C 16/120.
+  - Kalemde C yalnızca bazen başarıyor (kalem yuvarlanıyor).
+  - Tabakta C 0/20 (12 itme hatası, 8 masa kuvveti).
+  - Kalemlikte C 0/40 (28 robot temas kuvveti).
+- Kapalı çevrim 27 bölümde yeniden denedi. Hiçbirinde başka beceriye geçmedi.
+
+**Kapsam dışı beklenen sahneler (eski filtre):**
+
+| sahne | sistem | zorla C | zorla A |
+|---|---|---|---|
+| çekmece 2 / 3 / 5 mm | ret 60/60 | 0/60 | 0, 3, 3 /20 |
+| bozuk para 2 / 3 mm | ret 40/40 | 2, 6 /20 | **20, 20 /20** |
+| küçük kart 2 / 3 mm | ret 40/40 | 4, 4 /20 | **13, 20 /20** |
+| kısa kart 2 / 3 mm | ret 24, C 16 | 11, 8 /20 | **10, 20 /20** |
+
+- **Çekmecede ret doğru.** Zorlanan becerilerin 6/120 başarısı şans eseri; A'nın başarısızlıklarının çoğu robot temas kuvveti güvenlik durması.
+- **Bozuk para ve küçük kartlarda ret yanlış.** Yol haritası bunları kapsam dışı sanıyordu (C'nin taşma aralığı boş). C için doğru, ama **A bu nesnelerde 2–3 mm'de de çalışıyor.** Parmaklar nesneyi bütünüyle kavrıyor: kapanma açıklığı nesne genişliğinde (~20 mm) kalıyor.
+- 9.3'teki h_min = 7 mm uzun nesnelerle ölçülmüştü (kitap, Ø 51–69 mm disk, 30×100 mm şerit). Orada parmak ucu alçak kenarın üstünden kayıyordu. A'nın başarısı nesnenin boyuna bağlı (zorla A, SGBM, kapalı çevrim, 1100000+ ve matris):
+  - **3 mm:** boy ≤ 50 mm 60/60 (kitapta 9.3'te 12/20).
+  - **2 mm:** boy < 30 mm 27/30, 30–50 mm ~%50, daha uzun ~%25.
+  - Nedenin, kısa ve hafif nesnenin parmaklar arasında kayıp kenarından sıkışması olduğu bir hipotez, doğrulanmadı.
+
+**Filtre değişikliği:** `GripperSpec.h_min(cross_section, length)`.
+- Yassı nesnede boy ≤ 30 mm ise h_min = 1,8 mm, boy ≤ 50 mm ise 2,8 mm, daha uzunsa 7 mm (değişmedi).
+- Eşikler ölçülen kalınlığın 0,2 mm altında, çünkü SGBM kalınlık hatası σ ≈ 0,1 mm. 9.3'te bu yüzden tam eşikte seçim değişiyordu.
+- Düz masadaki 320 bölümün hiçbirinde karar değişmiyor (algılanan boy > 50 mm), o sahneler yeniden koşulmadı.
+
+**Doğrulama** (yeni filtre, eşiklerin belirlenmediği tohumlar 1200000+, `tools/run_faz9_short_verify.sh`, `results/faz9/short_verify/`):
+
+| sahne | eski filtre (1100000+) | yeni filtre (1200000+) | seçilen (yeni) |
+|---|---|---|---|
+| bozuk para 2 / 3 mm | 0 / 0 (ret) | **17 / 20** | A |
+| küçük kart 2 / 3 mm | 0 / 0 (ret) | 4 / **19** | 2 mm: A 8 (4 başarılı), ret 12; 3 mm: A |
+| kısa kart 2 / 3 mm | 6 / 1 | 3 / **18** | 2 mm: C 6, ret 14; 3 mm: A |
+| **toplam (120)** | **7** | **81** | |
+
+- Yeni filtre bu nesnelerin çoğunu kaldırılabilir yaptı.
+- **2 mm ve 30–50 mm boydaki kartlar hâlâ çoğunlukla reddediliyor.** A orada ~%50, C %20–55 başarıyor. Hiçbiri güvenilir değil; ret sınırı bilerek temkinli bırakıldı.
+- Kalan A hatalarının çoğu `miss_infeasible`: ıskalama nesneyi itiyor veya eğiyor, yeniden ölçümde A artık uygulanamıyor.
+- Karşılaştırma farklı tohumlarda (eşleştirilmiş değil). Eski filtre bu nesnelerde zaten ret ettiği için fark açık.
+
+**Düzeltilen hatalar:**
+- Kart sahnelerinde boyut ayarı ilk koşuda uygulanmadı. Varsayılan `object_style=book` her kutuyu kitap boyutunda (`book_half_xy`) üretiyor. İlk kart sonuçları kitapla aynı çıkınca fark edildi; sahnelere `object_style=plain` eklendi, geçersiz satırlar `results/faz9/e2e98_invalid/` altında.
+- 9.8 betiği ilk başta 9.2'nin `tools/run_faz9_e2e.sh` dosyasının üzerine yazıldı. Eski betik git'ten geri alındı, eski sonuç dosyaları etkilenmedi.
+
+**Sınırlar:**
+- Sahne türleri ayrı koşuldu; aynı sahnede birden çok nesne yok.
+- Kalemlik ve çekmece için robot tabanı sahneye göre ayarlı (9.4 kararı).
+- Kısa nesne eşikleri tek bir kalibrasyondan; 1 mm ve 4–6 mm ölçülmedi.
+- VLM seçici uçtan uca koşulmadı: 9.7'de filtreli kural seçiciyle eşit çıktı, karar başına ~45 s.
