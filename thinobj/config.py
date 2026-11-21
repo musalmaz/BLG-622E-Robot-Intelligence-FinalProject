@@ -102,6 +102,16 @@ class ThinCfg:
     drawer_gap: list = field(default_factory=lambda: [0.01, 0.04])  # object circumradius to each wall's inner face (m)
     drawer_gap_front: list = field(default_factory=list)  # front (robot-side) wall gap (m); empty = drawer_gap. A far front wall lets a
                                                           # pitched hand reach in over it (wide_drawer scene)
+    # Phase 10: language-commanded scenes. `distractors` extra objects (kinds from distractor_kinds, coloured) are placed beside the
+    # target, outside its x corridor (target radius + distractor radius + distractor_gap), so they never block the target's skill. They
+    # are sampled from a separate rng stream ([seed, 77]): the target is the same as in the scene without distractors at the same seed.
+    # With distractors > 0 the target gets a colour tint too, and a wide overhead stereo pair `stereo_wide_left/right` is added.
+    distractors: int = 0
+    distractor_kinds: list = field(default_factory=lambda: ["book", "pen", "coin", "card", "plate"])
+    distractor_gap: float = 0.03
+    wide_pos: list = field(default_factory=lambda: [0.0, -0.03, 1.45])
+    wide_target: list = field(default_factory=lambda: [0.0, 0.02, 0.80])
+    wide_fovy: float = 62.0
     drawer_gap_x: list = field(default_factory=list)    # left / right walls (m); empty = drawer_gap. 9.5: the Panda hand body (6 x 21 cm)
                                                         # only reaches the drawer floor if the drawer is wider than the hand           # broad: width of the centre-to-edge distance band (m), placed at the farthest reachable end
 

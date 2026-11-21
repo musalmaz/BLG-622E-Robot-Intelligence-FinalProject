@@ -233,6 +233,27 @@ Daha önce kullanılmamış tohumlar (1100000+), hücre başına 20 bölüm, SGB
   - A'nın h_min'i nesnenin boyuna bağlandı.
   - Eşikleri belirlerken kullanılmamış tohumlarda (1200000+) kısa nesnelerde başarı 7/120'den **81/120**'ye çıktı. Kalan hata 2 mm ve 30–50 mm boydaki kartlarda; orada hiçbir beceri güvenilir değil.
 
+### 6.7 Faz 10: dil komutlu sahneler (VLM'in katkısı)
+
+Ayrıntılar: `docs/faz10_notlar.md`.
+
+- **Sahne:** masada hedef ve 3 renkli dikkat dağıtıcı nesne. Kalem, para ve kartta farklı renkte bir ikiz de var.
+- **Görev:** kullanıcı bir komutla nesneyi seçiyor. Seçici nesneyi bulur; beceriyi yine filtre ve kural seçer.
+- **Protokol:** 100 sahne, 300 komut, yeni tohumlar (1300000+), SGBM, kapalı çevrim.
+- **Hedef üzerindeki koşu:** 94/100. Dikkat dağıtıcısız aynı tohumlarda 95/100; dağınıklık yürütmeyi etkilemiyor.
+
+| seçici | temel | eşanlamlı | işlevsel | doğru nesne, toplam | uçtan uca |
+|---|---|---|---|---|---|
+| rastgele | 31 | 30 | 19 | 26,7 | 24,3 |
+| sabit sözlüklü ayrıştırıcı | **99** | 17 | 60 | 58,7 | 55,3 |
+| gemma3 (görüntülü / metin) | 92 / 82 | 72 / 69 | 97 / 84 | 87,0 / 78,3 | 81,7 / 74,3 |
+| qwen2.5vl (görüntülü / metin) | 96 / 84 | 78 / 65 | 96 / 84 | **90,0** / 77,7 | **84,7** / 73,7 |
+| oracle | 100 | 100 | 100 | 100 | 94,0 |
+
+- **VLM'in katkısı dil anlamada:** eşanlamlı ve işlevsel komutlarda ayrıştırıcıdan anlamlı biçimde iyi (p < 10⁻⁸).
+- **Temel komutta katkı yok:** sabit sözlük %99; gemma3 anlamlı biçimde daha kötü (p = 0,039).
+- **Görüntü katkı yapıyor:** iki modelde de görüntülü sürüm daha iyi (p ≤ 0,002). En büyük fark kitapta: metinle %28–30, görüntüyle %95–100.
+
 ## 7. Tartışma
 
 1. **Ölçmek ve doğrulamak, karar vermekten önemli.** C'de en büyük kazançlar itme sonrası yeniden ölçme (+9,2 puan) ve ölçüme dayalı itme hedefinden (+8–13 puan) geldi. Strateji seçimi ise hücre başına en iyi seçimle bile ~%5 kazandırıyordu.
@@ -241,6 +262,7 @@ Daha önce kullanılmamış tohumlar (1100000+), hücre başına 20 bölüm, SGB
    - Faz 7–8: her bölümde aynı stratejiyi (`mid`) seçti.
    - 9.7: filtreyle kurala eşit, filtresiz anlamlı biçimde kötü.
    - Seçimi yalnızca uygulanabilir becerilerle sınırlamak gerekli; bu kısıt formülasyondaki tasarımı doğruluyor.
+   - Faz 10: VLM'in yeri beceri seçimi değil, hedefleme. Komut sabit sözlüğün dışına çıkınca VLM uçtan uca başarıyı %55'ten %82–85'e çıkarıyor. Komut dili sınırlıysa kural yeterli.
 4. **Öğrenilmiş izleyici kural izleyiciden iyi değil.** Çevrimdışı daha erken ve daha iyi tespit ediyor, ama çevrimiçi başarıda eşit (98,4 / 98,6). Gürültülü derinlik dışı bir algıda yanlış alarm veriyor; eğitim verisini aynı algıyla toplamak bunu düzeltti.
 5. **Beklentiyle çelişen bulgular:**
    - D (duvara yaslama) MuJoCo'da Panda parmaklarıyla yapılamadı.
@@ -253,14 +275,14 @@ Daha önce kullanılmamış tohumlar (1100000+), hücre başına 20 bölüm, SGB
 - **Maske:** algıdaki nesne maskesi simülasyon segmentasyonundan geldi. RGB U-Net'i var ama ana deneylerde kullanılmadı.
 - **Tohumlar:** her sayı tek bir tohum kümesinden; tohumlar arası tekrar yok. Öğrenilmiş modeller tek eğitim tohumuyla eğitildi.
 - **Montaj:** kalemlik ve geniş çekmece sahnelerinde robot tabanı yükseltildi; bu sahneye özgü bir ayar.
-- **Sahneler:** her sahnede tek nesne. Dağınık sahne yok, hazırlık becerisi (E) yok.
+- **Sahneler:** Faz 9'da her sahnede tek nesne. Faz 10'da birden fazla nesne var, ama dikkat dağıtıcılar hedefin koridoru dışında; sıkışık dağınıklık ve hazırlık becerisi (E) yok. Faz 10 komutları şablondan üretildi.
 - **VLM'ler:** küçük (3–4B) ve CPU'da. Bulut modelleri bilerek kullanılmadı.
 - **Kapsam dışı:** D ve öğrenilmiş uçtan uca politika (ACT / diffusion).
 
 ## 9. Gelecek iş
 
 - **Hazırlık becerisi (E):** 9.6'da tabak masa kenarından uzaklaşınca `rim_lift` artık uygulanamıyordu (5 hata). Tabağı kenara geri iten bir adım bu hataları kurtarabilir.
-- **Belirsiz sahneler:** VLM'in kurala göre fark yaratabileceği tek durum anlamsal ayrım gerektiren sahneler (kalemlik mi bardak mı, tepsi mi çekmece mi).
+- **Sıkışık dağınıklık:** hedefin hemen yanında nesneler; dil komutu ile beceri seçimi birlikte (ör. "tabağı kaydırmadan al").
 - **Öğrenilmiş uçtan uca karşılaştırma:** sistemin başarılı bölümlerinden gösterim toplayıp ACT eğitmek. En anlamlı dar kapsam: kenara kaydırma ve kalem.
 - **Gerçek robot:** kısa bir doğrulama; h_min ve l_c'nin yeniden ölçülmesi.
 

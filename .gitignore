@@ -15,3 +15,7 @@ results/faz9/**/*.log
 results/faz9/matrix/images/
 results/faz9/selector_cache/
 MUJOCO_LOG.TXT
+results/faz10/**/*.log
+results/faz10/*.log
+results/faz10/images/
+results/faz10/grounder_cache/

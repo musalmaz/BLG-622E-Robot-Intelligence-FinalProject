@@ -14,6 +14,19 @@ from robosuite.utils import transform_utils as T
 
 ASSET_DIR = Path(__file__).parent / "assets"
 NOT_IN_DEFAULT_POOL = {"Knife"}
+# Phase 10: object colours (tint multiplied with the stereo noise texture). Names are the ground truth of the language commands.
+COLORS = {"red": (0.90, 0.12, 0.10), "blue": (0.15, 0.35, 0.95), "green": (0.10, 0.70, 0.20), "yellow": (0.95, 0.85, 0.10),
+          "purple": (0.60, 0.20, 0.85), "orange": (1.00, 0.50, 0.05)}
+COLORED_KINDS = ("pen", "coin", "card")
+
+
+def target_kind(c) -> str:
+    """Object kind of the scene's target from the config: book | card | coin | pen | plate."""
+    if c.shape in ("pen", "plate"):
+        return c.shape
+    if c.shape == "disk":
+        return "coin"
+    return "card" if c.object_style == "plain" else "book"
 
 
 def asset_dir(name: str) -> Path:
@@ -52,6 +65,18 @@ def _noise_texture(path: Path, size: int = 1024, seed: int = 0) -> Path:
     img = (img - img.min()) / (img.max() - img.min())
     path.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray((img * 255).astype(np.uint8)).save(path)
+    return path
+
+
+def _gray_noise_texture(path: Path, size: int = 64, seed: int = 1) -> Path:
+    """Phase 10: grey version of the object noise texture in [0.55, 1] (a colour tint then reads as one clear colour; the colour noise
+    texture made a yellow object look mottled green)."""
+    if path.exists():
+        return path
+    from PIL import Image
+    src = np.asarray(Image.open(_noise_texture(ASSET_DIR / "object_noise.png", size=size, seed=seed)), float).mean(-1)
+    g = 0.55 + 0.45 * (src - src.min()) / (src.max() - src.min())
+    Image.fromarray((np.repeat(g[..., None], 3, -1) * 255).astype(np.uint8)).save(path)
     return path
 
 
@@ -131,6 +156,9 @@ class ThinLift(Lift):
         self.table_hold_steps = None
         self._air_counter = 0
         self.obj_info: dict = {}
+        self.rng_d = np.random.default_rng(77)
+        self.distractor_objs, self.distractor_info, self.target_color = [], [], ""
+        self._tint = None
         tf = (*thin_cfg.table_size, 0.05)
         kwargs.setdefault("table_full_size", tf)
         kwargs.setdefault("table_friction", (thin_cfg.table_friction, 5e-3, 1e-4))
@@ -138,6 +166,7 @@ class ThinLift(Lift):
 
     def reseed(self, seed: int) -> None:
         self.rng = np.random.default_rng(seed)
+        self.rng_d = np.random.default_rng([seed, 77])     # Phase 10 distractors / colours: a separate stream (target unchanged)
 
     # ------------------------------------------------------------------ model
     def _sample_object(self):
@@ -179,7 +208,7 @@ class ThinLift(Lift):
         if asset:
             self._mesh_visual(obj, hx, hy, t, asset)
         elif c.object_texture:
-            self._texture_object(obj)
+            self._texture_object(obj, self._tint)
         self.obj_info = dict(shape=shape, thickness=t, mass=float(mass), friction=float(mu),
                              scale=float(k), radius=radius, asset=asset or "")
         return obj
@@ -211,7 +240,7 @@ class ThinLift(Lift):
         if shape == "plate":
             self._texture_plate(obj)
         elif c.object_texture:
-            self._texture_object(obj)
+            self._texture_object(obj, self._tint)
         self.obj_info = dict(shape=shape, thickness=t, mass=float(mass), friction=float(mu), scale=float(k), asset="",
                              h_e=float(h_e), **info)
         return obj
@@ -231,17 +260,20 @@ class ThinLift(Lift):
                 g.set("rgba", "1 1 1 1")
 
     @staticmethod
-    def _texture_object(obj):
+    def _texture_object(obj, tint=None, prefix=""):
         """Nesnenin gorsel geom'una dokulu materyal ver (stereo eslestirme dokusuz yuzde calismaz).
-        Yalniz gorunum: carpisma geom'u, kutle ve surtunme degismez; rgba dokuyla carpilir."""
+        Yalniz gorunum: carpisma geom'u, kutle ve surtunme degismez; rgba dokuyla carpilir.
+        Phase 10: `tint` colours the object (multiplied with the texture); `prefix` keeps asset names unique with several objects."""
         import xml.etree.ElementTree as ET
-        tex_path = _noise_texture(ASSET_DIR / "object_noise.png", size=64, seed=1)
-        ET.SubElement(obj.asset, "texture", name="tex", type="2d", file=str(tex_path))
-        ET.SubElement(obj.asset, "material", name="mat", texture="tex", texrepeat="1 1", specular="0.1")
+        tex_path = (_noise_texture(ASSET_DIR / "object_noise.png", size=64, seed=1) if tint is None else
+                    _gray_noise_texture(ASSET_DIR / "object_noise_gray.png"))
+        ET.SubElement(obj.asset, "texture", name=prefix + "tex", type="2d", file=str(tex_path))
+        ET.SubElement(obj.asset, "material", name=prefix + "mat", texture=prefix + "tex", texrepeat="1 1", specular="0.1")
+        rgba = " ".join(f"{v:.3f}" for v in (*tint, 1.0)) if tint is not None else "1 1 1 1"
         for g in obj.get_obj().iter("geom"):
             if g.get("group") == "1":
-                g.set("material", "mat")
-                g.set("rgba", "1 1 1 1")
+                g.set("material", prefix + "mat")
+                g.set("rgba", rgba)
 
     @staticmethod
     def _mesh_visual(obj, hx, hy, t, asset):
@@ -304,7 +336,20 @@ class ThinLift(Lift):
             for name, sgn in (("stereo_top_left", -1), ("stereo_top_right", 1)):
                 arena.set_camera(name, tp + sgn * half * right2, q2, camera_attribs={"fovy": str(c.stereo_fovy)})
 
+        if c.distractors > 0:
+            for name, sgn in (("stereo_wide_left", -1), ("stereo_wide_right", 1)):
+                qw, rw = look_at_quat(np.asarray(c.wide_pos, float) + [0, 0, dz], np.asarray(c.wide_target, float) + [0, 0, dz])
+                arena.set_camera(name, np.asarray(c.wide_pos, float) + [0, 0, dz] + sgn * half * rw, qw,
+                                 camera_attribs={"fovy": str(c.wide_fovy)})
+            tk = target_kind(c)
+            self.target_color = str(self.rng_d.choice(sorted(COLORS))) if tk in COLORED_KINDS else ""
+            self._tint = COLORS.get(self.target_color)
+        else:
+            self.target_color, self._tint = "", None
         self.cube = self.thin_obj = self._sample_object()  # `cube` adi Lift ile uyum icin
+        if self.thin_obj is not None:
+            self.obj_info["kind"], self.obj_info["color"] = target_kind(c), self.target_color
+        self.distractor_objs, self.distractor_info = self._sample_distractors() if c.distractors > 0 else ([], [])
         hy = self.table_full_size[1] / 2
         d0, d1 = c.edge_dist_range
         if self.obj_info["shape"] == "box" and c.object_style in ("book", "flatlab"):
@@ -346,7 +391,100 @@ class ThinLift(Lift):
             reference_pos=self.table_offset, z_offset=0.0005, rng=self.rng)
         self.model = ManipulationTask(mujoco_arena=arena,
                                       mujoco_robots=[r.robot_model for r in self.robots],
-                                      mujoco_objects=self.thin_obj)
+                                      mujoco_objects=[self.thin_obj, *self.distractor_objs] if self.distractor_objs else self.thin_obj)
+
+    # ------------------------------------------------------- Phase 10 distractors
+    def _sample_distractors(self):
+        """Distractor kinds: a same-kind twin in another colour when the target is a pen / coin / card (the noun alone is then
+        ambiguous), the rest distinct kinds other than the target's (at most one book and one plate: their visual assets are shared)."""
+        c, rng = self.thin, self.rng_d
+        tk = target_kind(c)
+        kinds = [tk] if tk in COLORED_KINDS else []
+        others = [k for k in c.distractor_kinds if k != tk]
+        rng.shuffle(others)
+        kinds = (kinds + others)[:c.distractors]
+        objs, infos = [], []
+        for i, kind in enumerate(kinds):
+            if kind in COLORED_KINDS:
+                pool = sorted(set(COLORS) - ({self.target_color} if kind == tk else set()))
+                color = str(rng.choice(pool))
+            else:
+                color = ""
+            o, info = self._make_distractor(kind, f"distr{i}", color)
+            objs.append(o)
+            infos.append(dict(kind=kind, color=color, name=f"distr{i}", **info))
+        return objs, infos
+
+    def _make_distractor(self, kind, name, color):
+        from .objects import pen_object, plate_object
+        c, rng = self.thin, self.rng_d
+        k = float(rng.uniform(*c.size_scale_range))
+        mu, mass = float(rng.uniform(*c.friction_range)), float(rng.uniform(*c.mass_range))
+        phys = dict(solref=(0.002, 1.0), solimp=(0.95, 0.99, 0.0005))
+        tint = COLORS.get(color)
+        if kind == "pen":
+            t = float(rng.uniform(0.006, 0.010))
+            hl = c.pen_half_len * k
+            obj = pen_object(name, t / 2, hl, mass, mu, **phys)
+            self._texture_object(obj, tint, name + "_")
+            return obj, dict(radius=float(hl), z=t / 2, thickness=t, length=2 * hl, shape="pen")
+        if kind == "coin":
+            t, r = float(rng.choice([0.002, 0.003])), 0.0125 * k
+            obj = CylinderObject(name=name, size=[r, t / 2], density=mass / (np.pi * r * r * t), friction=(mu, 5e-3, 1e-4),
+                                 rgba=[1, 1, 1, 1], rng=rng, **phys)
+            self._texture_object(obj, tint, name + "_")
+            return obj, dict(radius=float(r), z=t / 2, thickness=t, length=2 * r, shape="disk")
+        if kind in ("card", "book"):
+            t = 0.003 if kind == "card" else float(rng.uniform(0.003, 0.005))
+            hx, hy = np.asarray([0.015, 0.010] if kind == "card" else c.book_half_xy) * k
+            obj = BoxObject(name=name, size=[hx, hy, t / 2], density=mass / (8 * hx * hy * t / 2), friction=(mu, 5e-3, 1e-4),
+                            rgba=[1, 1, 1, 1], rng=rng, **phys)
+            if kind == "book":
+                self._mesh_visual(obj, hx, hy, t, f"Book{int(rng.integers(1, 6))}")
+            else:
+                self._texture_object(obj, tint, name + "_")
+            return obj, dict(radius=float(np.hypot(hx, hy)), z=t / 2, thickness=t, length=2 * float(max(hx, hy)), shape="box")
+        if kind == "plate":
+            R = c.plate_radius * k
+            rim_h = float(rng.uniform(*c.plate_rim_height))
+            obj = plate_object(name, R, rim_h, c.plate_rim_thick, float(rng.uniform(*c.plate_mass_range)), mu, **phys)
+            self._texture_plate(obj)
+            return obj, dict(radius=float(R), z=rim_h / 2, thickness=0.003, length=2 * R, shape="plate")
+        raise ValueError(kind)
+
+    def _place_distractors(self):
+        """Beside the target: outside its x corridor (|dx| >= r_target + r + gap), not overlapping each other, whole footprint on the
+        table, random yaw. A distractor that does not fit is parked on the floor beside the table (`placed` False)."""
+        if not self.distractor_objs:
+            return
+        c, rng, m = self.thin, self.rng_d, self.sim.model
+        hx, hy = self.table_full_size[0] / 2, self.table_full_size[1] / 2
+        self.sim.forward()
+        tp = self.sim.data.body_xpos[self.cube_body_id]
+        rt = self.obj_info["radius"]
+        placed = []
+        for i, (obj, info) in enumerate(zip(self.distractor_objs, self.distractor_info)):
+            r = info["radius"]
+            pos = None
+            for _ in range(500):
+                x, y = rng.uniform(-hx + r + 0.02, hx - r - 0.02), rng.uniform(-hy + r + 0.02, hy - r - 0.02)
+                if abs(x - tp[0]) < rt + r + c.distractor_gap:
+                    continue
+                if any(np.hypot(x - px, y - py) < r + pr + 0.015 for px, py, pr in placed):
+                    continue
+                pos = (x, y)
+                break
+            yaw = float(rng.uniform(-np.pi, np.pi))
+            q = [np.cos(yaw / 2), 0.0, 0.0, np.sin(yaw / 2)]
+            if pos is None:
+                xyz, info["placed"] = [hx + 0.5 + 0.3 * i, 0.0, info["z"] + 0.001], False
+            else:
+                placed.append((*pos, r))
+                xyz, info["placed"] = [pos[0], pos[1], self.table_z + info["z"] + 0.0005], True
+            self.sim.data.set_joint_qpos(obj.joints[0], np.concatenate([xyz, q]))
+            info["pos"], info["yaw"] = [float(v) for v in xyz], yaw
+            info["body_id"] = int(m.body_name2id(obj.root_body))
+        self.sim.forward()
 
     HOLDER_SEG = 16
     WALLS = {"empty": (), "basic": ("wall_back",), "broad": (), "surround": ("wall_back", "wall_left", "wall_right"),
@@ -486,12 +624,14 @@ class ThinLift(Lift):
                     m.actuator_gainprm[i, 0] = self.thin.gripper_kp
                     m.actuator_biasprm[i, 1] = -self.thin.gripper_kp
         # Varsayilan margin=1 mm; silindir-kutu temasinda nesne 1 mm havada duruyordu.
-        for name in self.thin_obj.contact_geoms:
-            self.sim.model.geom_margin[self.sim.model.geom_name2id(name)] = 0.0
+        for o in [self.thin_obj, *self.distractor_objs]:
+            for name in o.contact_geoms:
+                self.sim.model.geom_margin[self.sim.model.geom_name2id(name)] = 0.0
 
     def _reset_internal(self):
         super()._reset_internal()
         self._air_counter = 0
+        self._place_distractors()
         self._place_walls()
         if self.thin.scenario == "holder":
             self._pose_pen_in_holder()

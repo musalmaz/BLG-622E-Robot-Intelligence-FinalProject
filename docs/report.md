@@ -222,6 +222,30 @@ Perception was not the limiting factor for C: oracle and noisy depth reached the
 - **Without the filter a VLM makes physically impossible choices:** gemma3 picks direct pinch for 10/15 plates, where it works 0/15.
 - **Cost:** a VLM decision takes 40–50 s on CPU.
 
+- **Language-commanded scenes (Phase 10, where the VLM does contribute):**
+  - Setup:
+    - A target and 3 coloured distractors on the table; pens, coins and cards always have a same-kind twin in another colour.
+    - The command names the object. A grounder picks it; the filter and the rule still pick the skill.
+    - 100 scenes, 300 commands, fresh seeds 1300000+, SGBM, closed loop.
+  - The run on the target succeeds 94/100, and 95/100 on the same seeds without distractors.
+
+| grounder | basic | synonym | descriptive | correct object, all | end to end |
+|---|---|---|---|---|---|
+| random | 31 | 30 | 19 | 26.7 | 24.3 |
+| fixed-vocabulary parser | **99** | 17 | 60 | 58.7 | 55.3 |
+| gemma3 (image / text only) | 92 / 82 | 72 / 69 | 97 / 84 | 87.0 / 78.3 | 81.7 / 74.3 |
+| qwen2.5-vl 3B (image / text only) | 96 / 84 | 78 / 65 | 96 / 84 | **90.0** / 77.7 | **84.7** / 73.7 |
+| oracle | 100 | 100 | 100 | 100 | 94.0 |
+
+  - Tier examples:
+    - basic: "pick up the red pen"
+    - synonym: "grab the crimson marker"
+    - descriptive: "hand me the red thing I can write with"
+  - Findings:
+    - The VLMs beat the parser on synonym and descriptive commands (p < 10⁻⁸).
+    - On basic commands they do not help: the parser gets 99 %, and gemma3 is significantly worse (p = 0.039).
+    - The image matters (p ≤ 0.002 for both models). Without it, books are found only 28–30 % of the time.
+
 ### 3.5 RQ5: the skill library
 
 - **Edge height threshold (direct pinch forced, 20 episodes per cell):**
@@ -256,7 +280,7 @@ Perception was not the limiting factor for C: oracle and noisy depth reached the
 
 1. **Feedback beats planning.** The largest gains come from re-measuring after the push (+9.2 points) and from a measured push target (+8–13), not from choosing strategies (≤ 5 % headroom).
 2. **The skill library is what extends coverage.** Same success as Phase 8 on flat objects; pens, plates and pen holders go from 16/120 to 120/120. This comes from the skills and the geometric applicability filter, not from the selector.
-3. **VLMs add nothing here and need the filter.** Small local VLMs equal the rule when restricted to applicable skills, and are significantly worse without that restriction.
+3. **VLMs help with language, not with skill choice.** For skill selection small local VLMs only equal the rule, and only with the applicability filter. When a command must be grounded to one of several objects, they raise end-to-end success from 55 % (fixed vocabulary) to 82–85 %; on basic commands a fixed vocabulary is as good.
 4. **A learned failure monitor equals a rule-based one online.** It is sensitive to the perception it was trained with.
 5. **Preconditions should be measured, not assumed.** Both surprises came from forcing skills: D is infeasible, and short objects are the easiest case for direct pinch.
 
@@ -267,9 +291,9 @@ Perception was not the limiting factor for C: oracle and noisy depth reached the
   - The object mask comes from simulator segmentation.
   - One seed set per result; no repetition across seed sets. Learned models were trained with one seed.
   - Scene-specific robot mount for the pen-holder scene.
-  - One object per scene; no clutter; no preparation skill (E).
+  - One object per scene up to Phase 9. Phase 10 has distractors, but beside the target, not tight clutter. Its commands are templated. No preparation skill (E).
 - **Next steps:**
   - A preparation skill that pushes a plate back to the table edge (5 of the remaining plate failures).
-  - Ambiguous scenes that need semantic understanding, the only setting where a VLM could beat the rule.
+  - Tight clutter, and commands that constrain the skill as well as the object.
   - A learned end-to-end baseline (ACT on demonstrations from the system) for edge slide and pen.
   - A short validation on a real Panda.

@@ -40,6 +40,14 @@ SKILL_SCENES = {
                     "edge_slide", [2, 3]),                                                                            # 34-46 x 21-29 mm
 }
 
+# Phase 10: language-commanded scenes ("kitchen counter"): the target scene of each kind plus 3 coloured distractors (a same-kind twin in
+# another colour for pens, coins and cards). The target is sampled exactly as in the base scene at the same seed (separate rng stream).
+DISTR = "env.thin.distractors=3"
+KITCHEN_BASE = {"book": "flat_table", "pen": "pen_table", "coin": "coin_table", "card": "small_card", "plate": "plate_table"}
+KITCHEN_EXPECTED = {"book": "edge_slide", "pen": "direct_pinch", "coin": "direct_pinch", "card": "direct_pinch", "plate": "rim_lift"}
+for _k, _b in KITCHEN_BASE.items():
+    SKILL_SCENES[f"kitchen_{_k}"] = (SKILL_SCENES[_b][0] + [DISTR], KITCHEN_EXPECTED[_k], SKILL_SCENES[_b][2])
+
 
 def scene_override(name: str) -> list:
     return list(SKILL_SCENES[name][0])
