@@ -34,6 +34,7 @@ p.add_argument("--max-steps", type=int, default=2400)
 p.add_argument("--perturb-grasp", type=float, default=0.0,
                help="9.6: first-attempt grasp-point error (mm), horizontal, random direction per episode (seeded); 0 = none")
 p.add_argument("--perturb-grasp-z", type=float, default=0.0, help="9.6: first-attempt vertical grasp error (mm), random sign per episode")
+p.add_argument("--save-images", default=None, help="9.7: directory for one scene image per (scene, shape, thickness, seed), taken after reset")
 p.add_argument("--out-dir", default="results/faz9")
 a = p.parse_args()
 
@@ -77,7 +78,14 @@ for shape in a.shapes:
                 ang = prng.uniform(-np.pi, np.pi)
                 zs = prng.choice([-1.0, 1.0])
                 off = [a.perturb_grasp * 1e-3 * np.cos(ang), a.perturb_grasp * 1e-3 * np.sin(ang), zs * a.perturb_grasp_z * 1e-3]
-            r = run_skill_episode(env, cfg, skills, seed, a.skill, a.max_steps, probe=not a.no_probe, grasp_offset=off)
+            hook = None
+            if a.save_images:
+                img = Path(a.save_images) / f"{a.scene or a.scenario}_{shape}_{th}_{seed}.png"
+                if not img.exists():
+                    def hook(env, img=img):
+                        from thinobj.selector.images import save_scene_image
+                        save_scene_image(env, img)
+            r = run_skill_episode(env, cfg, skills, seed, a.skill, a.max_steps, probe=not a.no_probe, grasp_offset=off, on_reset=hook)
             row = dict(shape=shape, thickness_mm=th, scene=a.scene, **r)
             with open(path, "a") as f:
                 f.write(json.dumps(row) + "\n")

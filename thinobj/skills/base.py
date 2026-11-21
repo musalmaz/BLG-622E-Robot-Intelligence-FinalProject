@@ -192,6 +192,11 @@ class Skill:
     def applicable(self, f: SceneFeatures, g: GripperSpec, cfg) -> Applicability:
         raise NotImplementedError
 
+    def executable(self, f: SceneFeatures) -> bool:
+        """Whether the skill can run at all on this scene (the features its motions need exist). Weaker than `applicable`: a forced run
+        of an executable but inapplicable skill shows how it fails (9.7 scene x skill matrix)."""
+        return True
+
     def overrides(self, f: SceneFeatures | None, cfg) -> list[str]:
         """Config overrides (`section.key=value`) the skill runs with; computed from the geometry where needed."""
         return []

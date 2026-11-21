@@ -131,6 +131,9 @@ class AxialExtract(Skill):
     def __init__(self, g: GripperSpec | None = None):
         self.g = g or GripperSpec()
 
+    def executable(self, f: SceneFeatures) -> bool:
+        return all(k in f.extra for k in ("axis", "top", "holder"))
+
     def applicable(self, f: SceneFeatures, g: GripperSpec | None, cfg) -> Applicability:
         """Formulation §2.B: exposed length (along the axis) >= fingertip reach + rim clearance + minimum grip depth; the object stands
         in a holder; grasp width inside the opening."""

@@ -27,8 +27,8 @@ class SkillLoop:
     """Drop-in for StrategyFSM in the step loop (step(), done, result, states, idx, log)."""
 
     def __init__(self, ctx, skills: dict, skill: str, max_retries: int = 2, on_event=lambda *a, **k: None, monitor: bool = True,
-                 seed: int = 0):
-        self.ctx, self.skills, self.skill = ctx, skills, skill
+                 seed: int = 0, reselect: bool = True):
+        self.ctx, self.skills, self.skill, self.reselect = ctx, skills, skill, reselect
         self.max_retries, self.on_event, self.use_monitor, self.seed = max_retries, on_event, monitor, seed
         self.retries = 0
         self.log = []                        # dict(step, attempt, source, reason, action, skill)
@@ -121,7 +121,7 @@ class SkillLoop:
             return
         ctx.feat = f
         app = applicable_skills(self.skills, f, ctx.cfg)
-        nxt = select_priority(app)
+        nxt = select_priority(app) if self.reselect else self.skill     # forced skill (scene x skill matrix): restart the same one
         self.log[-1]["reselected"] = nxt
         self.log[-1]["applicable"] = {n: ap.reasons for n, ap in app.items()}
         if nxt is None:

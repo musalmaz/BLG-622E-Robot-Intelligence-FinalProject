@@ -323,7 +323,7 @@ class ThinLift(Lift):
             d0, d1 = r + c.plate_edge_gap[0], r + c.plate_edge_gap[1]
         if c.scenario == "drawer":                              # room for the front wall between the object and the edge
             r = self.obj_info["radius"]
-            d0 = max(d0, r + c.drawer_gap[1] + c.wall_thick + 0.01)
+            d0 = max(d0, r + (c.drawer_gap_front or c.drawer_gap)[1] + c.wall_thick + 0.01)
             d1 = max(d1, d0)
         if c.scenario == "broad":
             # farthest edge the arm can serve: pusher start (centre y - back extent - 2 cm) must stay at y >= broad_pusher_y_min
@@ -419,6 +419,8 @@ class ThinLift(Lift):
         g = self.rng.uniform(*c.drawer_gap, size=4)                 # back, front, left, right
         if c.drawer_gap_x:
             g[2:] = self.rng.uniform(*c.drawer_gap_x, size=2)
+        if c.drawer_gap_front:
+            g[1] = self.rng.uniform(*c.drawer_gap_front)
         y0, y1 = pos[1] - r - g[0], pos[1] + r + g[1]               # inner faces
         x0, x1 = pos[0] - r - g[2], pos[0] + r + g[3]
         zc, hz = self.table_z + H / 2, H / 2

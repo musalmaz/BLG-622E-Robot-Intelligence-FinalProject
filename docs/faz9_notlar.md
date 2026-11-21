@@ -330,6 +330,19 @@ Fikir: nesne duvara dayalı. El açık ve aşağı doğru β açısıyla eğik; 
 
 Formülasyondaki "kepçeleme standart Panda parmaklarıyla kapsam dışı" notu böylece ölçümle doğrulandı. Bu hareket ancak parmak ucunda ince bir kama ya da tırnak (≤ 1–2 mm) olsaydı denenebilirdi. Bu bir uç efektör değişikliği.
 
+**Deneme 4: geniş, dört tarafı kapalı çekmece** (kullanıcı önerisi; sahne `wide_drawer`, `tools/faz9_scoop_feasibility.py --scene wide`)
+
+- **Sahne:** dört tarafı kapalı, 6 cm duvarlar. Arka duvar nesnenin 1,5–3 cm gerisinde (durdurucu), yan duvarlar 7–8 cm, ön (robot tarafı) duvar 10–12 cm uzakta. El ön duvarın üstünden eğik uzanabiliyor; yükseltilmiş montaj (erişim için).
+- **Hareket:** deneme 3'teki kepçeleme. Ek olarak dik eğimler denendi (β = 65, 75, 80°): parmaklar dikleştikçe masaya ilk değen yer parmak ucu olabilir. 48 deneme: β ∈ {25, 40, 55, 65, 75, 80}°, açıklık 80 / 48 mm, t ∈ {2, 5} mm, 2 tohum.
+- **Sonuç: 48'de 0 kaldırma**, en büyük eğim 0,3°.
+  - Geniş çekmece ön duvar çarpmasını çözdü: artık `wall_front` teması yok.
+  - Ama parmak geometrisi engeli sürüyor. Masaya değildiği anda alt ped β = 25°'de 36–50 mm, 40°'de 21–32 mm, 55–80°'de 14–16 mm yukarıda.
+  - Dik açıda masaya parmak ucu değiyor, ama Panda'nın parmak ucu küt ve yuvarlak. Pedin 14 mm altında, 2–5 mm'lik kenarın altına kama gibi giremiyor; duvara dayalı nesneyi yalnızca yatay itiyor.
+  - 48 mm açıklıkta (`open=4`) β = 40°'de masa kuvveti sınırı aşıldı (3 deneme). β = 65°'de bir denemede parmak arka duvara çarptı.
+- **Kitabın duvara ulaştığı doğrulandı.** Sahne `yaw 0` ile kurulduğunda kitap 90° dönük yerleşiyor; betik yanlış yarı-boyutu kullandığı için duvara mesafeyi −6,7…−9,4 mm gösteriyor. Fark tam olarak iki yarı-boyutun farkı (~8 mm), yani kitap duvarda.
+
+**Bütün D denemelerinin özeti** (184 deneme, 0 kaldırma): iki itme varyantı, iki çekmece boyutu, tek duvar, β 25–80°. Bu kurulumda engel çekmece genişliği değil, Panda parmağının kalın gövdesi ve küt ucu. D'yi mümkün kılacak tek değişiklik bir uç efektör değişikliği: parmak ucunda ≤ 1–2 mm'lik ince bir kama ya da tırnak.
+
 **Karar (kullanıcı): D kapsam dışı.** Çekmece sahnesi "uygulanamaz" olarak raporlanıyor ve seçicinin bunu doğru söyleyebildiğini gösteren örnek olarak kalıyor. Deneme 3 `--live` ile canlı izlenebiliyor (`tools/faz9_scoop_feasibility.py` başındaki örnek komut). Seçicide D yok; A, rim_lift, B ve C'nin hiçbiri uygulanamıyor ve bu doğru. `drawer_gap_x` ayarı eklendi (varsayılan boş, mevcut çekmece sahnesini değiştirmiyor).
 
 ## 9.6 Yeni beceriler için kapalı çevrim
@@ -380,3 +393,81 @@ Tabakta dikey sapma seçilmedi: çoğunlukla masaya çarpıp güvenlik durmasıy
 - Yeniden seçim beceri değiştirebiliyor, ama bu deneylerde hiç değiştirmedi (hep aynı beceri ya da hiçbiri).
 
 **Sıradaki:** 9.7 (seçici: VLM, kural, lojistik regresyon, oracle).
+
+## 9.7 Seçici karşılaştırması
+
+**Yöntem: sahne×beceri matrisi** (`tools/run_faz9_matrix.sh`, `results/faz9/matrix/`):
+- Her sahnede çalıştırılabilir her beceri **zorla** koşuldu. Aynı tohumlar kullanıldı (1000000+, 15 tohum), algı SGBM, kapalı çevrim açık (kural izleyici; zorlanan beceri yeniden seçim yapmadan kendini yeniden başlatıyor).
+- Her (sahne, şekil, kalınlık, tohum) için bir sahne görüntüsü kaydedildi (VLM girdisi).
+- Böylece bir seçicinin seçimi, aynı sahnede o becerinin gerçek sonucuna bakılarak puanlanıyor. Seçiciler çevrimdışı ve eşleştirilmiş karşılaştırılıyor (`tools/faz9_selectors.py`).
+- "Hiçbiri" (görev yapılamaz) cevabı yalnızca kategori bazında yapılamaz sahnelerde doğru sayılıyor. Kategori yapılamaz = hiçbir sahnesinde hiçbir beceri başaramadı.
+
+**Matris** (başarı / 15):
+
+| sahne | A (direct_pinch) | C (edge_slide) | rim_lift | B (axial_extract) |
+|---|---|---|---|---|
+| düz kutu 2 mm | 0 (15 `miss`) | 13 | – | – |
+| düz kutu 5 / 7 / 10 mm | 14 / 15 / 15 | 15 / 15 / 14 | – | – |
+| düz disk 2 mm | 12 | 13 | – | – |
+| düz disk 5 / 7 / 10 mm | 15 / 15 / 15 | 15 / 15 / 15 | – | – |
+| masada kalem | **15** | 0 (7 masa kuvveti, kalem yuvarlanıyor) | – | – |
+| tabak | 0 (14 `grasp_lost`) | 0 | **15** | – |
+| kalemlik | 0 (8 erişilemeyen yaklaşma) | – | – | **15** |
+| çekmece (kart 3 mm) | 2 (13 robot temas kuvveti) | 1 | – | – |
+
+- Kalem, tabak ve kalemlikte tek bir beceri çalışıyor, diğerleri 0/15. Beceri ayrımı gerçekten gerekli.
+- Düz nesnelerde A ve C 5 mm ve üstünde eşdeğer. 2 mm'de C güvenilir. A kutuda hiç çalışmıyor, diskte 12/15.
+- Çekmecede 3/15 şans eseri başarı var (D kapsam dışı). Bu yüzden kategori "yapılabilir" sayılıyor ve reddetmek yanlış karar olarak puanlanıyor.
+
+**Seçiciler:**
+- `rule`: sabit öncelik, uygulanabilir beceriler arasından (A > rim_lift > B > D > C).
+- `random`: uygulanabilirler arasından rastgele. Tohum sahne anahtarının crc32'si; önceki sürümde Python `hash()` kullanılıyordu ve süreçten sürece değişiyordu.
+- `lr`: beceri başına lojistik regresyon P(başarı | özellikler), bir tohumu dışarıda bırakan çapraz doğrulama. `lr_nofilter` filtresiz.
+- `vlm_<model>`: yerel Ollama modeli. Girdi: sahne görüntüsü, ölçülen özellikler, beceri açıklamaları; aday listesinden JSON ile seçiyor.
+  - Filtreli: adaylar yalnızca uygulanabilir beceriler, hiçbiri yoksa sorulmuyor.
+  - `_nofilter`: tüm beceriler aday.
+  - Modeller gemma3 (4B) ve qwen2.5vl:3b; CPU'da, sıcaklık 0, yanıtlar önbellekte.
+- `oracle`: o sahnede başarılı olan bir beceri (üst sınır).
+
+**Sonuç** (180 sahne, `results/faz9/selectors.json`):
+
+| seçici | doğru karar % [%95 GA] | kaldırma | rule'a göre yalnızca bu / yalnızca rule doğru | McNemar p |
+|---|---|---|---|---|
+| oracle | 92,2 [87,4–95,3] | 166 | 5 / 0 | 0,062 |
+| rule | 89,4 [84,1–93,1] | 161 | – | – |
+| random | 88,9 [83,5–92,7] | 160 | 0 / 1 | 1,0 |
+| lr | 88,9 [83,5–92,7] | 160 | 0 / 1 | 1,0 |
+| lr_nofilter | 88,3 [82,8–92,2] | 159 | 0 / 2 | 0,5 |
+| vlm_gemma3 | 89,4 [84,1–93,1] | 161 | 0 / 0 | 1,0 |
+| vlm_qwen2.5vl | 88,9 [83,5–92,7] | 160 | 0 / 1 | 1,0 |
+| vlm_qwen2.5vl_nofilter | 88,9 [83,5–92,7] | 160 | 1 / 2 | 1,0 |
+| **vlm_gemma3_nofilter** | **77,2** [70,6–82,7] | 139 | 4 / 26 | **< 0,001** |
+
+VLM çağrıları: 4 koşuda hata 0, geçersiz yanıt 0 (her model 165 filtreli + 180 filtresiz karar).
+
+**Bulgular:**
+1. **Uygulanabilirlik filtresi seçimin büyük kısmını yapıyor.** Filtre kalemde, tabakta ve kalemlikte tek beceri bırakıyor, çekmecede hiç bırakmıyor. Düz nesnelerde kalan iki beceri (A, C) 5 mm ve üstünde eşdeğer. Seçicinin hata yapma alanı kalmadığı için filtreli tüm seçiciler rule'dan en fazla 1 sahne ayrılıyor.
+2. **Filtresiz VLM filtrenin değerini gösteriyor.**
+   - gemma3 filtresiz olunca 22 sahne kaybediyor (p<0,001): tabakların 10/15'inde A seçiyor (0/15 çalışıyor), 2 mm kutuların 29/30'unda A seçiyor (yalnız 14/30 çalışıyor).
+   - qwen2.5vl filtresizde de neredeyse hep aynı yerde: düz nesnelerde hemen hep C, kalemlikte B, tabakta rim_lift, masada kalemde A. Bu, görüntüden çok "in_a_holder", "cross_section" gibi ölçüm alanlarına dayanan, kurala benzer bir davranış. Kalınlığa bakmadan C seçtiği için düz nesnelerde de doğru çıkıyor.
+   - Sonuç: VLM tek başına güvenilir bir seçici değil; filtreyle birlikteyken zararsız ama katkısız.
+3. **Oracle'ın 5 sahnelik farkı:**
+   - 3'ü çekmecedeki şans eseri başarılar.
+   - 2'si ince disklerde (<7 mm): C başarısız, A başarılı. Filtre bunlarda A'yı h_min = 7 mm yüzünden dışarıda bırakıyor.
+   - Kapalı çevrimde A 5 mm'de 29/30, 2 mm diskte 12/15 başarıyor; h_min kapalı çevrim için muhafazakâr. Ancak 2 mm kutuda 0/15. Eşiği 5 mm'ye indirmek bu matriste 5 mm kutuda 1 kayıp, diskte 0 kayıp getirirdi.
+   - Fark anlamlı değil (p=0,062), eşik değiştirilmedi.
+4. **Öğrenilmiş seçici (lr) filtreye bir şey eklemiyor.** Özellikler beceri sonucunu ayırıyor, ama filtre zaten aynı ayrımı yapıyor. Filtresiz lr de 159/180: sahne türü özelliklerinden (tutucu, duvar, şekil) aynı kuralı öğreniyor.
+5. **Çekmece:** filtreli tüm seçiciler reddediyor (doğru davranış, ama 3/15 şans eseri başarı yüzünden puanda yanlış). Filtresiz VLM'ler A ya da C seçip 2/15 ve 1/15 tutturuyor. A'nın 13 başarısızlığı robot temas kuvveti güvenlik durması.
+
+**Pratik maliyet:**
+- CPU'da (4 GB GPU MuJoCo'ya ayrılmış) VLM çağrısı 40–50 s sürüyor, kural seçici milisaniye.
+- gemma3'ün Ollama CPU çalıştırıcısı görüntülü çağrı başına ~300 MB sızdırıyor: 25 çağrıda 9,8 GB'a çıkıp OOM ile öldürüldü. Çözüm: 10 çağrıda bir model boşaltılıyor (`reload_every`), bağlantı hatasında 3 kez bekleyip yeniden deneniyor. qwen2.5vl'de sızıntı yok.
+
+**Sonuç:** Bu beceri kümesi ve sahnelerde sistemin başarısı seçiciden değil, uygulanabilirlik filtresi φ_k ve becerilerin kendisinden geliyor. Kural seçici aynı doğrulukta, hızlı ve açıklanabilir olduğu için varsayılan olarak kalıyor. VLM'nin değer katabileceği durumlar, filtrenin karar veremediği (birden çok uygulanabilir, sonuçları farklı) sahneler; bu matriste böyle bir kategori yok.
+
+**Sınırlar:**
+- Tek beceri sonucu, tek tohum. Zorlanan becerinin o sahnedeki sonucu bir kez ölçüldü; şans eseri başarı ya da başarısızlık seçiciyi yanlış puanlayabilir.
+- VLM'ler küçük (3–4B) ve CPU'da. Daha büyük modeller (bulut) kullanıcı kararıyla kullanılmadı.
+- D kapsam dışı olduğu için çekmece kategorisinde gerçek bir seçim yok.
+
+**Sıradaki:** 9.8 deneyler.

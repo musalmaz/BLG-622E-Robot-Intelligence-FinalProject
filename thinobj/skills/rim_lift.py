@@ -136,6 +136,9 @@ class RimLift(Skill):
     def __init__(self, g: GripperSpec | None = None):
         self.g = g or GripperSpec()
 
+    def executable(self, f: SceneFeatures) -> bool:
+        return "plate_radius" in f.extra
+
     def applicable(self, f: SceneFeatures, g: GripperSpec | None, cfg) -> Applicability:
         if f.shape != "plate":
             return Applicability(False, ["no_lip"], {})

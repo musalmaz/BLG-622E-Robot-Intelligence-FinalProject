@@ -35,7 +35,7 @@ p.add_argument("--wall", type=float, nargs="+", default=[0.03, 0.06])
 p.add_argument("--thick", type=float, nargs="+", default=[2, 5])
 p.add_argument("--seeds", type=int, default=2)
 p.add_argument("--mount", default="low", choices=["low", "high"])
-p.add_argument("--scene", default="drawer", choices=["drawer", "wall"],
+p.add_argument("--scene", default="drawer", choices=["drawer", "wall", "wide"],
                help="drawer: 4 walls; wall: a single back wall on the open table (Phase 8 'basic'), no front wall in the hand's way")
 p.add_argument("--out", default="results/faz9/scoop_feasibility.jsonl")
 p.add_argument("--live", action="store_true", help="show each trial in a MuJoCo window (needs DISPLAY)")
@@ -89,7 +89,9 @@ def live_sync(env, label=""):
 
 
 for th, wall, beta, nopen in itertools.product(a.thick, a.wall, a.beta, a.open):
-    if a.scene == "drawer":
+    if a.scene == "wide":                                  # wide_drawer scene preset (scenarios.py), wall height from --wall
+        ov = scene_override("wide_drawer") + [f"env.thin.thickness_mm={th}", f"env.thin.drawer_wall_height={wall}"]
+    elif a.scene == "drawer":
         ov = scene_override("card_drawer") + [f"env.thin.thickness_mm={th}", "env.thin.yaw_range_deg=[0,0]", "env.thin.drawer_gap_x=[0.07,0.08]",
                                               "env.thin.drawer_gap=[0.015,0.03]", f"env.thin.drawer_wall_height={wall}"]
     else:
@@ -135,7 +137,7 @@ for th, wall, beta, nopen in itertools.product(a.thick, a.wall, a.beta, a.open):
 
         pos = env.sim.data.body_xpos[env.cube_body_id].copy()
         s0 = np.array([pos[0], pos[1] + hy + 0.012, zt + 0.0095])
-        if a.scene == "drawer":
+        if a.scene in ("drawer", "wide"):
             wall_in = env.drawer_inner["y"][0]
         else:
             w = env.wall_info["wall_back"]

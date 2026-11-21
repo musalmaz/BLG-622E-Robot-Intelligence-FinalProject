@@ -24,6 +24,11 @@ SKILL_SCENES = {
     "plate_table": (["env.thin.shape=plate", "env.thin.scenario=empty", TOP, "env.thin.gripper_kp=20000"], "rim_lift", [3]),   # service plate, lifted from below its rim
     "pen_holder":  (["env.thin.shape=pen", "env.thin.scenario=holder", TOP, "env.thin.gripper_kp=20000", HIGH_MOUNT], "axial_extract", [8, 10]),        # pen in a holder (B)
     "card_drawer": (["env.thin.shape=box", "env.thin.scenario=drawer", TOP], "wall_lean", [2, 3, 5]),          # card / book in a drawer (D)
+    # 9.5b (user request): a WIDE drawer, enclosed on all four sides, wide enough for the hand: back wall close behind the object (the
+    # stop), side walls 7-8 cm away, front (robot-side) wall 10-12 cm away so a pitched hand reaches in over it; raised mount (reach).
+    "wide_drawer": (["env.thin.shape=box", "env.thin.scenario=drawer", TOP, HIGH_MOUNT, "env.thin.yaw_range_deg=[0,0]",
+                     "env.thin.drawer_gap=[0.015,0.03]", "env.thin.drawer_gap_x=[0.07,0.08]", "env.thin.drawer_gap_front=[0.10,0.12]"],
+                    "wall_lean", [2, 5]),
 }
 
 

@@ -1,0 +1,395 @@
+{
+ "results": {
+  "oracle": {
+   "correct": 166,
+   "n": 180,
+   "pick": 166,
+   "n_feasible": 180,
+   "refuse": 0,
+   "n_infeasible": 0,
+   "vs_rule": [
+    5,
+    0
+   ],
+   "p": 0.0625,
+   "per_category": {
+    "card_drawer": [
+     3,
+     15
+    ],
+    "flat box thick (>=7 mm)": [
+     30,
+     30
+    ],
+    "flat box thin (<7 mm)": [
+     28,
+     30
+    ],
+    "flat disk thick (>=7 mm)": [
+     30,
+     30
+    ],
+    "flat disk thin (<7 mm)": [
+     30,
+     30
+    ],
+    "pen_holder": [
+     15,
+     15
+    ],
+    "pen_table": [
+     15,
+     15
+    ],
+    "plate_table": [
+     15,
+     15
+    ]
+   },
+   "choices": {
+    "direct_pinch": 132,
+    "edge_slide": 18,
+    "axial_extract": 15,
+    "rim_lift": 15
+   }
+  },
+  "rule": {
+   "correct": 161,
+   "n": 180,
+   "pick": 161,
+   "n_feasible": 180,
+   "refuse": 0,
+   "n_infeasible": 0,
+   "vs_rule": [
+    0,
+    0
+   ],
+   "p": 1.0,
+   "per_category": {
+    "card_drawer": [
+     0,
+     15
+    ],
+    "flat box thick (>=7 mm)": [
+     30,
+     30
+    ],
+    "flat box thin (<7 mm)": [
+     28,
+     30
+    ],
+    "flat disk thick (>=7 mm)": [
+     30,
+     30
+    ],
+    "flat disk thin (<7 mm)": [
+     28,
+     30
+    ],
+    "pen_holder": [
+     15,
+     15
+    ],
+    "pen_table": [
+     15,
+     15
+    ],
+    "plate_table": [
+     15,
+     15
+    ]
+   },
+   "choices": {
+    "None": 15,
+    "edge_slide": 68,
+    "direct_pinch": 67,
+    "axial_extract": 15,
+    "rim_lift": 15
+   }
+  },
+  "random": {
+   "correct": 160,
+   "n": 180,
+   "pick": 160,
+   "n_feasible": 180,
+   "refuse": 0,
+   "n_infeasible": 0,
+   "vs_rule": [
+    0,
+    1
+   ],
+   "p": 1.0,
+   "per_category": {
+    "card_drawer": [
+     0,
+     15
+    ],
+    "flat box thick (>=7 mm)": [
+     29,
+     30
+    ],
+    "flat box thin (<7 mm)": [
+     28,
+     30
+    ],
+    "flat disk thick (>=7 mm)": [
+     30,
+     30
+    ],
+    "flat disk thin (<7 mm)": [
+     28,
+     30
+    ],
+    "pen_holder": [
+     15,
+     15
+    ],
+    "pen_table": [
+     15,
+     15
+    ],
+    "plate_table": [
+     15,
+     15
+    ]
+   },
+   "choices": {
+    "None": 15,
+    "edge_slide": 97,
+    "direct_pinch": 38,
+    "axial_extract": 15,
+    "rim_lift": 15
+   }
+  },
+  "lr": {
+   "correct": 160,
+   "n": 180,
+   "pick": 160,
+   "n_feasible": 180,
+   "refuse": 0,
+   "n_infeasible": 0,
+   "vs_rule": [
+    0,
+    1
+   ],
+   "p": 1.0,
+   "per_category": {
+    "card_drawer": [
+     0,
+     15
+    ],
+    "flat box thick (>=7 mm)": [
+     29,
+     30
+    ],
+    "flat box thin (<7 mm)": [
+     28,
+     30
+    ],
+    "flat disk thick (>=7 mm)": [
+     30,
+     30
+    ],
+    "flat disk thin (<7 mm)": [
+     28,
+     30
+    ],
+    "pen_holder": [
+     15,
+     15
+    ],
+    "pen_table": [
+     15,
+     15
+    ],
+    "plate_table": [
+     15,
+     15
+    ]
+   },
+   "choices": {
+    "None": 15,
+    "edge_slide": 82,
+    "direct_pinch": 53,
+    "axial_extract": 15,
+    "rim_lift": 15
+   }
+  },
+  "lr_nofilter": {
+   "correct": 159,
+   "n": 180,
+   "pick": 159,
+   "n_feasible": 180,
+   "refuse": 0,
+   "n_infeasible": 0,
+   "vs_rule": [
+    0,
+    2
+   ],
+   "p": 0.5,
+   "per_category": {
+    "card_drawer": [
+     0,
+     15
+    ],
+    "flat box thick (>=7 mm)": [
+     29,
+     30
+    ],
+    "flat box thin (<7 mm)": [
+     28,
+     30
+    ],
+    "flat disk thick (>=7 mm)": [
+     30,
+     30
+    ],
+    "flat disk thin (<7 mm)": [
+     27,
+     30
+    ],
+    "pen_holder": [
+     15,
+     15
+    ],
+    "pen_table": [
+     15,
+     15
+    ],
+    "plate_table": [
+     15,
+     15
+    ]
+   },
+   "choices": {
+    "None": 15,
+    "edge_slide": 70,
+    "direct_pinch": 65,
+    "axial_extract": 15,
+    "rim_lift": 15
+   }
+  },
+  "vlm_gemma3": {
+   "correct": 161,
+   "n": 180,
+   "pick": 161,
+   "n_feasible": 180,
+   "refuse": 0,
+   "n_infeasible": 0,
+   "vs_rule": [
+    0,
+    0
+   ],
+   "p": 1.0,
+   "per_category": {
+    "card_drawer": [
+     0,
+     15
+    ],
+    "flat box thick (>=7 mm)": [
+     30,
+     30
+    ],
+    "flat box thin (<7 mm)": [
+     28,
+     30
+    ],
+    "flat disk thick (>=7 mm)": [
+     30,
+     30
+    ],
+    "flat disk thin (<7 mm)": [
+     28,
+     30
+    ],
+    "pen_holder": [
+     15,
+     15
+    ],
+    "pen_table": [
+     15,
+     15
+    ],
+    "plate_table": [
+     15,
+     15
+    ]
+   },
+   "choices": {
+    "None": 15,
+    "edge_slide": 73,
+    "direct_pinch": 62,
+    "axial_extract": 15,
+    "rim_lift": 15
+   }
+  },
+  "vlm_gemma3_nofilter": {
+   "correct": 139,
+   "n": 180,
+   "pick": 139,
+   "n_feasible": 180,
+   "refuse": 0,
+   "n_infeasible": 0,
+   "vs_rule": [
+    4,
+    26
+   ],
+   "p": 5.947612226009369e-05,
+   "per_category": {
+    "card_drawer": [
+     2,
+     15
+    ],
+    "flat box thick (>=7 mm)": [
+     30,
+     30
+    ],
+    "flat box thin (<7 mm)": [
+     15,
+     30
+    ],
+    "flat disk thick (>=7 mm)": [
+     30,
+     30
+    ],
+    "flat disk thin (<7 mm)": [
+     27,
+     30
+    ],
+    "pen_holder": [
+     15,
+     15
+    ],
+    "pen_table": [
+     15,
+     15
+    ],
+    "plate_table": [
+     5,
+     15
+    ]
+   },
+   "choices": {
+    "direct_pinch": 157,
+    "edge_slide": 3,
+    "axial_extract": 15,
+    "rim_lift": 5
+   }
+  }
+ },
+ "vlm_stats": {
+  "vlm_gemma3": {
+   "calls": 91,
+   "cached": 74,
+   "invalid": 0,
+   "errors": 0
+  },
+  "vlm_gemma3_nofilter": {
+   "calls": 180,
+   "cached": 0,
+   "invalid": 0,
+   "errors": 0
+  }
+ },
+ "n": 180
+}

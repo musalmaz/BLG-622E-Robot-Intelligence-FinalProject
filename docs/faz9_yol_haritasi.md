@@ -55,5 +55,5 @@ Toplam kabaca 3–4 hafta, D zorlanırsa bir hafta daha. Önerilen sıra: 9.0 �
 - [x] 9.4 B: Eksen boyunca çıkarma (kalemlik sahnesinde yükseltilmiş montaj; 38/40 sim, 38/40 SGBM)
 - [x] 9.5 D: Duvara yaslama, fizibilite denemesi: bu kurulumda olumsuz (itme/bastırma 64 denemede en büyük eğim 0,8°; alttan kepçeleme 72 denemede 0 kaldırma). Kullanıcı kararı: D kapsam dışı
 - [x] 9.6 Kapalı çevrim (kural izleyici + yeniden ölç / yeniden seç / yeniden başlat): kasıtlı hatayla A 56,7→100, rim_lift 40→76,7, B 40→96,7
-- [ ] 9.7 Seçici (kural, lojistik regresyon, VLM, oracle)
+- [x] 9.7 Seçici (kural, rastgele, lojistik regresyon, VLM gemma3 / qwen2.5vl, oracle) sahne×beceri matrisinde (180 sahne, SGBM, kapalı çevrim): filtreyle tüm seçiciler eşit (%88,3–89,4; oracle 92,2, p=0,062). Filtresiz gemma3 %77,2 (p<0,001): uygulanabilirlik filtresi asıl katkı
 - [ ] 9.8 Deneyler
