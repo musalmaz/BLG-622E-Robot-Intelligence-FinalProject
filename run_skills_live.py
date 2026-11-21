@@ -10,7 +10,7 @@ Keys in the MuJoCo window: SPACE = pause / resume, N = next episode, ESC / close
   python run_skills_live.py --scene plate_table --perception sgbm      # raised-rim plate, stereo perception
   python run_skills_live.py --scene flat_table --shape box --thickness 2   # book on the open table (C, the Phase 8 system)
   python run_skills_live.py --scene flat_table --shape disk --thickness 10 # thick disk: A is selected
-  python run_skills_live.py --scene card_drawer                       # drawer: no skill yet -> infeasible, scene is shown
+  python run_skills_live.py --scene card_drawer                       # drawer: no skill applies (D out of scope) -> infeasible, scene is shown
   python run_skills_live.py --scene pen_holder --camera stereo_top_left
   python run_skills_live.py --scene pen_table --skill edge_slide       # force a skill whatever the selector says
 """

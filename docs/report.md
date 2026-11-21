@@ -1,0 +1,275 @@
+# Grasping Thin Objects with a Skill Library: Problem, Benchmark and Preliminary Results
+
+ITU Robot Intelligence, final project report. Simulated Franka Panda (robosuite / MuJoCo).
+
+Detailed notes per phase (Turkish): `docs/faz2_notlar.md` … `docs/faz9_notlar.md`, `docs/faz8_ozet.md`, `docs/rapor.md`.
+
+---
+
+## 1. Problem Statement
+
+### 1.1 Motivation
+
+A parallel-jaw gripper grasps an object by closing its fingers on two opposite faces. A thin object lying flat on a table (a book, a card, a coin, a plate rim, a pen) offers almost nothing to close on: the only graspable feature is the **edge height above the table**, h_e, which can be 2 mm. When the fingertips descend to the table and close, they slide over such a low edge and close on nothing.
+
+In our simulation, a direct top-down pinch succeeds on a 2 mm round rod 20/20 times, but on a 2 mm flat book 0/20 times. The difficulty is therefore set by h_e and the cross-section, not by thickness alone. Humans solve this with non-prehensile pre-manipulation: slide the object over the table edge, lift a plate by its rim, pull a pen out of a holder along its axis, or tip a card against a wall. This project builds and evaluates such a system for a standard Panda hand.
+
+### 1.2 Formal definition
+
+**Scene and object.**
+- A scene s ~ D contains one rigid thin object O on a table, possibly with fixtures: walls, a pen holder, a drawer.
+- O has length L ≥ width W ≫ thickness t, a cross-section c ∈ {flat, cylindrical}, a pose (lying / upright) and a graspable edge height h_e.
+- Mass, friction, size and pose are randomized per episode.
+- The true state x_t (object pose, contacts) is **not observed**.
+
+**Observations.** At 20 Hz the robot receives
+
+  o_t = (I^L_t, I^R_t, q_t, τ_t, w_t, p^ee_t),
+
+where:
+- I^L, I^R: a calibrated stereo RGB pair (12 cm baseline).
+- q: joint positions.
+- τ: joint torques.
+- w: gripper opening.
+- p^ee: end-effector pose.
+
+**Actions.** a_t = (Δp^ee, ΔR^ee, g_t): an operational-space Cartesian command plus a gripper command g_t ∈ {open, hold, close}. Horizon T = 2400 steps (120 s).
+
+**Success.**
+
+  S = 1  ⇔  ∃ an interval of 2 s in which z_bottom(O) − z_table ≥ 0.04 m,
+
+and no safety violation occurred. A safety violation is a robot–table contact force > 40 N or any other robot contact > 80 N; it ends the episode.
+
+**Skill-based formulation.**
+- A library of skills K = {A direct pinch, A2 rim lift, B axial extraction, C edge slide, D wall lean}.
+- Each skill k ∈ K has:
+  - an **applicability predicate** φ_k(f) ∈ {0, 1} on measured scene features f, encoding the physical preconditions;
+  - a **phase controller** π_k (a finite-state machine of motion primitives);
+  - a **recovery policy** ρ_k triggered by a failure monitor.
+- The feature vector is f = g(o_0): edge height, L, W, t, cross-section, pose, distance to the free table edge, whether the path to the edge is blocked, walls, holder, lateral clearance.
+
+The system must:
+
+1. **Perceive**: estimate f̂ = g(o_0) from stereo.
+2. **Select**: k̂ = σ(f̂, I) ∈ {k ∈ K : φ_k(f̂) = 1} ∪ {∅}, where ∅ means "report infeasible, do not move".
+3. **Execute and monitor**: run π_k̂. A monitor m(o_{t−15:t}) ∈ {normal, failure types} triggers ρ_k̂: re-measure, re-check φ, re-select, restart.
+
+**Objective.**
+
+  max_{g, σ, {π_k, ρ_k}}  E_{s~D} [ S ]  for scenes where some skill can succeed,
+
+and correct refusal (k̂ = ∅) on scenes where none can.
+
+Secondary metrics:
+- selection correctness (chosen skill succeeds on that scene, or correct refusal)
+- failure detection F1, latency and false-alarm rate
+- perception error
+- safety stops
+
+**Constraints (Panda hand).** Maximum opening 80 mm, finger width 20 mm, fingertip thickness ~10 mm. Single arm, no tool changes, no custom fingers.
+
+### 1.3 Research questions
+
+- **RQ1 (perception):** how accurately can stereo vision measure thickness, pose and edge distance of 2–10 mm objects, and does perception error limit success?
+- **RQ2 (failure detection):** can failures be detected online from observable signals only (torques, gripper width, perception), and does a learned detector beat rules?
+- **RQ3 (closed loop):** how much does monitoring and recovery add over open-loop and verified execution?
+- **RQ4 (selection):** does a vision-language model (VLM) choose strategies or skills better than a rule, and does it need the applicability filter?
+- **RQ5 (skill library):** does a library of skills with geometric applicability filters extend the scenes that can be solved, compared with the single best skill (edge slide)?
+
+---
+
+## 2. Environment, Benchmark and Dataset
+
+### 2.1 Simulator and robot
+
+| item | setting |
+|---|---|
+| simulator | robosuite on MuJoCo, operational-space controller, 20 Hz control |
+| robot | Franka Panda, standard parallel gripper |
+| mount | facing the free (+y) table edge, base 58 cm below the table. The default robosuite mount cannot reach the horizontal pinch pose needed for edge slide (wrist joint limit). Pen-holder and wide-drawer scenes: base raised 30 cm (reach to the pen top). |
+| gripper | default servo; plate and pen-holder scenes use a stiffer servo (~20 N per finger) |
+| safety layer | table force > 40 N or other robot contact > 80 N → retreat and terminate |
+| cameras | side stereo pair (−x view, 640×480, 12 cm baseline) used for C, chosen to avoid occlusion by the arm during pushing (mean visibility 97 % vs 43 % from front-top); overhead stereo pair for the Phase 9 scenes; best view selected per object |
+| stereo | SGBM (CPU, ~40 ms) or Fast-FoundationStereo (GPU, ~195 ms); object and table textured for matching; object mask from simulator segmentation (an RGB U-Net mask is also implemented: thickness difference ≤ 0.01 mm) |
+| other perception modes | oracle (true state) and noisy depth (simulated depth + stereo-like noise) for ablations |
+
+### 2.2 Objects
+
+| object | geometry | randomized |
+|---|---|---|
+| book (box, FlatLab textures) | 58–78 × 71–97 mm, t = 2, 3, 5, 7, 10 mm | size ±15 %, mass 5–30 g, friction 0.3–0.8, yaw, position |
+| disk | Ø 51–69 mm, same thicknesses | same |
+| pen | cylinder Ø 6–10 mm, ~14 cm long | same; rolling friction |
+| service plate | foot, well and sloped rim (as `data/service_plate.jpg`), Ø 17–23 cm, rim 22–28 mm | mass 0.10–0.25 kg |
+| coin | Ø 21–29 mm, t = 2, 3 mm | same |
+| small card / short card | 26–35 × 17–23 mm / 34–46 × 21–29 mm, t = 2, 3 mm | same |
+| FlatLab pools (generalization) | books, magazines, photo albums, paintings, cutting boards (seen / unseen instance / unseen class) | — |
+
+### 2.3 Benchmark scenes
+
+| scene | content | skill that should work |
+|---|---|---|
+| `flat_table` | book or disk on an open table | C (thin), A (≥ 7 mm) |
+| DexDiff-like scenarios (Phase 8) | empty, basic (low wall behind), surround (walls on three sides), broad (object at the reach limit) | C |
+| `pen_table` | pen lying on the table | A |
+| `plate_table` | service plate | rim lift |
+| `pen_holder` | pen upright or tilted in a textured holder | B |
+| `card_drawer` | card / book in a four-walled drawer | D (none of A, B, C) |
+| `coin_table`, `small_card`, `short_card` | short flat objects | A with the short-object threshold (C cannot: too short to overhang) |
+
+The success criterion (2 s above 4 cm) follows FlatLab. The DexDiff-like scenarios mirror the layouts of that benchmark. Their published numbers come from a different robot, objects and training data, so they are not compared directly.
+
+### 2.4 Datasets built in the project
+
+- **Failure dataset (Phase 4):** 1800 episodes (train 1200 / val 200 / test-seen 200 / test-unseen 200, ~770 k steps).
+  - Collected with deliberate control perturbations: push height, speed, grasp offset.
+  - Labels generated automatically from MuJoCo contacts and object pose: normal, no contact, overshoot, miss, grasp failure.
+  - Model inputs are only observable signals (51 features per step); ground truth is used only for labels.
+  - Test-unseen uses unseen objects, sizes and thicknesses.
+- **SGBM failure dataset (Phase 8):** same splits and perturbations, collected with stereo perception, used to retrain the learned monitor.
+- **Scene × skill matrix (Phase 9.7):**
+  - Every executable skill forced on 180 scene instances, with one scene image each.
+  - Ground truth for scoring selectors.
+
+### 2.5 Baselines and protocol
+
+- **Baselines:**
+  - open-loop execution (one measurement, no verification, no monitoring)
+  - a FlatLab "Slide"-like push with a fixed 14 mm overhang (open loop and verified)
+  - the Phase 8 single-skill system (C only)
+  - rule-based vs. learned monitor
+  - rule, logistic-regression, random, oracle and VLM selectors: local gemma3 4B and qwen2.5-vl 3B via Ollama on CPU; no cloud models
+- **Protocol:**
+  - All conditions are run on the same seeds, so they are paired episode by episode. Differences are tested with the exact McNemar test.
+  - Rates are reported with 95 % Wilson intervals.
+  - Design decisions were made on one seed range. Final numbers come from seed ranges never used for a decision (C system 900000+, Phase 9 end-to-end 1100000+, short-object filter 1200000+).
+  - Every episode was run once; no repetition across seed sets.
+
+---
+
+## 3. Preliminary Results
+
+### 3.1 Implementation
+
+| component | implementation |
+|---|---|
+| C edge slide | FSM push → align → insert → close → lift → hold. Push stops when the measured overhang reaches 20 mm, with the center of mass at least 2 mm inside the edge. Push–look loop: retreat, re-measure on a clean image, re-push if short. |
+| perception | stereo → depth → RANSAC table plane → thickness, pose, size, shape. Phase 9 adds class (box, disk, pen, plate), cross-section, upright pen axis and tip, holder, walls, blocked edge path, clearance. |
+| monitors | rule-based (thresholds on observable signals) and learned GRU (64 units, 0.8 s window, 5-step confirmation) |
+| recovery | C: per failure type (re-push, re-open and re-align), budget 2 per type and 4 per episode, then one replan. Phase 9 skills: open, back off, re-measure, re-check applicability, re-select, restart (2 retries). |
+| skills | A direct pinch (touch-down, back off 1 mm, close), A2 rim lift (hand pitched to the rim slope, one finger under the rim), B axial extraction (align with the measured pen axis, grasp the exposed part, pull along the axis), C edge slide |
+| applicability | A: h_e ≥ h_min(c, L), width ≤ 80 mm − margin, lying. C: non-empty overhang range, reachable, path to edge free, flat. Rim lift: lip gap ≥ 18 mm. B: in a holder, ≥ 22 mm exposed. |
+| selectors | fixed priority rule (A > rim lift > B > D > C), logistic regression, VLM (filtered / unfiltered), oracle |
+
+Code: `thinobj/` (env, perception, control, monitor, planner, skills, selector). 69 unit tests.
+
+### 3.2 RQ1: perception
+
+| perception | thickness RMSE (2 / 5 / 10 mm) | notes |
+|---|---|---|
+| noisy depth (side camera) | 0.03 / 0.10 / 0.31 mm (box) | shape classification 100 % |
+| SGBM, textured objects | 0.14–0.39 mm | 1–3 mm error on untextured surfaces |
+| Phase 9 scene features (SGBM) | — | object class and blocked-edge flag correct in 1140 / 1140 measurements |
+
+Perception was not the limiting factor for C: oracle and noisy depth reached the same 112/120 in a matched test. In the full system, stereo costs ~2–3 points compared with noisy depth.
+
+### 3.3 RQ2–RQ3: edge slide system (C), Phase 8
+
+500 paired episodes per condition (box and disk × 2/3/5/7/10 mm × 50 seeds, noisy depth):
+
+| condition | success % | p vs. full |
+|---|---|---|
+| Slide-like, fixed 14 mm, open loop | 73.2 | < 0.001 |
+| open loop (measured 20 mm target) | 85.8 | < 0.001 |
+| Slide-like, verified push | 87.2 | < 0.001 |
+| verified push, no recovery | 95.0 | < 0.001 |
+| **full** (verification + learned monitor + recovery) | **98.6** | — |
+| full with rule monitor | 98.4 | 1.0 |
+| learned monitor, joint torques hidden | 62.4 | < 0.001 |
+| oracle perception + learned monitor | 18.4 | < 0.001 (false alarms) |
+
+- **Verification after the push is the largest gain:** +9.2 points over open loop. Recovery adds another +3.6, mostly on 3 mm and boxes.
+- **The measured target beats a fixed one:** the 20 mm overhang target improves on the fixed 14 mm target by +12.6 points (open loop) and +7.8 (verified).
+- **Failure detection offline (RQ2, test-unseen):** step macro-F1 0.85 for the GRU vs 0.59 for rules, about 3× earlier warning. Online, though, rule and learned monitors give the same success. The learned monitor depends on torques and raises false alarms when perception differs from its training data (FoundationStereo 69.0 %). Retraining on SGBM data fixes this (96.9 % on FoundationStereo).
+- **Robustness:**
+  - DexDiff-like scenarios: full system 97–99 %, Slide-like verified 89–92 %, Slide-like open loop 60–81 % (300 episodes per cell).
+  - Generalization over FlatLab pools: seen 87.6 %, unseen instance 92.4 %, unseen class 81.2 % (250 each).
+- **Final C system** (`configs/final.yaml`: SGBM, 20 mm target, verification, rule monitor, recovery, no planner), fresh seeds:
+
+| variant | success [95 % CI] | 2 / 3 / 5 / 7 / 10 mm |
+|---|---|---|
+| rule monitor | **96.4** [94.4–97.7] (482/500) | 92 / 97 / 98 / 97 / 98 |
+| learned monitor (SGBM-trained) | 96.0 [93.9–97.4] | 92 / 96 / 97 / 98 / 97 |
+
+### 3.4 RQ4: strategy and skill selection
+
+- **Strategy selection inside C (Phase 7):** picking the best strategy per cell from an oracle table gains only ~5 %.
+  - Both VLMs chose the same strategy in every episode.
+  - In the full system no planner beat the fixed 20 mm target.
+- **Skill selection (Phase 9.7, 180 scenes, scored against the scene × skill matrix):**
+
+| selector | correct decisions % [95 % CI] | vs. rule (only this / only rule correct) | p |
+|---|---|---|---|
+| oracle (upper bound) | 92.2 [87.4–95.3] | 5 / 0 | 0.062 |
+| rule | 89.4 [84.1–93.1] | — | — |
+| VLM gemma3, filtered | 89.4 | 0 / 0 | 1.0 |
+| VLM qwen2.5-vl, filtered / unfiltered | 88.9 / 88.9 | 0 / 1, 1 / 2 | 1.0 |
+| logistic regression / random | 88.9 | 0 / 1 | 1.0 |
+| **VLM gemma3, unfiltered** | **77.2** [70.6–82.7] | 4 / 26 | < 0.001 |
+
+- **The applicability filter does most of the selection.** On the pen, the plate and the holder exactly one skill works and the others score 0/15. The filter leaves that one skill, and every filtered selector is equivalent.
+- **Without the filter a VLM makes physically impossible choices:** gemma3 picks direct pinch for 10/15 plates, where it works 0/15.
+- **Cost:** a VLM decision takes 40–50 s on CPU.
+
+### 3.5 RQ5: the skill library
+
+- **Edge height threshold (direct pinch forced, 20 episodes per cell):**
+  - Long flat edges: 2 mm 17/60, 3 mm 40/60, 5 mm 49/60, 7 mm 60/60.
+  - Round rods: 20/20 from 2 mm.
+  - Short flat objects (≤ 30 mm long): 27/30 at 2 mm.
+  - So h_min depends on cross-section and length: 2 mm for rods; 1.8 / 2.8 / 7 mm for flat objects up to 30 mm / up to 50 mm / longer.
+- **Individual skills:**
+  - Rim lift (plate): 40/40 with simulator features, 39/40 with SGBM.
+  - Axial extraction (holder): 38/40 with both.
+- **Closed loop for the new skills:** an injected first-attempt grasp error was used; success without → with recovery, paired:
+  - direct pinch 56.7 → 100 %
+  - rim lift 40 → 76.7 %
+  - axial extraction 40 → 96.7 %
+  - all p ≤ 0.001.
+- **End-to-end** (fresh seeds 1100000+, 20 per cell, SGBM, closed loop). Full system = perception → filter → rule selector → skill → recovery. C only = the Phase 8 system on the same episodes.
+
+| scene | full system % | C only (Phase 8) % | skill chosen |
+|---|---|---|---|
+| flat box 2 / 3 / 5 / 7 / 10 mm | 95 / 85 / 95 / 100 / 100 | 95 / 85 / 95 / 95 / 95 | C; A from 7 mm |
+| flat disk 2 / 3 / 5 / 7 / 10 mm | 90 / 100 / 100 / 100 / 100 | same | C; A from 7 mm |
+| pen on table 6 / 8 / 10 mm | 100 / 100 / 100 | 30 / 25 / 25 | A |
+| service plate | 100 | 0 | rim lift |
+| pen holder 8 / 10 mm | 100 / 100 | 0 / 0 | B |
+| **total (320)** | **97.8** [95.6–98.9] | 64.7 [59.3–69.7] | 106 / 0 discordant, p < 10⁻¹⁹ |
+
+- **Drawer:** all 60 episodes refused, correctly. Forced skills succeeded only 6/120 times there.
+- **Short objects:** coins and small cards were expected to be out of scope, but forced direct pinch lifted them (40/40 and 33/40). With the length-dependent h_min, success on fresh seeds rose from 7/120 to 81/120.
+- **Wall lean (D):** infeasible with standard Panda fingers in this simulation. 184 trials (push, press-and-drag, scooping, wide drawer) gave 0 lifts; the fingers are too thick under the pad and the tip too blunt. Out of scope.
+
+### 3.6 Findings so far
+
+1. **Feedback beats planning.** The largest gains come from re-measuring after the push (+9.2 points) and from a measured push target (+8–13), not from choosing strategies (≤ 5 % headroom).
+2. **The skill library is what extends coverage.** Same success as Phase 8 on flat objects; pens, plates and pen holders go from 16/120 to 120/120. This comes from the skills and the geometric applicability filter, not from the selector.
+3. **VLMs add nothing here and need the filter.** Small local VLMs equal the rule when restricted to applicable skills, and are significantly worse without that restriction.
+4. **A learned failure monitor equals a rule-based one online.** It is sensitive to the perception it was trained with.
+5. **Preconditions should be measured, not assumed.** Both surprises came from forcing skills: D is infeasible, and short objects are the easiest case for direct pinch.
+
+### 3.7 Limitations and next steps
+
+- **Limitations:**
+  - Simulation only. Thresholds such as h_min are specific to MuJoCo contact and the simulated fingers.
+  - The object mask comes from simulator segmentation.
+  - One seed set per result; no repetition across seed sets. Learned models were trained with one seed.
+  - Scene-specific robot mount for the pen-holder scene.
+  - One object per scene; no clutter; no preparation skill (E).
+- **Next steps:**
+  - A preparation skill that pushes a plate back to the table edge (5 of the remaining plate failures).
+  - Ambiguous scenes that need semantic understanding, the only setting where a VLM could beat the rule.
+  - A learned end-to-end baseline (ACT on demonstrations from the system) for edge slide and pen.
+  - A short validation on a real Panda.
