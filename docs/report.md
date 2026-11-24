@@ -1,10 +1,8 @@
+**BLG622E Robot Intelligence - Project Progress Report**
+
 # Grasping Thin Objects with a Skill Library: Problem, Benchmark and Preliminary Results
 
-ITU Robot Intelligence, final project report. Simulated Franka Panda (robosuite / MuJoCo).
-
-Figures: `docs/figures/` (rendered from the simulation by `tools/make_report_figures.py`). PDF: `python tools/build_report.py` (needs `pip install markdown weasyprint`; writes `docs/report.html` and `docs/report.pdf`).
-
-Detailed development notes (Turkish): `docs/faz2_notlar.md` … `docs/faz10_notlar.md`, `docs/rapor.md`. The skills are named A–E; §1.3 explains them.
+Simulated Franka Panda (robosuite / MuJoCo). The skills are named A–E; Section 1.3 explains them.
 
 ---
 
@@ -44,7 +42,7 @@ where:
 and no safety violation occurred. A safety violation is a robot–table contact force > 40 N or any other robot contact > 80 N; it ends the episode.
 
 **Skill-based formulation.**
-- A library of skills K = {A direct pinch, A2 rim lift, B axial extraction, C edge slide, D wall lean}, described in §1.3.
+- A library of skills K = {A direct pinch, A2 rim lift, B axial extraction, C edge slide, D wall lean}, described in Section 1.3.
 - Each skill k ∈ K has:
   - an **applicability predicate** φ_k(f) ∈ {0, 1} on measured scene features f, encoding the physical preconditions;
   - a **phase controller** π_k (a finite-state machine of motion primitives);
@@ -131,10 +129,10 @@ The project built two systems, compared throughout the report:
 | object | geometry | randomized |
 |---|---|---|
 | book (box, FlatLab textures) | 58–78 × 71–97 mm, t = 2, 3, 5, 7, 10 mm | size ±15 %, mass 5–30 g, friction 0.3–0.8, yaw, position |
-| disk | Ø 51–69 mm, same thicknesses | same |
-| pen | cylinder Ø 6–10 mm, ~14 cm long | same; rolling friction |
-| service plate | foot, well and sloped rim (as `data/service_plate.jpg`), Ø 17–23 cm, rim 22–28 mm | mass 0.10–0.25 kg |
-| coin | Ø 21–29 mm, t = 2, 3 mm | same |
+| disk | diameter 51–69 mm, same thicknesses | same |
+| pen | cylinder, diameter 6–10 mm, ~14 cm long | same; rolling friction |
+| service plate | foot, well and sloped rim (modelled on a real service plate), diameter 17–23 cm, rim 22–28 mm | mass 0.10–0.25 kg |
+| coin | diameter 21–29 mm, t = 2, 3 mm | same |
 | small card / short card | 26–35 × 17–23 mm / 34–46 × 21–29 mm, t = 2, 3 mm | same |
 | FlatLab pools (generalization) | books, magazines, photo albums, paintings, cutting boards (seen / unseen instance / unseen class) | — |
 
@@ -142,13 +140,13 @@ The project built two systems, compared throughout the report:
 
 | scene | content | skill that should work |
 |---|---|---|
-| `flat_table` | book or disk on an open table | C (thin), A (≥ 7 mm) |
+| flat_table | book or disk on an open table | C (thin), A (≥ 7 mm) |
 | DexDiff-like scenarios | empty, basic (low wall behind), surround (walls on three sides), broad (object at the reach limit) | C |
-| `pen_table` | pen lying on the table | A |
-| `plate_table` | service plate | rim lift |
-| `pen_holder` | pen upright or tilted in a textured holder | B |
-| `card_drawer` | card / book in a four-walled drawer | D (none of A, B, C) |
-| `coin_table`, `small_card`, `short_card` | short flat objects | A with the short-object threshold (C cannot: too short to overhang) |
+| pen_table | pen lying on the table | A |
+| plate_table | service plate | rim lift |
+| pen_holder | pen upright or tilted in a textured holder | B |
+| card_drawer | card / book in a four-walled drawer | D (none of A, B, C) |
+| coin_table, small_card, short_card | short flat objects | A with the short-object threshold (C cannot: too short to overhang) |
 
 The success criterion (2 s above 4 cm) follows FlatLab. The DexDiff-like scenarios mirror the layouts of that benchmark. Their published numbers come from a different robot, objects and training data, so they are not compared directly.
 
@@ -171,11 +169,12 @@ The success criterion (2 s above 4 cm) follows FlatLab. The DexDiff-like scenari
 - **Baselines:**
   - open-loop execution (one measurement, no verification, no monitoring)
   - a FlatLab "Slide"-like push with a fixed 14 mm overhang (open loop and verified)
-  - the edge-slide system alone ("C only", §1.3)
+  - the edge-slide system alone ("C only", Section 1.3)
   - rule-based vs. learned monitor
   - rule, logistic-regression, random, oracle and VLM selectors: local gemma3 4B and qwen2.5-vl 3B via Ollama on CPU; no cloud models
 - **Protocol:**
-  - All conditions are run on the same seeds, so they are paired episode by episode. Differences are tested with the exact McNemar test.
+  - All conditions are run on the same seeds, so they are paired episode by episode. Differences are tested with the exact McNemar test on the discordant pairs (episodes where only one of the two conditions succeeded).
+  - **p** in the tables and text is the two-sided p-value of that test: the probability of a split of discordant pairs at least this uneven if the two conditions were equally good. p < 0.05 is read as a significant difference.
   - Rates are reported with 95 % Wilson intervals.
   - Design decisions were made on one seed range. Final numbers come from seed ranges never used for a decision (edge-slide system 900000+, skill-based system end to end 1100000+, short-object threshold 1200000+, language-commanded scenes 1300000+).
   - Every episode was run once; no repetition across seed sets.
@@ -196,20 +195,18 @@ The success criterion (2 s above 4 cm) follows FlatLab. The DexDiff-like scenari
 | applicability | A: h_e ≥ h_min(c, L), width ≤ 80 mm − margin, lying. C: non-empty overhang range, reachable, path to edge free, flat. Rim lift: lip gap ≥ 18 mm. B: in a holder, ≥ 22 mm exposed. |
 | selectors | fixed priority rule (A > rim lift > B > D > C), logistic regression, VLM (filtered / unfiltered), oracle; for the language-commanded scenes object grounders: random, fixed-vocabulary parser, VLM (with / without the image), oracle |
 
-Code: `thinobj/` (env, perception, control, monitor, planner, skills, selector, language). 80 unit tests.
-
-**Which components run in each experiment.** Every skill runs in a closed loop, but C and the other skills use different mechanisms. All skill-based experiments, including the language-commanded scenes, use the final configuration: SGBM perception, rule monitor, recovery on (`configs/final.yaml` with `ablation.monitor=rule`, `ablation.recovery_on=true`).
+**Which components run in each experiment.** Every skill runs in a closed loop, but C and the other skills use different mechanisms. All skill-based experiments, including the language-commanded scenes, use the final configuration: SGBM perception, rule monitor, recovery on.
 
 | layer (all skills) | what is used |
 |---|---|
 | scene perception (once, at the start) | SGBM stereo depth, RANSAC table plane, object class and dimensions; object mask from simulator segmentation; the stereo pair (side or overhead) that sees most of the object. For a flat book or disk the side-camera estimator refines the measurement. |
 | applicability filter and selector | geometric conditions φ_k, then the fixed-priority rule (A > A2 > B > C); no applicable skill → "infeasible" without moving |
-| skill execution | a finite-state machine (`StrategyFSM`): each skill is a list of phases built from motion primitives |
+| skill execution | a finite-state machine: each skill is a list of phases built from motion primitives |
 | safety layer | robot–table force > 40 N or other contact > 80 N → retreat, episode ends (not recovered) |
 
 | closed loop | **C, edge slide** | **A, A2, B** |
 |---|---|---|
-| implementation | `ClosedLoopFSM` | `SkillLoop` |
+| loop type | failure-type-specific corrections inside the skill | restart of the whole skill after a fresh measurement |
 | monitor | rule monitor with five failure types (no contact, overshoot, miss, grasp failure, perception lost), from the measured object position and thickness, the end-effector position and the gripper opening. A learned GRU monitor exists and performs the same; it was off in these runs. | one rule: during the holding phases the gripper opening falls below half of its value at closing for 5 steps in a row ("grasp lost"); plus the skill's own checks (miss, dropped, slipped, jammed, timeout) |
 | verification | after every push: retreat, re-measure with SGBM, push again until the overhang reaches 20 mm | none |
 | correction | by failure type: no contact → back off and push again; miss or grasp failure → open, re-align, re-insert, re-grasp; overshoot → unrecoverable | one type: open, back off 8 cm up, re-measure the scene with SGBM, re-check applicability, re-select a skill if needed, restart from the first phase |
@@ -235,7 +232,7 @@ Perception was not the limiting factor for C: oracle and noisy depth reached the
 
 500 paired episodes per condition (box and disk × 2/3/5/7/10 mm × 50 seeds, noisy depth):
 
-| condition | success % | p vs. full |
+| condition | success % | p (McNemar) vs. full |
 |---|---|---|
 | Slide-like, fixed 14 mm, open loop | 73.2 | < 0.001 |
 | open loop (measured 20 mm target) | 85.8 | < 0.001 |
@@ -252,7 +249,7 @@ Perception was not the limiting factor for C: oracle and noisy depth reached the
 - **Robustness:**
   - DexDiff-like scenarios: full system 97–99 %, Slide-like verified 89–92 %, Slide-like open loop 60–81 % (300 episodes per cell).
   - Generalization over FlatLab pools: seen 87.6 %, unseen instance 92.4 %, unseen class 81.2 % (250 each).
-- **Final C system** (`configs/final.yaml`: SGBM, 20 mm target, verification, rule monitor, recovery, no planner), fresh seeds:
+- **Final C system** (SGBM, 20 mm target, verification, rule monitor, recovery, no planner), fresh seeds:
 
 | variant | success [95 % CI] | 2 / 3 / 5 / 7 / 10 mm |
 |---|---|---|
@@ -266,7 +263,7 @@ Perception was not the limiting factor for C: oracle and noisy depth reached the
   - In the full system no planner beat the fixed 20 mm target.
 - **Skill selection (180 scenes, scored against the scene × skill matrix):**
 
-| selector | correct decisions % [95 % CI] | vs. rule (only this / only rule correct) | p |
+| selector | correct decisions % [95 % CI] | vs. rule (only this / only rule correct) | p (McNemar) |
 |---|---|---|---|
 | oracle (upper bound) | 92.2 [87.4–95.3] | 5 / 0 | 0.062 |
 | rule | 89.4 [84.1–93.1] | — | — |
@@ -327,7 +324,7 @@ Findings:
 | pen on table 6 / 8 / 10 mm | 100 / 100 / 100 | 30 / 25 / 25 | A |
 | service plate | 100 | 0 | rim lift |
 | pen holder 8 / 10 mm | 100 / 100 | 0 / 0 | B |
-| **total (320)** | **97.8** [95.6–98.9] | 64.7 [59.3–69.7] | 106 / 0 discordant, p < 10⁻¹⁹ |
+| **total (320)** | **97.8** [95.6–98.9] | 64.7 [59.3–69.7] | 106 / 0 discordant, p (McNemar) < 10⁻¹⁹ |
 
 - **Drawer:** all 60 episodes refused, correctly. Forced skills succeeded only 6/120 times there.
 - **Short objects:** coins and small cards were expected to be out of scope, but forced direct pinch lifted them (40/40 and 33/40). With the length-dependent h_min, success on fresh seeds rose from 7/120 to 81/120.
