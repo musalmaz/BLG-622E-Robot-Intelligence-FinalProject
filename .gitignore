@@ -19,3 +19,4 @@ results/faz10/**/*.log
 results/faz10/*.log
 results/faz10/images/
 results/faz10/grounder_cache/
+docs/*.html

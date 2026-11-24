@@ -2,7 +2,9 @@
 
 ITU Robot Intelligence, final project report. Simulated Franka Panda (robosuite / MuJoCo).
 
-Detailed notes per phase (Turkish): `docs/faz2_notlar.md` … `docs/faz9_notlar.md`, `docs/faz8_ozet.md`, `docs/rapor.md`.
+Figures: `docs/figures/` (rendered from the simulation by `tools/make_report_figures.py`). PDF: `python tools/build_report.py` (needs `pip install markdown weasyprint`; writes `docs/report.html` and `docs/report.pdf`).
+
+Detailed development notes (Turkish): `docs/faz2_notlar.md` … `docs/faz10_notlar.md`, `docs/rapor.md`. The skills are named A–E; §1.3 explains them.
 
 ---
 
@@ -42,7 +44,7 @@ where:
 and no safety violation occurred. A safety violation is a robot–table contact force > 40 N or any other robot contact > 80 N; it ends the episode.
 
 **Skill-based formulation.**
-- A library of skills K = {A direct pinch, A2 rim lift, B axial extraction, C edge slide, D wall lean}.
+- A library of skills K = {A direct pinch, A2 rim lift, B axial extraction, C edge slide, D wall lean}, described in §1.3.
 - Each skill k ∈ K has:
   - an **applicability predicate** φ_k(f) ∈ {0, 1} on measured scene features f, encoding the physical preconditions;
   - a **phase controller** π_k (a finite-state machine of motion primitives);
@@ -69,7 +71,33 @@ Secondary metrics:
 
 **Constraints (Panda hand).** Maximum opening 80 mm, finger width 20 mm, fingertip thickness ~10 mm. Single arm, no tool changes, no custom fingers.
 
-### 1.3 Research questions
+### 1.3 The skills and the two systems
+
+The letters A–E are short names for the skills, used throughout the report. Each skill is a different way of getting the fingers around a thin object:
+
+| skill | what the robot does | for which objects | applicable when (φ_k) |
+|---|---|---|---|
+| **A, direct pinch** | Lowers the open hand around the object until a fingertip touches, backs off 1 mm and closes the fingers on the object's edges. The simplest grasp. | Objects whose edge is high enough to close on: pens and straws (round), thick books and disks (≥ 7 mm), short flat objects such as coins and small cards (the fingers close over the whole object). | edge height ≥ h_min (2 mm for round, 1.8 / 2.8 / 7 mm for flat objects up to 30 mm / up to 50 mm / longer), object narrower than the opening, lying |
+| **A2, rim lift** | Tilts the hand to the slope of a plate's rim, slides the lower finger under the rim and pinches the rim. A variant of A for plates. | Plates and bowls with a raised rim. | a raised rim with a gap under it (≥ 18 mm) near the free table edge |
+| **B, axial extraction** | Aligns the hand with the pen's axis, grasps the part sticking out of the holder and pulls the pen out along its axis. | A pen standing in a pen holder. | object in a holder with ≥ 22 mm exposed |
+| **C, edge slide** | Pushes the object with a closed finger until part of it hangs over the table edge (20 mm), checks the overhang with the cameras, then grasps the overhanging part from above and below. | Thin flat objects (books, cards, disks 2–10 mm) that are too low for A. | object long enough to overhang 20 mm without falling, reachable, flat, nothing between the object and the edge |
+| **D, wall lean** | Pushes or drags the object against a wall so that it tilts up, then grasps the raised edge. | A card or book in a drawer, where there is no free edge for C. | walls around the object (planned). Tested and found infeasible with the standard Panda fingers in simulation; out of scope. |
+| **E, preparation** | Moves the object into a position where another skill applies (e.g. pushes a plate back to the table edge). | — | not implemented (future work) |
+
+The project built two systems, compared throughout the report:
+
+- **Edge-slide system ("C only")**: the first system. It always uses skill C, with stereo perception, a check of the overhang after each push, a failure monitor and recovery. It handles thin flat objects on an open table, but not pens, plates or pens in a holder.
+- **Skill-based system**: the final system. It measures the scene, keeps only the skills whose applicability condition holds, chooses one (by default the first applicable in the order A > A2 > B > D > C, i.e. fewer contacts first) or reports the task infeasible, and runs it in a closed loop. C inside it is the edge-slide system above.
+
+![Figure 1. Skill C (edge slide) on a 3 mm book, one frame at the end of each phase: the push brings 20 mm over the edge, the hand aligns under the overhang, inserts, closes and lifts.](figures/skill_edge_slide.png)
+
+![Figure 2. Skill A (direct pinch) on a pen lying on the table: approach, descend until a fingertip touches, close, lift.](figures/skill_direct_pinch.png)
+
+![Figure 3. Skill A2 (rim lift) on a service plate: the hand is pitched to the rim slope and the lower finger slides under the rim.](figures/skill_rim_lift.png)
+
+![Figure 4. Skill B (axial extraction) on a pen in a holder: align with the measured pen axis, grasp the exposed part, pull along the axis.](figures/skill_axial_extract.png)
+
+### 1.4 Research questions
 
 - **RQ1 (perception):** how accurately can stereo vision measure thickness, pose and edge distance of 2–10 mm objects, and does perception error limit success?
 - **RQ2 (failure detection):** can failures be detected online from observable signals only (torques, gripper width, perception), and does a learned detector beat rules?
@@ -90,9 +118,13 @@ Secondary metrics:
 | mount | facing the free (+y) table edge, base 58 cm below the table. The default robosuite mount cannot reach the horizontal pinch pose needed for edge slide (wrist joint limit). Pen-holder and wide-drawer scenes: base raised 30 cm (reach to the pen top). |
 | gripper | default servo; plate and pen-holder scenes use a stiffer servo (~20 N per finger) |
 | safety layer | table force > 40 N or other robot contact > 80 N → retreat and terminate |
-| cameras | side stereo pair (−x view, 640×480, 12 cm baseline) used for C, chosen to avoid occlusion by the arm during pushing (mean visibility 97 % vs 43 % from front-top); overhead stereo pair for the Phase 9 scenes; best view selected per object |
+| cameras | side stereo pair (−x view, 640×480, 12 cm baseline) used for C, chosen to avoid occlusion by the arm during pushing (mean visibility 97 % vs 43 % from front-top); overhead stereo pair for the pen, plate, holder and drawer scenes; best view selected per object |
 | stereo | SGBM (CPU, ~40 ms) or Fast-FoundationStereo (GPU, ~195 ms); object and table textured for matching; object mask from simulator segmentation (an RGB U-Net mask is also implemented: thickness difference ≤ 0.01 mm) |
 | other perception modes | oracle (true state) and noisy depth (simulated depth + stereo-like noise) for ablations |
+
+![Figure 5. Simulation setup: the Panda faces the free (+y) table edge with its base below the table (left); a 3 mm book near the edge (right).](figures/setup.png)
+
+![Figure 6. Stereo perception of a 3 mm book: left and right images of the side pair and the SGBM height map above the table (0–10 mm). The book stands out by its 3 mm.](figures/stereo.png)
 
 ### 2.2 Objects
 
@@ -111,7 +143,7 @@ Secondary metrics:
 | scene | content | skill that should work |
 |---|---|---|
 | `flat_table` | book or disk on an open table | C (thin), A (≥ 7 mm) |
-| DexDiff-like scenarios (Phase 8) | empty, basic (low wall behind), surround (walls on three sides), broad (object at the reach limit) | C |
+| DexDiff-like scenarios | empty, basic (low wall behind), surround (walls on three sides), broad (object at the reach limit) | C |
 | `pen_table` | pen lying on the table | A |
 | `plate_table` | service plate | rim lift |
 | `pen_holder` | pen upright or tilted in a textured holder | B |
@@ -120,15 +152,17 @@ Secondary metrics:
 
 The success criterion (2 s above 4 cm) follows FlatLab. The DexDiff-like scenarios mirror the layouts of that benchmark. Their published numbers come from a different robot, objects and training data, so they are not compared directly.
 
+![Figure 7. Benchmark scenes and the skill expected to work in each. The drawer has no applicable skill; the system must refuse it.](figures/scenes.png)
+
 ### 2.4 Datasets built in the project
 
-- **Failure dataset (Phase 4):** 1800 episodes (train 1200 / val 200 / test-seen 200 / test-unseen 200, ~770 k steps).
+- **Failure dataset:** 1800 episodes (train 1200 / val 200 / test-seen 200 / test-unseen 200, ~770 k steps).
   - Collected with deliberate control perturbations: push height, speed, grasp offset.
   - Labels generated automatically from MuJoCo contacts and object pose: normal, no contact, overshoot, miss, grasp failure.
   - Model inputs are only observable signals (51 features per step); ground truth is used only for labels.
   - Test-unseen uses unseen objects, sizes and thicknesses.
-- **SGBM failure dataset (Phase 8):** same splits and perturbations, collected with stereo perception, used to retrain the learned monitor.
-- **Scene × skill matrix (Phase 9.7):**
+- **SGBM failure dataset:** same splits and perturbations, collected with stereo perception, used to retrain the learned monitor.
+- **Scene × skill matrix:**
   - Every executable skill forced on 180 scene instances, with one scene image each.
   - Ground truth for scoring selectors.
 
@@ -137,13 +171,13 @@ The success criterion (2 s above 4 cm) follows FlatLab. The DexDiff-like scenari
 - **Baselines:**
   - open-loop execution (one measurement, no verification, no monitoring)
   - a FlatLab "Slide"-like push with a fixed 14 mm overhang (open loop and verified)
-  - the Phase 8 single-skill system (C only)
+  - the edge-slide system alone ("C only", §1.3)
   - rule-based vs. learned monitor
   - rule, logistic-regression, random, oracle and VLM selectors: local gemma3 4B and qwen2.5-vl 3B via Ollama on CPU; no cloud models
 - **Protocol:**
   - All conditions are run on the same seeds, so they are paired episode by episode. Differences are tested with the exact McNemar test.
   - Rates are reported with 95 % Wilson intervals.
-  - Design decisions were made on one seed range. Final numbers come from seed ranges never used for a decision (C system 900000+, Phase 9 end-to-end 1100000+, short-object filter 1200000+).
+  - Design decisions were made on one seed range. Final numbers come from seed ranges never used for a decision (edge-slide system 900000+, skill-based system end to end 1100000+, short-object threshold 1200000+, language-commanded scenes 1300000+).
   - Every episode was run once; no repetition across seed sets.
 
 ---
@@ -155,14 +189,37 @@ The success criterion (2 s above 4 cm) follows FlatLab. The DexDiff-like scenari
 | component | implementation |
 |---|---|
 | C edge slide | FSM push → align → insert → close → lift → hold. Push stops when the measured overhang reaches 20 mm, with the center of mass at least 2 mm inside the edge. Push–look loop: retreat, re-measure on a clean image, re-push if short. |
-| perception | stereo → depth → RANSAC table plane → thickness, pose, size, shape. Phase 9 adds class (box, disk, pen, plate), cross-section, upright pen axis and tip, holder, walls, blocked edge path, clearance. |
+| perception | stereo → depth → RANSAC table plane → thickness, pose, size, shape. For the skill-based system it adds class (box, disk, pen, plate), cross-section, upright pen axis and tip, holder, walls, blocked edge path, clearance. |
 | monitors | rule-based (thresholds on observable signals) and learned GRU (64 units, 0.8 s window, 5-step confirmation) |
-| recovery | C: per failure type (re-push, re-open and re-align), budget 2 per type and 4 per episode, then one replan. Phase 9 skills: open, back off, re-measure, re-check applicability, re-select, restart (2 retries). |
+| recovery | C: per failure type (re-push, re-open and re-align), budget 2 per type and 4 per episode, then one replan. Other skills: open, back off, re-measure, re-check applicability, re-select, restart (2 retries). |
 | skills | A direct pinch (touch-down, back off 1 mm, close), A2 rim lift (hand pitched to the rim slope, one finger under the rim), B axial extraction (align with the measured pen axis, grasp the exposed part, pull along the axis), C edge slide |
 | applicability | A: h_e ≥ h_min(c, L), width ≤ 80 mm − margin, lying. C: non-empty overhang range, reachable, path to edge free, flat. Rim lift: lip gap ≥ 18 mm. B: in a holder, ≥ 22 mm exposed. |
-| selectors | fixed priority rule (A > rim lift > B > D > C), logistic regression, VLM (filtered / unfiltered), oracle |
+| selectors | fixed priority rule (A > rim lift > B > D > C), logistic regression, VLM (filtered / unfiltered), oracle; for the language-commanded scenes object grounders: random, fixed-vocabulary parser, VLM (with / without the image), oracle |
 
-Code: `thinobj/` (env, perception, control, monitor, planner, skills, selector). 69 unit tests.
+Code: `thinobj/` (env, perception, control, monitor, planner, skills, selector, language). 80 unit tests.
+
+**Which components run in each experiment.** Every skill runs in a closed loop, but C and the other skills use different mechanisms. All skill-based experiments, including the language-commanded scenes, use the final configuration: SGBM perception, rule monitor, recovery on (`configs/final.yaml` with `ablation.monitor=rule`, `ablation.recovery_on=true`).
+
+| layer (all skills) | what is used |
+|---|---|
+| scene perception (once, at the start) | SGBM stereo depth, RANSAC table plane, object class and dimensions; object mask from simulator segmentation; the stereo pair (side or overhead) that sees most of the object. For a flat book or disk the side-camera estimator refines the measurement. |
+| applicability filter and selector | geometric conditions φ_k, then the fixed-priority rule (A > A2 > B > C); no applicable skill → "infeasible" without moving |
+| skill execution | a finite-state machine (`StrategyFSM`): each skill is a list of phases built from motion primitives |
+| safety layer | robot–table force > 40 N or other contact > 80 N → retreat, episode ends (not recovered) |
+
+| closed loop | **C, edge slide** | **A, A2, B** |
+|---|---|---|
+| implementation | `ClosedLoopFSM` | `SkillLoop` |
+| monitor | rule monitor with five failure types (no contact, overshoot, miss, grasp failure, perception lost), from the measured object position and thickness, the end-effector position and the gripper opening. A learned GRU monitor exists and performs the same; it was off in these runs. | one rule: during the holding phases the gripper opening falls below half of its value at closing for 5 steps in a row ("grasp lost"); plus the skill's own checks (miss, dropped, slipped, jammed, timeout) |
+| verification | after every push: retreat, re-measure with SGBM, push again until the overhang reaches 20 mm | none |
+| correction | by failure type: no contact → back off and push again; miss or grasp failure → open, re-align, re-insert, re-grasp; overshoot → unrecoverable | one type: open, back off 8 cm up, re-measure the scene with SGBM, re-check applicability, re-select a skill if needed, restart from the first phase |
+| budget | 2 per failure type, 4 per episode, then one full restart | 2 restarts |
+
+**Language-commanded scenes, in addition:**
+- Objects are found and described on a wide overhead stereo pair: SGBM, the same scene perception per object, colour from the image.
+- The target is chosen by the parser or a local VLM (gemma3 / qwen2.5-vl, Ollama, CPU). The grounders were scored offline.
+- The run on the target uses the system above. The rule chose C for books, A for pens, coins and cards (C once for a card) and A2 for plates. B does not occur: there is no pen holder in these scenes.
+- Grounding is not inside the closed loop. On a restart the same target is re-measured and a skill is re-selected; the object is not re-chosen and the VLM is not asked again.
 
 ### 3.2 RQ1: perception
 
@@ -170,11 +227,11 @@ Code: `thinobj/` (env, perception, control, monitor, planner, skills, selector).
 |---|---|---|
 | noisy depth (side camera) | 0.03 / 0.10 / 0.31 mm (box) | shape classification 100 % |
 | SGBM, textured objects | 0.14–0.39 mm | 1–3 mm error on untextured surfaces |
-| Phase 9 scene features (SGBM) | — | object class and blocked-edge flag correct in 1140 / 1140 measurements |
+| scene features of the skill-based system (SGBM) | — | object class and blocked-edge flag correct in 1140 / 1140 measurements |
 
 Perception was not the limiting factor for C: oracle and noisy depth reached the same 112/120 in a matched test. In the full system, stereo costs ~2–3 points compared with noisy depth.
 
-### 3.3 RQ2–RQ3: edge slide system (C), Phase 8
+### 3.3 RQ2–RQ3: the edge-slide system (C)
 
 500 paired episodes per condition (box and disk × 2/3/5/7/10 mm × 50 seeds, noisy depth):
 
@@ -204,10 +261,10 @@ Perception was not the limiting factor for C: oracle and noisy depth reached the
 
 ### 3.4 RQ4: strategy and skill selection
 
-- **Strategy selection inside C (Phase 7):** picking the best strategy per cell from an oracle table gains only ~5 %.
+- **Strategy selection inside C** (how far to push, which grasp variant): picking the best strategy per cell from an oracle table gains only ~5 %.
   - Both VLMs chose the same strategy in every episode.
   - In the full system no planner beat the fixed 20 mm target.
-- **Skill selection (Phase 9.7, 180 scenes, scored against the scene × skill matrix):**
+- **Skill selection (180 scenes, scored against the scene × skill matrix):**
 
 | selector | correct decisions % [95 % CI] | vs. rule (only this / only rule correct) | p |
 |---|---|---|---|
@@ -222,12 +279,14 @@ Perception was not the limiting factor for C: oracle and noisy depth reached the
 - **Without the filter a VLM makes physically impossible choices:** gemma3 picks direct pinch for 10/15 plates, where it works 0/15.
 - **Cost:** a VLM decision takes 40–50 s on CPU.
 
-- **Language-commanded scenes (Phase 10, where the VLM does contribute):**
-  - Setup:
-    - A target and 3 coloured distractors on the table; pens, coins and cards always have a same-kind twin in another colour.
-    - The command names the object. A grounder picks it; the filter and the rule still pick the skill.
-    - 100 scenes, 300 commands, fresh seeds 1300000+, SGBM, closed loop.
-  - The run on the target succeeds 94/100, and 95/100 on the same seeds without distractors.
+**Language-commanded scenes (where the VLM does contribute).**
+
+Setup:
+- A target and 3 coloured distractors on the table; pens, coins and cards always have a same-kind twin in another colour.
+- The command names the object. A grounder picks it; the filter and the rule still pick the skill.
+- Three command tiers: basic ("pick up the red pen"), synonym ("grab the crimson marker"), descriptive ("hand me the red thing I can write with").
+- 100 scenes, 300 commands, fresh seeds 1300000+, SGBM, closed loop.
+- The run on the target succeeds 94/100, and 95/100 on the same seeds without distractors.
 
 | grounder | basic | synonym | descriptive | correct object, all | end to end |
 |---|---|---|---|---|---|
@@ -237,14 +296,12 @@ Perception was not the limiting factor for C: oracle and noisy depth reached the
 | qwen2.5-vl 3B (image / text only) | 96 / 84 | 78 / 65 | 96 / 84 | **90.0** / 77.7 | **84.7** / 73.7 |
 | oracle | 100 | 100 | 100 | 100 | 94.0 |
 
-  - Tier examples:
-    - basic: "pick up the red pen"
-    - synonym: "grab the crimson marker"
-    - descriptive: "hand me the red thing I can write with"
-  - Findings:
-    - The VLMs beat the parser on synonym and descriptive commands (p < 10⁻⁸).
-    - On basic commands they do not help: the parser gets 99 %, and gemma3 is significantly worse (p = 0.039).
-    - The image matters (p ≤ 0.002 for both models). Without it, books are found only 28–30 % of the time.
+![Figure 8. Language-commanded scenes as the VLM sees them: the wide overhead view with a numbered tag next to each object. Left: a red and a yellow pen, a book and a yellow card ("pick up the yellow pen" needs the colour). Right: two coins, a plate and a book.](figures/kitchen.png)
+
+Findings:
+- The VLMs beat the parser on synonym and descriptive commands (p < 10⁻⁸).
+- On basic commands they do not help: the parser gets 99 %, and gemma3 is significantly worse (p = 0.039).
+- The image matters (p ≤ 0.002 for both models). Without it, books are found only 28–30 % of the time.
 
 ### 3.5 RQ5: the skill library
 
@@ -261,9 +318,9 @@ Perception was not the limiting factor for C: oracle and noisy depth reached the
   - rim lift 40 → 76.7 %
   - axial extraction 40 → 96.7 %
   - all p ≤ 0.001.
-- **End-to-end** (fresh seeds 1100000+, 20 per cell, SGBM, closed loop). Full system = perception → filter → rule selector → skill → recovery. C only = the Phase 8 system on the same episodes.
+- **End-to-end** (fresh seeds 1100000+, 20 per cell, SGBM, closed loop). Full system = perception → filter → rule selector → skill → recovery. C only = the edge-slide system on the same episodes.
 
-| scene | full system % | C only (Phase 8) % | skill chosen |
+| scene | full system % | C only % | skill chosen |
 |---|---|---|---|
 | flat box 2 / 3 / 5 / 7 / 10 mm | 95 / 85 / 95 / 100 / 100 | 95 / 85 / 95 / 95 / 95 | C; A from 7 mm |
 | flat disk 2 / 3 / 5 / 7 / 10 mm | 90 / 100 / 100 / 100 / 100 | same | C; A from 7 mm |
@@ -279,7 +336,7 @@ Perception was not the limiting factor for C: oracle and noisy depth reached the
 ### 3.6 Findings so far
 
 1. **Feedback beats planning.** The largest gains come from re-measuring after the push (+9.2 points) and from a measured push target (+8–13), not from choosing strategies (≤ 5 % headroom).
-2. **The skill library is what extends coverage.** Same success as Phase 8 on flat objects; pens, plates and pen holders go from 16/120 to 120/120. This comes from the skills and the geometric applicability filter, not from the selector.
+2. **The skill library is what extends coverage.** Same success as the edge-slide system on flat objects; pens, plates and pen holders go from 16/120 to 120/120. This comes from the skills and the geometric applicability filter, not from the selector.
 3. **VLMs help with language, not with skill choice.** For skill selection small local VLMs only equal the rule, and only with the applicability filter. When a command must be grounded to one of several objects, they raise end-to-end success from 55 % (fixed vocabulary) to 82–85 %; on basic commands a fixed vocabulary is as good.
 4. **A learned failure monitor equals a rule-based one online.** It is sensitive to the perception it was trained with.
 5. **Preconditions should be measured, not assumed.** Both surprises came from forcing skills: D is infeasible, and short objects are the easiest case for direct pinch.
@@ -291,7 +348,7 @@ Perception was not the limiting factor for C: oracle and noisy depth reached the
   - The object mask comes from simulator segmentation.
   - One seed set per result; no repetition across seed sets. Learned models were trained with one seed.
   - Scene-specific robot mount for the pen-holder scene.
-  - One object per scene up to Phase 9. Phase 10 has distractors, but beside the target, not tight clutter. Its commands are templated. No preparation skill (E).
+  - One object per scene, except the language-commanded scenes; their distractors stand beside the target, not in tight clutter. Its commands are templated. No preparation skill (E).
 - **Next steps:**
   - A preparation skill that pushes a plate back to the table edge (5 of the remaining plate failures).
   - Tight clutter, and commands that constrain the skill as well as the object.
