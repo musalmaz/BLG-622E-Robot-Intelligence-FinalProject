@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.175203,
+  0.214329,
+  0.022799
+ ],
+ "source": "Google Scanned Objects / Google_Cardboard_Original_package (CC-BY-4.0)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

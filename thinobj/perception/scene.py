@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import cv2
 import numpy as np
+
+from thinobj.env.objects import object_geom_ids
 from scipy import ndimage
 
 from .depth import (DepthCfg, PerceptionError, _renderer, backproject, camera_pose, degrade_pair, fit_plane_ransac, saturated)
@@ -38,7 +40,7 @@ def pick_camera(env, c: DepthCfg):
     if len(cams) == 1:
         return c.camera, {}
     r = _renderer(env, c)
-    ids = np.nonzero(m.geom_bodyid == env.cube_body_id)[0]
+    ids = object_geom_ids(m, env.cube_body_id)
     px = {cam: int(np.isin(_seg(env, r, cam), ids).sum()) for cam in cams}
     return max(px, key=px.get), px
 
@@ -52,7 +54,7 @@ def measure(env, c: DepthCfg, rng):
     depth = r.render().astype(np.float64)
     r.disable_depth_rendering()
     gid = _seg(env, r, c.camera)
-    obj = np.isin(gid, np.nonzero(env.sim.model.geom_bodyid == env.cube_body_id)[0])
+    obj = np.isin(gid, object_geom_ids(env.sim.model, env.cube_body_id))
     fix_ids = _body_geoms(env, lambda n: n.startswith(FIXTURE_PREFIX))
     fixture = np.isin(gid, fix_ids)
     m = env.sim.model

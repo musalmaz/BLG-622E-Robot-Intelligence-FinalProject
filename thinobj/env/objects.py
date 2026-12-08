@@ -68,11 +68,69 @@ def plate_object(name, radius, rim_h, lip_t, mass, friction, n_seg=24, rgba=(0.9
                            rgba=list(rgba), density=float(mass / vol), locations_relative_to_center=True, **phys)
 
 
+def bendable_box_object(name, hx, hy, t, mass, friction, n_seg, k_bend, damping=2e-3, rgba=(0.9, 0.2, 0.2, 1), **phys):
+    """Deformable thin sheet (paper / card / thin board): `n_seg` rigid slats along y joined by hinges about x with bending stiffness
+    k_bend (N m/rad per joint). The middle slat is the root body (free joint), chains run to +y and -y, so the object pose, the
+    placement and `cube_body_id` refer to the middle slat. Same outer size, mass and friction as the rigid box it replaces.
+    Measured droop of a 4 cm overhang (8.4 cm long, 9 slats, 0.5 mm, 5 g): k 1e-4 ~28 mm (paper), 1e-3 ~21, 1e-2 ~4, 1e-1 ~0.5 mm."""
+    import os
+    import tempfile
+    from robosuite.models.objects import MujocoXMLObject
+    n_seg = int(n_seg) | 1                                        # odd: one middle slat
+    seg = 2 * hy / n_seg
+    m_seg = mass / n_seg
+    sr = " ".join(str(v) for v in phys.get("solref", (0.02, 1.0)))
+    si = " ".join(str(v) for v in phys.get("solimp", (0.9, 0.95, 0.001)))
+    col = " ".join(str(v) for v in rgba)
+    geom = (f'<geom type="box" size="{hx} {seg / 2} {t / 2}" mass="{m_seg}" friction="{friction} 0.005 0.0001" solref="{sr}" '
+            f'solimp="{si}" rgba="{col}" group="0"/>')
+
+    def chain(direction, depth, i=1):
+        if i > depth:
+            return ""
+        return (f'<body name="slat{"p" if direction > 0 else "m"}{i}" pos="0 {direction * seg} 0">'
+                f'<joint name="bend{"p" if direction > 0 else "m"}{i}" type="hinge" axis="1 0 0" pos="0 {-direction * seg / 2} 0" '
+                f'stiffness="{k_bend}" damping="{damping}" springref="0" armature="1e-6" limited="true" range="-170 170"/>'
+                f'{geom}{chain(direction, depth, i + 1)}</body>')
+
+    half = (n_seg - 1) // 2
+    xml = (f'<mujoco model="{name}"><worldbody><body><body name="object">{geom}{chain(1, half)}{chain(-1, half)}</body>'
+           f'<site name="bottom_site" pos="0 0 {-t / 2}" size="0.002" rgba="0 0 0 0"/>'           # robosuite: sites beside "object"
+           f'<site name="top_site" pos="0 0 {t / 2}" size="0.002" rgba="0 0 0 0"/>'
+           f'<site name="horizontal_radius_site" pos="{float(np.hypot(hx, hy))} 0 0" size="0.002" rgba="0 0 0 0"/>'
+           f'</body></worldbody></mujoco>')
+    fd, path = tempfile.mkstemp(suffix=".xml", prefix="bendable_")
+    with os.fdopen(fd, "w") as f:
+        f.write(xml)
+    try:
+        obj = MujocoXMLObject(path, name=name, joints=[dict(type="free", damping="0.0005")], obj_type="all",
+                              duplicate_collision_geoms=True)
+    finally:
+        os.unlink(path)
+    # robosuite appends the free joint after the bending hinges; the environment sets the pose through joints[0]
+    obj._joints = sorted(obj._joints, key=lambda j: not j.endswith("joint0"))
+    obj.size = [hx, hy, t / 2]                                    # as BoxObject.size (perception/state.py reads it)
+    return obj
+
+
+def object_geom_ids(model, root_body) -> np.ndarray:
+    """Geoms of an object body and of all bodies below it (a bendable sheet has one body per slat)."""
+    return np.nonzero(np.isin(model.geom_bodyid, subtree_bodies(model, root_body)))[0]
+
+
+def subtree_bodies(model, root_body) -> np.ndarray:
+    ids = [int(root_body)]
+    for b in range(int(root_body) + 1, model.nbody):              # MuJoCo orders bodies depth first: children follow their parent
+        if int(model.body_parentid[b]) in ids:
+            ids.append(b)
+    return np.array(ids)
+
+
 def body_bottom_z(sim, body_id) -> float:
     """Lowest point of the body's collision geoms (box and cylinder geoms), world z."""
     m, d = sim.model, sim.data
     zs = []
-    for g in np.nonzero(m.geom_bodyid == body_id)[0]:
+    for g in object_geom_ids(m, body_id):
         if m.geom_contype[g] == 0 and m.geom_conaffinity[g] == 0:
             continue                                         # visual only
         p, R, s = d.geom_xpos[g], d.geom_xmat[g].reshape(3, 3), m.geom_size[g]

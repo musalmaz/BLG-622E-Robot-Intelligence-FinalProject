@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.12489600000000001,
+  0.137016,
+  0.015075999999999999
+ ],
+ "source": "Google Scanned Objects / Pokmon_X_Nintendo_3DS_Game (CC-BY-4.0)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

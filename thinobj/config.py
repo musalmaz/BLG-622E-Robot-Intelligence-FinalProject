@@ -41,6 +41,30 @@ class ThinCfg:
     thickness_mm: float = 5.0          # 2 | 5 | 10
     box_half_xy: list = field(default_factory=lambda: [0.030, 0.020])   # kutu yari kenarlari (m)
     disk_radius: float = 0.030         # disk yaricapi (m)
+    # deformable sheet (shape=box only): > 0 replaces the rigid box by bend_segments slats joined by hinges about x with this bending
+    # stiffness (N m/rad per joint); same size, mass and friction. 1e-4 ~ paper, 1e-3 thin card, 1e-2 thick card, 1e-1 ~ rigid.
+    bend_stiffness: float = 0.0
+    bend_segments: int = 9
+    # cloth (thinobj/env/cloth.py): a flexcomp textile sheet on the table instead of the rigid object (which is parked off the table)
+    cloth: bool = False
+    cloth_count: int = 15                                                 # grid vertices per side
+    cloth_size: float = 0.168                                             # side length (m)
+    cloth_mass: float = 0.02                                              # kg (a thin dish cloth)
+    cloth_radius: float = 0.0015                                          # half thickness (m)
+    cloth_friction: float = 0.3
+    cloth_solref: list = field(default_factory=lambda: [-200000.0, -450.0])  # finger contact: direct stiffness / damping (mass independent)
+    cloth_solimp: list = field(default_factory=lambda: [0.99, 0.99, 0.001])    # cloth contacts (fingers, table, layers)
+    cloth_armature: float = 0.001                                         # added inertia per vertex axis (kg), no weight: stability
+    cloth_young: float = 3.0e4                                            # bending only: E t^3 / 12 = 8e-6 N m
+    cloth_bend_thickness: float = 0.0015
+    cloth_solver_iterations: int = 300
+    cloth_center: list = field(default_factory=lambda: [0.0, 0.12])       # nominal centre (x, y) (m); y 0.20 overhung the +y edge
+    cloth_xy_jitter: list = field(default_factory=lambda: [0.05, 0.02])   # uniform +- offset of the centre (m)
+    cloth_yaw_deg: float = 30.0                                           # uniform +- yaw (deg)
+    cloth_fold: bool = False                                              # start folded along a random line (turns the cloth's self-collision on)
+    cloth_hidden: bool = False                                            # the rigid object lies under the cloth (else parked far away)
+    cloth_pad_friction: float = 0.0                                       # > 0: friction of the fingers on the cloth (0: robosuite's 1-2)
+    cloth_rgba: list = field(default_factory=lambda: [0.20, 0.45, 0.75, 1.0])
     size_scale_range: list = field(default_factory=lambda: [0.85, 1.15])  # xy boyut rastgeleligi
     mass_range: list = field(default_factory=lambda: [0.005, 0.030])      # kg
     friction_range: list = field(default_factory=lambda: [0.3, 0.8])      # nesne surtunmesi

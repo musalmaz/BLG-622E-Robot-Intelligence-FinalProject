@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.140175,
+  0.188517,
+  0.015057
+ ],
+ "source": "Google Scanned Objects / Beyonc_Life_is_But_a_Dream_DVD (CC-BY-4.0)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

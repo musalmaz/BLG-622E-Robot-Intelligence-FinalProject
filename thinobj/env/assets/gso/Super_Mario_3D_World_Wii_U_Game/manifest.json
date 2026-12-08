@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.13664700000000002,
+  0.190941,
+  0.016996
+ ],
+ "source": "Google Scanned Objects / Super_Mario_3D_World_Wii_U_Game (CC-BY-4.0)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

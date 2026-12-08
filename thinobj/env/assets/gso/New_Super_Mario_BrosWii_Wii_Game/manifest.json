@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.137079,
+  0.191721,
+  0.016727
+ ],
+ "source": "Google Scanned Objects / New_Super_Mario_BrosWii_Wii_Game (CC-BY-4.0)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.125353,
+  0.137881,
+  0.016102
+ ],
+ "source": "Google Scanned Objects / Luigis_Mansion_Dark_Moon_Nintendo_3DS_Game (CC-BY-4.0)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

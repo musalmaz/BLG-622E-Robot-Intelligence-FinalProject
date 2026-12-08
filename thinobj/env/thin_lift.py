@@ -30,7 +30,10 @@ def target_kind(c) -> str:
 
 
 def asset_dir(name: str) -> Path:
-    """'Book3' -> assets/books/Book3 ; 'Magazine/Magazine2' -> assets/flatlab/Magazine/Magazine2."""
+    """'Book3' -> assets/books/Book3 ; 'Magazine/Magazine2' -> assets/flatlab/Magazine/Magazine2 ;
+    'gso/<Name>' -> assets/gso/<Name> (Google Scanned Objects, tools/convert_gso_objects.py)."""
+    if name.startswith("gso/"):
+        return ASSET_DIR / name
     return ASSET_DIR / "books" / name if "/" not in name else ASSET_DIR / "flatlab" / name
 
 
@@ -192,9 +195,15 @@ class ThinLift(Lift):
             hx, hy = (half if flat else np.asarray(c.book_half_xy if book else c.box_half_xy)) * k
             size = [hx, hy, t / 2]
             vol = 8 * hx * hy * (t / 2)
-            obj = BoxObject(name="thin", size=size, density=mass / vol,
-                            friction=(mu, 5e-3, 1e-4), rgba=[0.9, 0.2, 0.2, 1],
-                            solref=(0.002, 1.0), solimp=(0.95, 0.99, 0.0005), rng=rng)
+            if float(c.bend_stiffness) > 0:                         # deformable sheet: slats + bending hinges (thinobj/env/objects.py)
+                from .objects import bendable_box_object
+                assert not (book or flat), "bend_stiffness needs object_style=plain (mesh visuals are rigid)"
+                obj = bendable_box_object("thin", hx, hy, t, mass, mu, int(c.bend_segments), float(c.bend_stiffness),
+                                          solref=(0.002, 1.0), solimp=(0.95, 0.99, 0.0005))
+            else:
+                obj = BoxObject(name="thin", size=size, density=mass / vol,
+                                friction=(mu, 5e-3, 1e-4), rgba=[0.9, 0.2, 0.2, 1],
+                                solref=(0.002, 1.0), solimp=(0.95, 0.99, 0.0005), rng=rng)
             radius = float(np.hypot(hx, hy))
         else:
             r = c.disk_radius * k
@@ -210,7 +219,7 @@ class ThinLift(Lift):
         elif c.object_texture:
             self._texture_object(obj, self._tint)
         self.obj_info = dict(shape=shape, thickness=t, mass=float(mass), friction=float(mu),
-                             scale=float(k), radius=radius, asset=asset or "")
+                             scale=float(k), radius=radius, asset=asset or "", bend_stiffness=float(c.bend_stiffness))
         return obj
 
     def _sample_skill_object(self, shape, t, k, mass, mu):
@@ -392,6 +401,9 @@ class ThinLift(Lift):
         self.model = ManipulationTask(mujoco_arena=arena,
                                       mujoco_robots=[r.robot_model for r in self.robots],
                                       mujoco_objects=[self.thin_obj, *self.distractor_objs] if self.distractor_objs else self.thin_obj)
+        if c.cloth:
+            from .cloth import add_cloth
+            add_cloth(self.model, c, self.table_offset[2])
 
     # ------------------------------------------------------- Phase 10 distractors
     def _sample_distractors(self):
@@ -635,6 +647,13 @@ class ThinLift(Lift):
         self._place_walls()
         if self.thin.scenario == "holder":
             self._pose_pen_in_holder()
+        if self.thin.cloth:                  # park the rigid object off the reachable area, random cloth pose
+            from .cloth import place
+            jn = self.thin_obj.joints[0]
+            q = self.sim.data.get_joint_qpos(jn).copy()
+            q[:3] = [0.33, -0.25, self.table_offset[2] + 0.02]
+            self.sim.data.set_joint_qpos(jn, q)
+            self.cloth_pose = place(self, self.rng, self.thin)
         if len(self.thin.home_q) == 7:      # alcak tabanli kurulumda varsayilan poz el masanin altinda; guvenli baslangic
             r = self.robots[0]
             self.sim.data.qpos[r._ref_joint_pos_indexes] = np.asarray(self.thin.home_q, float)

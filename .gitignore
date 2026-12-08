@@ -20,3 +20,7 @@ results/faz10/*.log
 results/faz10/images/
 results/faz10/grounder_cache/
 docs/*.html
+results/cloth*/**/*.log
+results/bend/**/*.log
+results/gso/*.log
+results/wall_lean/*.log

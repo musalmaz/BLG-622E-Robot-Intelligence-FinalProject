@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.137673,
+  0.192975,
+  0.016930999999999998
+ ],
+ "source": "Google Scanned Objects / Blue_Jasmine_Includes_Digital_Copy_UltraViolet_DVD (CC-BY-4.0)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

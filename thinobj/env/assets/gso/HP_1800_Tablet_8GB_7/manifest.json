@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.125833,
+  0.19339,
+  0.013206
+ ],
+ "source": "Google Scanned Objects / HP_1800_Tablet_8GB_7 (CC-BY-4.0)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

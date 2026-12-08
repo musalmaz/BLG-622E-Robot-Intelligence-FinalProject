@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.127596,
+  0.144277,
+  0.022394
+ ],
+ "source": "Google Scanned Objects / Nintendo_2DS_Crimson_Red (CC-BY-4.0)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

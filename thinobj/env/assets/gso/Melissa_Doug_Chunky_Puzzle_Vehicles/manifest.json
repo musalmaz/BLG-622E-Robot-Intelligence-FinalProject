@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.229737,
+  0.304855,
+  0.026523
+ ],
+ "source": "Google Scanned Objects / Melissa_Doug_Chunky_Puzzle_Vehicles (CC-BY-4.0)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

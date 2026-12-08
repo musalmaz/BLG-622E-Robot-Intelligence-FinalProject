@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.12514,
+  0.13748,
+  0.016286000000000002
+ ],
+ "source": "Google Scanned Objects / Mario_Luigi_Dream_Team_Nintendo_3DS_Game (CC-BY-4.0)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

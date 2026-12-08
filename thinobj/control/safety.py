@@ -18,23 +18,23 @@ def contact_summary(env) -> dict:
     f6 = np.zeros(6)
     for i in range(d.ncon):
         c = d.contact[i]
-        b1, b2 = m.body(m.geom_bodyid[c.geom1]).name, m.body(m.geom_bodyid[c.geom2]).name
-        r1, r2 = _is_robot(b1), _is_robot(b2)
-        if not (r1 or r2):
+        # a flex (cloth) side of a contact has geom -1 and its flex id in c.flex: it counts as the object
+        n1 = m.body(m.geom_bodyid[c.geom1]).name if c.geom1 >= 0 else "flex:" + mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_FLEX, c.flex[0])
+        n2 = m.body(m.geom_bodyid[c.geom2]).name if c.geom2 >= 0 else "flex:" + mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_FLEX, c.flex[1])
+        r1, r2 = _is_robot(n1), _is_robot(n2)
+        if not (r1 or r2) or (r1 and r2):         # no robot, or a robot self contact (finger-finger etc.)
             continue
         mujoco.mj_contactForce(m, d, i, f6)
         fn = abs(f6[0])
-        other = b2 if r1 else b1
-        if r1 and r2:                     # kendi icinde temas (parmak-parmak vb.) sayilmaz
-            continue
+        g1 = m.geom(c.geom1).name if c.geom1 >= 0 else ""
+        g2 = m.geom(c.geom2).name if c.geom2 >= 0 else ""
         if fn > out["robot_max"]:
             out["robot_max"] = fn
-            out["max_pair"] = f"{m.geom(c.geom1).name or b1}|{m.geom(c.geom2).name or b2}"
-        g_other = c.geom2 if r1 else c.geom1
-        gname = m.geom(g_other).name
+            out["max_pair"] = f"{g1 or n1}|{g2 or n2}"
+        other, gname = (n2, g2) if r1 else (n1, g1)
         if "table" in gname or other == "table":
             out["robot_table"] += fn
-        elif "thin" in gname or "thin" in other:
+        elif "thin" in gname or "thin" in other or other.startswith("flex:"):
             out["robot_object"] += fn
     return out
 

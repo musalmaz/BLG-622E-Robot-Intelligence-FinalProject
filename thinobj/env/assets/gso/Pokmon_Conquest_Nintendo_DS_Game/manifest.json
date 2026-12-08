@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.124494,
+  0.137759,
+  0.017566
+ ],
+ "source": "Google Scanned Objects / Pokmon_Conquest_Nintendo_DS_Game (CC-BY-4.0)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

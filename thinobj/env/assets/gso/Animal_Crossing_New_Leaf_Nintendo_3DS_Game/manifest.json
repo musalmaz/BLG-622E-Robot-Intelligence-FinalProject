@@ -1,0 +1,20 @@
+{
+ "size": [
+  0.124876,
+  0.13718000000000002,
+  0.015130999999999999
+ ],
+ "source": "Google Scanned Objects / Animal_Crossing_New_Leaf_Nintendo_3DS_Game (CC-BY-4.0)",
+ "parts": [
+  {
+   "obj": "part0.obj",
+   "texture": "part0.png",
+   "rgba": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}

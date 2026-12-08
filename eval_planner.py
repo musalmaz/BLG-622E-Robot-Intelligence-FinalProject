@@ -123,6 +123,7 @@ for shape in a.shapes:
                 steps += 1
             ok = bool(env._check_success())
             row = dict(shape=shape, thickness_mm=th, seed=seed, cond=a.cond, success=ok, result=fsm.result, steps=steps,
+                       asset=getattr(env, "obj_info", {}).get("asset", ""),
                        strategies=(rp.tried if rp else chosen), plans=(rp.plans if rp else []), log=getattr(fsm, "log", []))
             with open(path, "a") as f:
                 f.write(json.dumps(row) + "\n")

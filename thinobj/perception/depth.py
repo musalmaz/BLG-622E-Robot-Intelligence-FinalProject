@@ -42,7 +42,8 @@ class DepthCfg:
 def _geom_ids(env):
     """Nesne govdesine ait tum geom'lar (gorsel + temas)."""
     m = env.sim.model
-    return np.nonzero(m.geom_bodyid == env.cube_body_id)[0]
+    from thinobj.env.objects import object_geom_ids
+    return object_geom_ids(m, env.cube_body_id)          # bendable sheets: every slat body
 
 
 class PerceptionError(RuntimeError):
