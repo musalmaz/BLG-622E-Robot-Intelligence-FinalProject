@@ -29,6 +29,8 @@ Simülasyon robosuite + MuJoCo ile yapıldı.
   - D, duvara yaslama: yalnız 2 cm kalın nesnede çalışıyor (8/24).
 
 ## Sıradaki iş: Isaac Sim
+**Ayrıntılı plan ve bölüm sayıları: `docs/isaac_yol_haritasi.md`** (C becerisi, sert nesneler, izleyici + kurtarma; hücre başına 50 bölüm, koşul başına 500).
+
 Kullanıcı kararı (2026-12-08): projeyi Isaac Sim'e taşımak. Dizüstü makinenin 4 GB VRAM'i ve UHeM'deki A100/H200 GPU'ları buna uygun değil, bu yüzden bu makine kullanılacak.
 1. **Makineyi kontrol et:** `nvidia-smi`, sürücü, VRAM, RAM, disk, Ubuntu sürümü. Bunları NVIDIA'nın güncel Isaac Sim gereksinimleriyle karşılaştır ve kullanıcıya raporla.
 2. **Kurulum:** Isaac Sim, gerekirse Isaac Lab. Sürümü kullanıcıyla kararlaştır.
