@@ -1,7 +1,8 @@
 #!/usr/bin/env python
 """Watch cloth pinch attempts (skill G) live in a MuJoCo window and leave feedback after each one (needs a display).
 
-One fixed pinch per scene, no learned model. The hand goes down until it feels solid ground (joint torques), then presses --press mm and closes.
+Default: one fixed pinch per scene, no learned model. --learned: the closed loop of the final evaluation (gru_learned of
+tools/run_cloth_final.sh): GRU monitor, on an alarm release, look again and pinch where the learned recovery says, up to 3 attempts. The hand goes down until it feels solid ground (joint torques), then presses --press mm and closes.
 Robot base at table height (the low base of the other skills cannot lift above ~8 cm here).
 
   PYTHONPATH=. python tools/cloth_live.py                                  # 3 mm cloth, centre pinch, 6 scenes
@@ -10,8 +11,9 @@ Robot base at table height (the low base of the other skills cannot lift above ~
   PYTHONPATH=. python tools/cloth_live.py --fold                           # cloth folded along a random line
   PYTHONPATH=. python tools/cloth_live.py --hard                           # random difficulty, as in cloth_eval.py --hard (--cloth / --fold ignored)
   PYTHONPATH=. python tools/cloth_live.py --hard --seeds 780001 780010     # chosen scenes
+  PYTHONPATH=. python tools/cloth_live.py --learned --hard --seeds 833008 831002 831003   # learned monitor + recovery, scenes with alarms
 
-Window: SPACE pause / continue, UP / DOWN faster / slower, mouse = camera. The red ball is the pinch target.
+Window: SPACE pause / continue, UP / DOWN faster / slower, mouse = camera. The red ball is the pinch target (orange: retry).
 Terminal, after each attempt: Enter = next scene, r = repeat this scene, q = quit, any other text = saved as feedback, then next.
 Feedback goes to --out (one JSON line per attempt that got a comment)."""
 import argparse
@@ -38,10 +40,13 @@ CLOTHS = {"thin": ["env.thin.cloth_radius=0.00075", "env.thin.cloth_bend_thickne
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--cloth", default="normal", choices=list(CLOTHS), help="thin: 1.5 mm, normal: 3 mm, thick: 6 mm")
 p.add_argument("--strategy", default="centre", choices=["centre", "edge"])
-p.add_argument("--press", type=float, default=2.0, help="commanded depth below the felt contact while closing (mm)")
+p.add_argument("--press", type=float, default=G.Theta().press * 1000, help="commanded depth below the felt contact while closing (mm)")
 p.add_argument("--fold", action="store_true", help="start folded along a random line (slower physics)")
 p.add_argument("--hard", action="store_true", help="random thickness, friction, fold, hidden box and perception error per scene")
 p.add_argument("--seeds", type=int, nargs="+", help="scene seeds to show (instead of --seed0 / --n)")
+p.add_argument("--learned", action="store_true", help="learned monitor + learned recovery, up to 3 attempts (--strategy / --yaw ignored)")
+p.add_argument("--models", default="data/cloth_hard", help="--learned: folder of monitor.pt and recovery.pkl")
+p.add_argument("--p-fail", type=float, default=0.97, help="--learned: alarm only if P(failure) is above this")
 p.add_argument("--yaw", type=float, default=0.0, help="closing direction relative to the cloth's long axis (deg)")
 p.add_argument("--seed0", type=int, default=730000)
 p.add_argument("--n", type=int, default=6)
@@ -98,11 +103,11 @@ def close_viewer():
         ui["viewer"] = None
 
 
-def mark(pos):
+def mark(pos, rgba=(1, 0.1, 0.1, 0.8)):
     v = ui["viewer"]
     with v.lock():
         mujoco.mjv_initGeom(v.user_scn.geoms[0], mujoco.mjtGeom.mjGEOM_SPHERE, np.array([0.004, 0, 0]), np.asarray(pos, float),
-                            np.eye(3).ravel(), np.array([1, 0.1, 0.1, 0.8], np.float32))
+                            np.eye(3).ravel(), np.array(rgba, np.float32))
         v.user_scn.ngeom = 1
 
 
@@ -120,6 +125,42 @@ def step(act):
 env.step = step                                           # every control step of the skill is shown
 
 
+if a.learned:
+    from thinobj.monitor import cloth as M
+    monitor = M.load_monitor(f"{a.models}/monitor.pt", a.p_fail)
+    recovery = M.load_recovery(f"{a.models}/recovery.pkl", nominal=G.Theta(press=a.press / 1000))
+    raw_attempt = G.attempt
+
+    def attempt(ctx, *args, **kw):                        # report each attempt when it ends, before the hand releases
+        r = raw_attempt(ctx, *args, **kw)
+        w = float(np.ravel(ctx.obs["gripper_width"])[0]) * 1000
+        if r["result"] == "alarm":
+            phase = G.PHASES[int(r["X"][-1][:len(G.PHASES)].argmax())]
+            print(f"    ALARM: {M.CLASSES[r['alarm_class']]} in phase {phase}, gripper {w:.1f} mm", flush=True)
+        else:
+            print(f"    no alarm, result {r['result']}, gripper {w:.1f} mm", flush=True)
+        return r
+
+    G.attempt = attempt
+
+
+def run_learned(ctx, seed):
+    """Same random streams and settings as tools/cloth_eval.py --cond learned."""
+    rng = np.random.default_rng(seed + 1)
+
+    def policy(per, k, hist):
+        th = recovery(per, k, hist, rng)
+        xy, _, _ = G.target_of(per, th, env.table_z)
+        mark([xy[0], xy[1], env.table_z + 0.01], (1, 0.55, 0, 0.9) if k else (1, 0.1, 0.1, 0.8))
+        print(f"  attempt {k + 1} ({'learned recovery' if k else 'nominal pinch'}): {th.u * 1000:+.0f} / {th.v * 1000:+.0f} mm from the cloth centre, "
+              f"press {th.press * 1000:.1f} mm, yaw {np.degrees(th.yaw):.0f} deg", flush=True)
+        return th
+
+    ep = G.run_episode(ctx, SafetyLayer(cfg), rng, policy, monitor=monitor, max_attempts=3, confirm=12)
+    return dict(result="lifted" if ep["success"] else ep["attempts"][-1]["result"], attempts=[r["result"] for r in ep["attempts"]],
+                alarms=[M.CLASSES[r["alarm_class"]] for r in ep["attempts"] if r.get("alarm_class")])
+
+
 def run(seed):
     close_viewer()                                        # reset reloads the model: one window per attempt
     env.reseed(seed)
@@ -132,6 +173,12 @@ def run(seed):
     for _ in range(20):
         obs, *_ = env.step(np.zeros(env.action_dim))
     ctx = Ctx(env, cfg, ArmController(env, cfg), obs, seed=seed)
+    if a.learned:
+        out = run_learned(ctx, seed)
+        if out["result"] == "lifted":
+            for _ in range(20):
+                env.step(np.r_[np.zeros(env.action_dim - 1), 1.0])
+        return out
     per = C.perceive(env, np.random.default_rng(seed + 1), return_points=True)
     if per is None:
         return dict(result="no_cloth")
@@ -152,7 +199,7 @@ i = 0
 try:
     while i < len(seeds):
         seed = seeds[i]
-        print(f"\n[{i + 1}/{len(seeds)}] seed {seed}: {a.strategy}, press {a.press:g} mm" + ("" if a.hard else f", cloth {a.cloth}, folded {a.fold}"), flush=True)
+        print(f"\n[{i + 1}/{len(seeds)}] seed {seed}: {'learned monitor + recovery' if a.learned else a.strategy}, press {a.press:g} mm" + ("" if a.hard else f", cloth {a.cloth}, folded {a.fold}"), flush=True)
         res = run(seed)
         n += 1
         ok += res["result"] == "lifted"
@@ -165,7 +212,7 @@ try:
         if ans:
             os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
             with open(a.out, "a") as f:
-                f.write(json.dumps(dict(seed=seed, cloth=a.cloth, hard=a.hard, strategy=a.strategy, press_mm=a.press, fold=a.fold, yaw_deg=a.yaw, **res, feedback=ans),
+                f.write(json.dumps(dict(seed=seed, cloth=a.cloth, hard=a.hard, learned=a.learned, strategy=a.strategy, press_mm=a.press, fold=a.fold, yaw_deg=a.yaw, **res, feedback=ans),
                                    ensure_ascii=False) + "\n")
             print(f"  saved to {a.out}", flush=True)
         i += 1

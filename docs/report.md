@@ -212,6 +212,47 @@ The success criterion (2 s above 4 cm) follows FlatLab. The DexDiff-like scenari
 | correction | by failure type: no contact → back off and push again; miss or grasp failure → open, re-align, re-insert, re-grasp; overshoot → unrecoverable | one type: open, back off 8 cm up, re-measure the scene with SGBM, re-check applicability, re-select a skill if needed, restart from the first phase |
 | budget | 2 per failure type, 4 per episode, then one full restart | 2 restarts |
 
+**How the failure monitors work.** A monitor watches the execution at 20 Hz and reports, for the current step, one of five classes: normal, no contact (the pusher misses the object), overshoot (the object is pushed too far, over the edge), miss (the fingers close on nothing) and grasp failure (slip, drop or excess rotation after closing). It uses only signals a real robot also has; the simulator's ground truth is used only to label the training data.
+
+- **Rule monitor** (used in the final system). Four hand-set rules with thresholds tuned on the training split:
+  - perception lost: the object estimate stops being refreshed for several steps while pushing or aligning (the object has left the camera view) → overshoot;
+  - the pusher sweeps behind and past the object's measured position repeatedly without the object moving → no contact;
+  - while closing, the gripper opening falls clearly below the measured object thickness → miss;
+  - while lifting or holding, the same happens → grasp failure.
+- **Learned monitor.**
+  - *Input per step (51 features, normalized):*
+    - the commanded action, the seven joint torques, the end-effector pose and the gripper opening;
+    - the current phase (one-hot);
+    - the latest perception estimate (valid and fresh flags, thickness and its uncertainty, position, yaw, measured overhang, distance to the edge);
+    - the per-step changes of the kinematic and perception signals;
+    - two counters: steps since the perception was last refreshed, and steps spent in the current phase.
+  - *Model:* a GRU with 64 hidden units reads the last 16 steps (0.8 s), and a two-layer head outputs the class of the current step. The model is causal and runs online.
+  - *Training:*
+    - Data: the failure dataset (Section 2.4), 1800 episodes with deliberately injected execution errors (wrong push height or speed, grasp offsets). Each failure episode is labelled automatically from contacts and the object pose, with the step where the failure starts; steps from that point on carry the failure class.
+    - Loss: cross-entropy with class weights proportional to 1/√frequency, and the normal class weighted 3× more to reduce false alarms.
+    - Optimization: AdamW, 12 epochs. The epoch with the best validation macro-F1 is kept.
+  - *Online use:* an alarm needs the same failure class 5 steps in a row. An overshoot is passed on only after the perception has been stale for 5 steps, because the model otherwise anticipates it from the pusher motion alone on hard 2 mm pushes.
+  - *What it achieved:*
+    - Offline it beats the rules: step macro-F1 0.85 vs 0.59, warnings ~3× earlier.
+    - Online the success is the same: 98.6 % vs 98.4 %.
+    - It leans heavily on the joint torques: with torques hidden, success falls to 62.4 %.
+    - It raises false alarms when the perception differs from the one it was trained with. Retraining on data collected with SGBM fixed this.
+
+**How the recovery works.**
+- **C (edge slide).** A failure comes either from a monitor alarm or from a motion primitive that reports failure or times out; both count against the same budget. The correction depends on the failure type:
+  - No contact: the pusher backs off and rises, re-measures the object and pushes again.
+  - Miss or grasp failure: the gripper opens and backs out of the table edge; the object is re-measured; the hand re-aligns, re-inserts and grasps again.
+  - Overshoot: not corrected. In 107 of 113 labelled overshoots the object had already left the table. A primitive that sees the center of mass past the edge ends the episode.
+
+  Each correction restarts the motion with nominal parameters. The budget is 2 corrections per failure type and 4 per episode, then one full restart from the push. Recovery raises success from 95.0 % to 98.6 % (mostly on 3 mm objects and boxes, Section 3.3).
+- **A, A2, B.** A failure is the skill's own check (miss, dropped, slipped, jammed, timeout) or the grasp-lost rule. The correction is the same for every type:
+  1. open the gripper and back off 8 cm upward;
+  2. let the object settle and measure the whole scene again;
+  3. re-check every skill's applicability condition and select again;
+  4. restart from the first phase, with at most 2 restarts.
+
+  Because the selection is repeated, a failure can also switch the skill, or end with a correct refusal when the object has moved to a place where no skill applies (e.g. a plate pushed away from the edge). With an injected first-attempt grasp error, this raises success from 56.7 % to 100 % (A), 40 % to 76.7 % (A2) and 40 % to 96.7 % (B), Section 3.5.
+
 **Language-commanded scenes, in addition:**
 - Objects are found and described on a wide overhead stereo pair: SGBM, the same scene perception per object, colour from the image.
 - The target is chosen by the parser or a local VLM (gemma3 / qwen2.5-vl, Ollama, CPU). The grounders were scored offline.
@@ -350,4 +391,6 @@ Findings:
   - A preparation skill that pushes a plate back to the table edge (5 of the remaining plate failures).
   - Tight clutter, and commands that constrain the skill as well as the object.
   - A learned end-to-end baseline (ACT on demonstrations from the system) for edge slide and pen.
-  - A short validation on a real Panda.
+  - Evaluation on the FlatLab benchmark in Isaac Sim, to compare with its published baselines on the same scenes and objects (so far only its success criterion and object assets were reused, in MuJoCo).
+  - Testing other VLMs: larger local models and models run on a GPU, for both skill selection and object grounding, to see whether the language-grounding results depend on the two small models used here.
+  - Extending the system to thin deformable objects such as paper sheets and clothes, where the object bends during the push and the grasp, so the rigid-object geometry and applicability conditions no longer hold.
