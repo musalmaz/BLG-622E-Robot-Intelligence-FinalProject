@@ -1,0 +1,32 @@
+[i4] cond no_recovery perception sgbm dome 500.0 overrides [] cl []
+[i4] no_recovery seen_flat Photo_Album/Photo_Album3 2 mm seed 900000: FAIL fail:hold                    corr=0 alarms=0/0 push_att=2 verify=16.8/20.0 mm thick_err=0.69 steps=871 14.3s
+[i4] no_recovery seen_flat Book/Book2               2 mm seed 900001: OK   success                      corr=0 alarms=0/0 push_att=2 verify=20.2/20.0 mm thick_err=-0.21 steps=847 13.9s
+[i4] no_recovery seen_flat Photo_Album/Photo_Album1 2 mm seed 900002: FAIL fail:hold                    corr=0 alarms=0/0 push_att=2 verify=20.3/20.0 mm thick_err=0.03 steps=881 13.3s
+[i4] no_recovery seen_flat Book/Book3               2 mm seed 900003: OK   success                      corr=0 alarms=0/0 push_att=2 verify=25.4/20.0 mm thick_err=-0.23 steps=855 13.0s
+[i4] no_recovery seen_flat Book/Book4               2 mm seed 900004: OK   success                      corr=0 alarms=0/0 push_att=2 verify=17.0/20.0 mm thick_err=0.29 steps=858 13.1s
+[i4] no_recovery seen_flat Book/Book4               2 mm seed 900005: OK   success                      corr=0 alarms=0/0 push_att=2 verify=22.4/20.0 mm thick_err=-0.21 steps=846 12.8s
+[i4] no_recovery seen_flat Photo_Album/Photo_Album3 3 mm seed 900000: FAIL fail:hold                    corr=0 alarms=0/0 push_att=1 verify=22.3/20.0 mm thick_err=0.93 steps=744 11.0s
+[i4] no_recovery seen_flat Book/Book2               3 mm seed 900001: OK   success                      corr=0 alarms=0/0 push_att=1 verify=19.3/20.0 mm thick_err=-0.01 steps=716 10.7s
+[i4] no_recovery seen_flat Photo_Album/Photo_Album1 3 mm seed 900002: OK   success                      corr=0 alarms=0/0 push_att=2 verify=17.2/20.0 mm thick_err=0.42 steps=844 12.8s
+[i4] no_recovery seen_flat Book/Book3               3 mm seed 900003: OK   success                      corr=0 alarms=0/0 push_att=2 verify=18.3/20.0 mm thick_err=-0.15 steps=855 12.5s
+[i4] no_recovery seen_flat Book/Book4               3 mm seed 900004: OK   success                      corr=0 alarms=0/0 push_att=2 verify=18.4/20.0 mm thick_err=0.06 steps=855 12.4s
+[i4] no_recovery seen_flat Book/Book4               3 mm seed 900005: OK   success                      corr=0 alarms=0/0 push_att=2 verify=22.9/20.0 mm thick_err=0.0 steps=844 12.2s
+[i4] no_recovery seen_flat Photo_Album/Photo_Album3 5 mm seed 900000: FAIL fail:hold                    corr=0 alarms=0/0 push_att=1 verify=18.3/20.0 mm thick_err=-0.04 steps=744 10.5s
+[i4] no_recovery seen_flat Book/Book2               5 mm seed 900001: OK   success                      corr=0 alarms=0/0 push_att=1 verify=18.7/20.0 mm thick_err=-0.11 steps=715 10.2s
+[i4] no_recovery seen_flat Photo_Album/Photo_Album1 5 mm seed 900002: OK   success                      corr=0 alarms=0/0 push_att=5 verify=23.1/20.0 mm thick_err=0.19 steps=1234 18.2s
+[i4] no_recovery seen_flat Book/Book3               5 mm seed 900003: OK   success                      corr=0 alarms=0/0 push_att=3 verify=18.3/20.0 mm thick_err=-0.55 steps=979 14.4s
+[i4] no_recovery seen_flat Book/Book4               5 mm seed 900004: OK   success                      corr=0 alarms=0/0 push_att=2 verify=18.8/20.0 mm thick_err=0.06 steps=852 12.4s
+[i4] no_recovery seen_flat Book/Book4               5 mm seed 900005: OK   success                      corr=0 alarms=0/0 push_att=2 verify=19.8/20.0 mm thick_err=0.03 steps=844 12.3s
+[i4] no_recovery seen_flat Photo_Album/Photo_Album3 7 mm seed 900000: FAIL fail:hold                    corr=0 alarms=0/0 push_att=1 verify=17.2/20.0 mm thick_err=-0.81 steps=741 10.5s
+[i4] no_recovery seen_flat Book/Book2               7 mm seed 900001: OK   success                      corr=0 alarms=0/0 push_att=1 verify=16.1/20.0 mm thick_err=-0.03 steps=716 10.2s
+[i4] no_recovery seen_flat Photo_Album/Photo_Album1 7 mm seed 900002: FAIL fail:hold                    corr=0 alarms=0/0 push_att=4 verify=26.9/20.0 mm thick_err=-0.42 steps=1125 16.4s
+[i4] no_recovery seen_flat Book/Book3               7 mm seed 900003: OK   success                      corr=0 alarms=0/0 push_att=3 verify=30.2/20.0 mm thick_err=-0.54 steps=976 14.3s
+[i4] no_recovery seen_flat Book/Book4               7 mm seed 900004: OK   success                      corr=0 alarms=0/0 push_att=2 verify=30.4/20.0 mm thick_err=0.04 steps=882 12.7s
+[i4] no_recovery seen_flat Book/Book4               7 mm seed 900005: OK   success                      corr=0 alarms=0/0 push_att=1 verify=26.1/20.0 mm thick_err=-0.36 steps=703 10.1s
+[i4] no_recovery seen_flat Photo_Album/Photo_Album3 10 mm seed 900000: FAIL fail:hold                    corr=0 alarms=0/0 push_att=2 verify=17.2/20.0 mm thick_err=-0.91 steps=863 12.3s
+[i4] no_recovery seen_flat Book/Book2               10 mm seed 900001: OK   success                      corr=0 alarms=0/0 push_att=2 verify=23.1/20.0 mm thick_err=-0.14 steps=835 12.2s
+[i4] no_recovery seen_flat Photo_Album/Photo_Album1 10 mm seed 900002: OK   success                      corr=0 alarms=0/0 push_att=4 verify=25.3/20.0 mm thick_err=-1.96 steps=1089 16.0s
+[i4] no_recovery seen_flat Book/Book3               10 mm seed 900003: FAIL fail:hold                    corr=0 alarms=0/0 push_att=1 verify=19.1/20.0 mm thick_err=-1.24 steps=758 10.6s
+[i4] no_recovery seen_flat Book/Book4               10 mm seed 900004: OK   success                      corr=0 alarms=0/0 push_att=2 verify=20.4/20.0 mm thick_err=0.01 steps=848 12.3s
+[i4] no_recovery seen_flat Book/Book4               10 mm seed 900005: OK   success                      corr=0 alarms=0/0 push_att=1 verify=28.5/20.0 mm thick_err=-0.48 steps=707 10.1s
+[i4] SUMMARY no_recovery: 22/30 = 73.3%, this run 30 episodes in 378 s

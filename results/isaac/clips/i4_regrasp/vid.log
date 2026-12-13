@@ -1,0 +1,5 @@
+[i4] cond rule perception sgbm dome 500.0 footprint topray overrides [] cl []
+[i4] rule seen_flat Photo_Album/Photo_Album3 5 mm seed 900000: OK   success                      corr=2 alarms=2/10 push_att=1 verify=23.7/20.0 mm thick_err=-0.94 steps=2391 71.0s
+[i4] rule seen_flat Book/Book2               5 mm seed 900001: OK   success                      corr=0 alarms=0/0 push_att=1 verify=20.8/20.0 mm thick_err=-0.26 steps=715 22.0s
+[i4] rule seen_flat Photo_Album/Photo_Album1 5 mm seed 900002: OK   success                      corr=0 alarms=0/0 push_att=2 verify=19.4/20.0 mm thick_err=-0.24 steps=840 26.3s
+[i4] SUMMARY rule: 3/3 = 100.0%, this run 3 episodes in 119 s

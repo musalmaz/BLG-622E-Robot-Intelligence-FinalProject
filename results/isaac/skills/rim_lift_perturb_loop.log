@@ -1,0 +1,53 @@
+2026-12-13T01:33:19Z [235ms] [Warning] [carb.crashreporter-breakpad.plugin] [crash]   'PythonTracebackStatus' = ''py-spy' successfully wrote info to '/home/cahid/musa_work/isaacsim_env/lib/python3.12/site-packages/isaacsim/kit/data/Kit/Isaac-Sim Python/6.2/151f5a67-2fb1-4fce-aa57e0b4-87cf363f.py.txt''
+[sk] skill rim_lift cond perturb_loop offset 25.0 mm perception sgbm objects ['Plate/Plate1', 'Plate/Plate2', 'Plate/Plate3', 'Plate/Plate5', 'Plate/Plate6'] thick [0] set [] skp []
+[sk] rim_lift perturb_loop Plate/Plate1           0 mm seed 990000: FAIL fail:grasp_lost_infeasible   retries=1 log=[('monitor', 'grasp_lost')] perc pos 1.7 mm h -1.3 mm grip 11.8 mm steps=588 23.2s
+[sk] rim_lift perturb_loop Plate/Plate2           0 mm seed 990000: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 0.4 mm h +3.0 mm grip 0.0 mm steps=482 14.9s
+[sk] rim_lift perturb_loop Plate/Plate3           0 mm seed 990000: FAIL fail:remeasure               retries=2 log=[('skill', 'dropped'), ('skill', 'dropped')] perc pos 0.8 mm h +0.1 mm grip 13.3 mm steps=1510 22.0s
+[sk] rim_lift perturb_loop Plate/Plate5           0 mm seed 990000: FAIL fail:remeasure               retries=2 log=[('skill', 'dropped'), ('monitor', 'grasp_lost')] perc pos 0.7 mm h +0.8 mm grip 14.1 mm steps=1434 20.8s
+[sk] rim_lift perturb_loop Plate/Plate6           0 mm seed 990000: FAIL fail:remeasure               retries=2 log=[('skill', 'dropped'), ('monitor', 'grasp_lost')] perc pos 0.2 mm h -0.2 mm grip 12.0 mm steps=1392 20.1s
+[sk] rim_lift perturb_loop Plate/Plate1           0 mm seed 990001: FAIL fail:grasp_lost_infeasible   retries=1 log=[('monitor', 'grasp_lost')] perc pos 2.2 mm h -1.6 mm grip 2.1 mm steps=561 8.7s
+[sk] rim_lift perturb_loop Plate/Plate2           0 mm seed 990001: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 0.9 mm h +0.3 mm grip 0.0 mm steps=463 7.0s
+[sk] rim_lift perturb_loop Plate/Plate3           0 mm seed 990001: FAIL safety:robot_table_force     retries=2 log=[('monitor', 'grasp_lost'), ('monitor', 'grasp_lost')] perc pos 1.1 mm h -0.3 mm grip 13.2 mm steps=1722 23.8s
+[sk] rim_lift perturb_loop Plate/Plate5           0 mm seed 990001: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 0.7 mm h -0.6 mm grip 0.8 mm steps=454 7.0s
+[sk] rim_lift perturb_loop Plate/Plate6           0 mm seed 990001: FAIL fail:dropped                 retries=2 log=[('skill', 'dropped'), ('monitor', 'grasp_lost'), ('skill', 'dropped')] perc pos 0.3 mm h -0.7 mm grip 15.3 mm steps=1973 27.4s
+[sk] rim_lift perturb_loop Plate/Plate1           0 mm seed 990002: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 2.3 mm h -1.6 mm grip 0.1 mm steps=457 7.2s
+[sk] rim_lift perturb_loop Plate/Plate2           0 mm seed 990002: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 0.3 mm h -0.6 mm grip 0.0 mm steps=481 7.5s
+[sk] rim_lift perturb_loop Plate/Plate3           0 mm seed 990002: FAIL fail:dropped                 retries=2 log=[('skill', 'dropped'), ('monitor', 'grasp_lost'), ('skill', 'dropped')] perc pos 3.2 mm h +0.1 mm grip 13.7 mm steps=1957 27.1s
+[sk] rim_lift perturb_loop Plate/Plate5           0 mm seed 990002: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 0.5 mm h +0.2 mm grip 0.2 mm steps=456 7.1s
+[sk] rim_lift perturb_loop Plate/Plate6           0 mm seed 990002: FAIL fail:remeasure               retries=2 log=[('skill', 'lift'), ('skill', 'dropped')] perc pos 0.5 mm h -1.1 mm grip 15.5 mm steps=1530 22.1s
+[sk] rim_lift perturb_loop Plate/Plate1           0 mm seed 990003: FAIL safety:robot_table_force     retries=0 log=[] perc pos 11.2 mm h +1.2 mm grip nan mm steps=406 6.2s
+[sk] rim_lift perturb_loop Plate/Plate2           0 mm seed 990003: FAIL fail:grasp_lost_infeasible   retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.2 mm h +2.0 mm grip 9.2 mm steps=481 7.4s
+[sk] rim_lift perturb_loop Plate/Plate3           0 mm seed 990003: FAIL fail:remeasure               retries=2 log=[('skill', 'dropped'), ('skill', 'dropped')] perc pos 3.1 mm h +0.2 mm grip 11.1 mm steps=1412 20.3s
+[sk] rim_lift perturb_loop Plate/Plate5           0 mm seed 990003: FAIL safety:robot_table_force     retries=0 log=[] perc pos 0.8 mm h +0.8 mm grip nan mm steps=422 6.4s
+[sk] rim_lift perturb_loop Plate/Plate6           0 mm seed 990003: FAIL safety:robot_table_force     retries=0 log=[] perc pos 0.5 mm h -0.7 mm grip nan mm steps=431 6.4s
+[sk] rim_lift perturb_loop Plate/Plate1           0 mm seed 990004: FAIL safety:robot_table_force     retries=0 log=[] perc pos 0.6 mm h -1.3 mm grip nan mm steps=422 6.3s
+[sk] rim_lift perturb_loop Plate/Plate2           0 mm seed 990004: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 0.5 mm h -0.2 mm grip 0.0 mm steps=493 7.4s
+[sk] rim_lift perturb_loop Plate/Plate3           0 mm seed 990004: FAIL fail:remeasure               retries=2 log=[('monitor', 'grasp_lost'), ('skill', 'dropped')] perc pos 1.4 mm h +0.5 mm grip 12.7 mm steps=1361 19.9s
+[sk] rim_lift perturb_loop Plate/Plate5           0 mm seed 990004: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 0.2 mm h -0.9 mm grip 0.0 mm steps=481 7.3s
+[sk] rim_lift perturb_loop Plate/Plate6           0 mm seed 990004: FAIL fail:grasp_lost              retries=2 log=[('monitor', 'grasp_lost'), ('skill', 'miss'), ('monitor', 'grasp_lost')] perc pos 0.1 mm h -0.9 mm grip 14.4 mm steps=1834 25.4s
+[sk] rim_lift perturb_loop Plate/Plate1           0 mm seed 990005: FAIL fail:infeasible:lip_gap      retries=0 log=[] perc pos 1.5 mm h -1.7 mm grip nan mm steps=0 1.0s
+[sk] rim_lift perturb_loop Plate/Plate2           0 mm seed 990005: FAIL fail:infeasible:lip_gap      retries=0 log=[] perc pos 0.4 mm h -0.1 mm grip nan mm steps=0 0.9s
+[sk] rim_lift perturb_loop Plate/Plate3           0 mm seed 990005: FAIL safety:robot_table_force     retries=0 log=[] perc pos 2.1 mm h +0.1 mm grip nan mm steps=402 6.0s
+[sk] rim_lift perturb_loop Plate/Plate5           0 mm seed 990005: FAIL safety:robot_table_force     retries=0 log=[] perc pos 0.9 mm h +0.6 mm grip nan mm steps=395 5.9s
+[sk] rim_lift perturb_loop Plate/Plate6           0 mm seed 990005: FAIL fail:infeasible:lip_gap      retries=0 log=[] perc pos 0.4 mm h -0.4 mm grip nan mm steps=0 0.9s
+[sk] rim_lift perturb_loop Plate/Plate1           0 mm seed 990006: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 1.6 mm h -1.7 mm grip 0.1 mm steps=457 7.0s
+[sk] rim_lift perturb_loop Plate/Plate2           0 mm seed 990006: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 1.8 mm h -0.4 mm grip 0.0 mm steps=478 7.3s
+[sk] rim_lift perturb_loop Plate/Plate3           0 mm seed 990006: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 1.7 mm h -0.2 mm grip 0.0 mm steps=464 7.6s
+[sk] rim_lift perturb_loop Plate/Plate5           0 mm seed 990006: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 1.4 mm h +0.8 mm grip 0.2 mm steps=464 7.2s
+[sk] rim_lift perturb_loop Plate/Plate6           0 mm seed 990006: FAIL fail:remeasure               retries=2 log=[('skill', 'dropped'), ('skill', 'dropped')] perc pos 2.5 mm h -0.1 mm grip 15.8 mm steps=1398 20.1s
+[sk] rim_lift perturb_loop Plate/Plate1           0 mm seed 990007: FAIL fail:grasp_lost_infeasible   retries=1 log=[('monitor', 'grasp_lost')] perc pos 1.3 mm h -2.3 mm grip 5.1 mm steps=457 7.3s
+[sk] rim_lift perturb_loop Plate/Plate2           0 mm seed 990007: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 1.0 mm h +0.1 mm grip 0.2 mm steps=453 7.0s
+[sk] rim_lift perturb_loop Plate/Plate3           0 mm seed 990007: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 0.2 mm h -0.1 mm grip 0.1 mm steps=453 7.2s
+[sk] rim_lift perturb_loop Plate/Plate5           0 mm seed 990007: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 1.3 mm h -1.0 mm grip 0.2 mm steps=450 7.0s
+[sk] rim_lift perturb_loop Plate/Plate6           0 mm seed 990007: FAIL fail:grasp_lost_infeasible   retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.6 mm h -0.9 mm grip 4.4 mm steps=489 7.5s
+[sk] rim_lift perturb_loop Plate/Plate1           0 mm seed 990008: FAIL safety:robot_table_force     retries=0 log=[] perc pos 1.6 mm h -0.9 mm grip nan mm steps=534 8.1s
+[sk] rim_lift perturb_loop Plate/Plate2           0 mm seed 990008: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 9.1 mm h +2.2 mm grip 0.0 mm steps=484 7.5s
+[sk] rim_lift perturb_loop Plate/Plate3           0 mm seed 990008: OK   success                      retries=0 log=[] perc pos 1.0 mm h -0.1 mm grip 11.2 mm steps=585 8.7s
+[sk] rim_lift perturb_loop Plate/Plate5           0 mm seed 990008: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 0.9 mm h -0.9 mm grip 0.0 mm steps=479 7.3s
+[sk] rim_lift perturb_loop Plate/Plate6           0 mm seed 990008: FAIL fail:remeasure               retries=2 log=[('skill', 'dropped'), ('skill', 'dropped')] perc pos 0.7 mm h -0.3 mm grip 15.0 mm steps=1474 21.2s
+[sk] rim_lift perturb_loop Plate/Plate1           0 mm seed 990009: FAIL fail:infeasible:lip_gap      retries=0 log=[] perc pos 2.6 mm h -1.4 mm grip nan mm steps=0 1.1s
+[sk] rim_lift perturb_loop Plate/Plate2           0 mm seed 990009: FAIL fail:miss_infeasible         retries=2 log=[('skill', 'miss'), ('skill', 'miss')] perc pos 5.1 mm h +0.8 mm grip 0.1 mm steps=1054 14.9s
+[sk] rim_lift perturb_loop Plate/Plate3           0 mm seed 990009: FAIL fail:grasp_lost              retries=2 log=[('skill', 'miss'), ('skill', 'dropped'), ('monitor', 'grasp_lost')] perc pos 2.5 mm h -0.2 mm grip 13.0 mm steps=1887 26.5s
+[sk] rim_lift perturb_loop Plate/Plate5           0 mm seed 990009: FAIL fail:dropped                 retries=2 log=[('skill', 'miss'), ('skill', 'dropped'), ('skill', 'dropped')] perc pos 0.8 mm h -0.0 mm grip 14.9 mm steps=1886 26.1s
+[sk] rim_lift perturb_loop Plate/Plate6           0 mm seed 990009: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 1.1 mm h +2.0 mm grip 0.2 mm steps=453 7.1s
+[sk] SUMMARY rim_lift perturb_loop: 1/50 = 2.0%, this run 50 in 587 s

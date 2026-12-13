@@ -1,5 +1,7 @@
 # Isaac Sim yol haritası: C becerisi (kenara kaydırma) ile sert ince nesneler
 
+> Güncel durum ve kalan işler: `docs/isaac_durum.md` (2026-12-13).
+
 **Amaç:** MuJoCo'daki C sistemini (algı + izleyici + kurtarma) Isaac Sim'e taşımak ve aynı protokolle ölçmek.
 Böylece sonuçların simülatöre bağlı olup olmadığı görülür. Sonraki aşamada FlatLab benchmark'ıyla karşılaştırma yapılacak (bu, FlatLab'in kodu yayımlanmış ya da kurulabilir olmasına bağlı).
 

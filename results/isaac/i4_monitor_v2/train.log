@@ -1,0 +1,14 @@
+train steps 841718 class counts [727362, 30098, 59431, 6353, 18474] weights [0.57, 0.93, 0.66, 2.03, 1.19]
+epoch 1/12 loss 0.1551 val score 0.623 detect 0.49 false-alarm 0.14 (2s)
+epoch 2/12 loss 0.0657 val score 0.595 detect 0.56 false-alarm 0.22 (1s)
+epoch 3/12 loss 0.0388 val score 0.501 detect 0.54 false-alarm 0.40 (1s)
+epoch 4/12 loss 0.0270 val score 0.592 detect 0.49 false-alarm 0.21 (1s)
+epoch 5/12 loss 0.0189 val score 0.605 detect 0.49 false-alarm 0.17 (1s)
+epoch 6/12 loss 0.0143 val score 0.650 detect 0.54 false-alarm 0.13 (1s)
+epoch 7/12 loss 0.0100 val score 0.624 detect 0.56 false-alarm 0.15 (1s)
+epoch 8/12 loss 0.0071 val score 0.598 detect 0.60 false-alarm 0.19 (2s)
+epoch 9/12 loss 0.0046 val score 0.640 detect 0.54 false-alarm 0.14 (2s)
+epoch 10/12 loss 0.0034 val score 0.643 detect 0.63 false-alarm 0.14 (2s)
+epoch 11/12 loss 0.0028 val score 0.623 detect 0.61 false-alarm 0.15 (2s)
+epoch 12/12 loss 0.0023 val score 0.630 detect 0.60 false-alarm 0.15 (2s)
+best epoch 6 val macro-F1 0.65 -> data/monitor/gru_isaac_v2.pt

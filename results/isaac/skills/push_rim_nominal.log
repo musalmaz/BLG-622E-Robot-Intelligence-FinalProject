@@ -1,0 +1,52 @@
+[sk] skill push_rim cond nominal offset 0.0 mm perception sgbm objects ['Plate/Plate1', 'Plate/Plate2', 'Plate/Plate3', 'Plate/Plate5', 'Plate/Plate6'] thick [0] set [] skp []
+[sk] push_rim nominal Plate/Plate1           0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 2.7 mm h -1.7 mm grip 17.0 mm steps=1143 57.3s
+[sk] push_rim nominal Plate/Plate2           0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 1.4 mm h +1.2 mm grip 42.6 mm steps=1114 58.7s
+[sk] push_rim nominal Plate/Plate3           0 mm seed 990000: FAIL safety:robot_table_force     retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.5 mm h -0.5 mm grip 19.4 mm steps=1248 21.5s
+[sk] push_rim nominal Plate/Plate5           0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 1.5 mm h -0.1 mm grip 15.0 mm steps=1078 16.6s
+[sk] push_rim nominal Plate/Plate6           0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 0.4 mm h +0.0 mm grip 18.8 mm steps=1201 18.7s
+[sk] push_rim nominal Plate/Plate1           0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 4.7 mm h -0.4 mm grip 17.4 mm steps=1014 15.7s
+[sk] push_rim nominal Plate/Plate2           0 mm seed 990001: FAIL fail:remeasure               retries=2 log=[('monitor', 'grasp_lost'), ('skill', 'miss')] perc pos 1.1 mm h +0.8 mm grip 0.0 mm steps=1412 22.2s
+[sk] push_rim nominal Plate/Plate3           0 mm seed 990001: OK   success                      retries=1 log=[('skill', 'push_short')] perc pos 1.5 mm h -0.1 mm grip 14.8 mm steps=1313 21.0s
+[sk] push_rim nominal Plate/Plate5           0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 3.3 mm h -0.3 mm grip 15.5 mm steps=1110 17.7s
+[sk] push_rim nominal Plate/Plate6           0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 2.0 mm h +0.2 mm grip 19.4 mm steps=1066 16.5s
+[sk] push_rim nominal Plate/Plate1           0 mm seed 990002: OK   success                      retries=0 log=[] perc pos 4.5 mm h -1.8 mm grip 21.0 mm steps=1183 19.1s
+[sk] push_rim nominal Plate/Plate2           0 mm seed 990002: FAIL fail:remeasure               retries=2 log=[('monitor', 'grasp_lost'), ('skill', 'miss')] perc pos 1.5 mm h +0.5 mm grip 0.0 mm steps=1334 20.6s
+[sk] push_rim nominal Plate/Plate3           0 mm seed 990002: OK   success                      retries=0 log=[] perc pos 1.7 mm h -0.0 mm grip 18.2 mm steps=1022 16.0s
+[sk] push_rim nominal Plate/Plate5           0 mm seed 990002: OK   success                      retries=0 log=[] perc pos 1.3 mm h +0.6 mm grip 19.9 mm steps=1013 15.8s
+[sk] push_rim nominal Plate/Plate6           0 mm seed 990002: OK   success                      retries=0 log=[] perc pos 1.4 mm h +0.1 mm grip 14.9 mm steps=1057 16.4s
+[sk] push_rim nominal Plate/Plate1           0 mm seed 990003: OK   success                      retries=0 log=[] perc pos 5.1 mm h -2.4 mm grip 17.9 mm steps=989 15.5s
+[sk] push_rim nominal Plate/Plate2           0 mm seed 990003: FAIL safety:robot_table_force     retries=2 log=[('monitor', 'grasp_lost'), ('skill', 'miss')] perc pos 1.8 mm h +1.7 mm grip 0.0 mm steps=1589 24.2s
+[sk] push_rim nominal Plate/Plate3           0 mm seed 990003: OK   success                      retries=0 log=[] perc pos 1.8 mm h -0.7 mm grip 15.6 mm steps=1091 17.1s
+[sk] push_rim nominal Plate/Plate5           0 mm seed 990003: OK   success                      retries=0 log=[] perc pos 1.4 mm h +2.9 mm grip 15.7 mm steps=1020 16.1s
+[sk] push_rim nominal Plate/Plate6           0 mm seed 990003: OK   success                      retries=0 log=[] perc pos 1.3 mm h +0.1 mm grip 16.3 mm steps=947 14.7s
+[sk] push_rim nominal Plate/Plate1           0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 2.6 mm h -2.0 mm grip 19.8 mm steps=1094 17.3s
+[sk] push_rim nominal Plate/Plate2           0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 1.5 mm h +0.9 mm grip 47.1 mm steps=904 14.0s
+[sk] push_rim nominal Plate/Plate3           0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 1.1 mm h -0.3 mm grip 14.8 mm steps=1044 16.1s
+[sk] push_rim nominal Plate/Plate5           0 mm seed 990004: FAIL fail:remeasure               retries=1 log=[('skill', 'miss')] perc pos 1.4 mm h +0.3 mm grip 0.0 mm steps=922 15.2s
+[sk] push_rim nominal Plate/Plate6           0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 0.8 mm h -0.6 mm grip 16.5 mm steps=968 14.9s
+[sk] push_rim nominal Plate/Plate1           0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 4.7 mm h -0.7 mm grip 15.3 mm steps=1037 16.2s
+[sk] push_rim nominal Plate/Plate2           0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 0.7 mm h +1.0 mm grip 42.0 mm steps=990 15.3s
+[sk] push_rim nominal Plate/Plate3           0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 1.1 mm h -0.1 mm grip 14.4 mm steps=1124 17.5s
+[sk] push_rim nominal Plate/Plate5           0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 2.7 mm h +0.3 mm grip 13.6 mm steps=1040 16.7s
+[sk] push_rim nominal Plate/Plate6           0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 0.1 mm h -0.6 mm grip 15.3 mm steps=1075 16.7s
+[sk] push_rim nominal Plate/Plate1           0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 2.8 mm h -2.0 mm grip 18.9 mm steps=1121 17.8s
+[sk] push_rim nominal Plate/Plate2           0 mm seed 990006: FAIL fail:remeasure               retries=2 log=[('monitor', 'grasp_lost'), ('skill', 'miss')] perc pos 0.5 mm h -0.7 mm grip 0.0 mm steps=1421 22.0s
+[sk] push_rim nominal Plate/Plate3           0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 0.6 mm h -0.0 mm grip 17.7 mm steps=1057 16.2s
+[sk] push_rim nominal Plate/Plate5           0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 1.0 mm h -0.7 mm grip 17.2 mm steps=1234 19.8s
+[sk] push_rim nominal Plate/Plate6           0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 1.8 mm h -0.9 mm grip 19.4 mm steps=1079 16.6s
+[sk] push_rim nominal Plate/Plate1           0 mm seed 990007: OK   success                      retries=0 log=[] perc pos 3.9 mm h -1.9 mm grip 17.1 mm steps=1106 17.5s
+[sk] push_rim nominal Plate/Plate2           0 mm seed 990007: OK   success                      retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.4 mm h -0.7 mm grip 44.7 mm steps=1967 30.2s
+[sk] push_rim nominal Plate/Plate3           0 mm seed 990007: OK   success                      retries=0 log=[] perc pos 0.5 mm h -0.3 mm grip 14.8 mm steps=1055 16.6s
+[sk] push_rim nominal Plate/Plate5           0 mm seed 990007: OK   success                      retries=0 log=[] perc pos 0.4 mm h -0.9 mm grip 28.0 mm steps=1046 16.4s
+[sk] push_rim nominal Plate/Plate6           0 mm seed 990007: OK   success                      retries=0 log=[] perc pos 0.3 mm h -0.9 mm grip 24.3 mm steps=1081 16.7s
+[sk] push_rim nominal Plate/Plate1           0 mm seed 990008: FAIL fail:remeasure               retries=1 log=[('skill', 'miss')] perc pos 3.6 mm h -2.1 mm grip 0.0 mm steps=1140 19.0s
+[sk] push_rim nominal Plate/Plate2           0 mm seed 990008: OK   success                      retries=1 log=[('monitor', 'grasp_lost')] perc pos 1.2 mm h +1.5 mm grip 18.9 mm steps=1666 25.1s
+[sk] push_rim nominal Plate/Plate3           0 mm seed 990008: OK   success                      retries=0 log=[] perc pos 1.6 mm h -0.1 mm grip 14.7 mm steps=1283 20.2s
+[sk] push_rim nominal Plate/Plate5           0 mm seed 990008: OK   success                      retries=0 log=[] perc pos 0.9 mm h +1.2 mm grip 15.2 mm steps=1184 18.7s
+[sk] push_rim nominal Plate/Plate6           0 mm seed 990008: FAIL fail:remeasure               retries=2 log=[('skill', 'push_short'), ('skill', 'miss')] perc pos 0.2 mm h -0.6 mm grip 0.0 mm steps=1367 22.1s
+[sk] push_rim nominal Plate/Plate1           0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 3.5 mm h -1.4 mm grip 18.1 mm steps=1138 18.0s
+[sk] push_rim nominal Plate/Plate2           0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 0.7 mm h +1.2 mm grip 34.7 mm steps=1104 17.4s
+[sk] push_rim nominal Plate/Plate3           0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 1.4 mm h -0.0 mm grip 14.7 mm steps=1046 16.6s
+[sk] push_rim nominal Plate/Plate5           0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 0.9 mm h +1.8 mm grip 15.2 mm steps=1337 21.9s
+[sk] push_rim nominal Plate/Plate6           0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 0.5 mm h +0.8 mm grip 13.6 mm steps=1291 21.5s
+[sk] SUMMARY push_rim nominal: 42/50 = 84.0%, this run 50 in 991 s

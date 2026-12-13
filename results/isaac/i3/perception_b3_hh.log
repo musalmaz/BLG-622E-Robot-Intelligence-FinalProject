@@ -1,0 +1,114 @@
+[i3] SGBM block 3 mode hh
+[i3] Magazine/Magazine3       2 mm seed 0: SGBM thick +1.70 mm, shape box, xy 2.7 mm, size 0.8 mm, valid 100% | depth thick -0.47 mm
+[i3] Photo_Album/Photo_Album1 2 mm seed 1: SGBM thick -0.87 mm, shape box, xy 1.6 mm, size 2.8 mm, valid 92% | depth thick -0.00 mm
+[i3] Book/Book2               2 mm seed 2: SGBM thick +0.12 mm, shape box, xy 5.4 mm, size 6.6 mm, valid 98% | depth thick -0.00 mm
+[i3] Book/Book3               2 mm seed 3: SGBM FAILED: only 648/1997 object pixels are valid
+[i3] Photo_Album/Photo_Album2 2 mm seed 4: SGBM thick -0.17 mm, shape box, xy 1.5 mm, size 2.7 mm, valid 93% | depth thick -0.10 mm
+[i3] Book/Book1               2 mm seed 5: SGBM thick +0.08 mm, shape box, xy 2.6 mm, size 2.0 mm, valid 100% | depth thick -0.00 mm
+[i3] Magazine/Magazine3       2 mm seed 6: SGBM thick -0.43 mm, shape box, xy 1.2 mm, size 0.9 mm, valid 100% | depth thick -0.47 mm
+[i3] Magazine/Magazine5       2 mm seed 7: SGBM thick -0.92 mm, shape box, xy 3.5 mm, size 4.8 mm, valid 95% | depth thick -0.44 mm
+[i3] Book/Book3               2 mm seed 8: SGBM thick +0.46 mm, shape disk WRONG, xy 11.8 mm, size 15.6 mm, valid 75% | depth thick -0.00 mm
+[i3] Photo_Album/Photo_Album3 2 mm seed 9: SGBM thick -0.16 mm, shape box, xy 2.4 mm, size 2.5 mm, valid 94% | depth thick -0.00 mm
+[i3] Magazine/Magazine3       3 mm seed 0: SGBM thick -0.28 mm, shape box, xy 3.6 mm, size 2.3 mm, valid 100% | depth thick -0.70 mm
+[i3] Photo_Album/Photo_Album1 3 mm seed 1: SGBM thick +0.12 mm, shape box, xy 3.3 mm, size 5.0 mm, valid 73% | depth thick -0.00 mm
+[i3] Book/Book2               3 mm seed 2: SGBM thick +0.01 mm, shape box, xy 2.5 mm, size 3.6 mm, valid 100% | depth thick -0.00 mm
+[i3] Book/Book3               3 mm seed 3: SGBM FAILED: only 579/2057 object pixels are valid
+[i3] Photo_Album/Photo_Album2 3 mm seed 4: SGBM thick +0.06 mm, shape box, xy 2.4 mm, size 3.7 mm, valid 89% | depth thick -0.14 mm
+[i3] Book/Book1               3 mm seed 5: SGBM thick +0.24 mm, shape box, xy 1.8 mm, size 2.6 mm, valid 100% | depth thick -0.00 mm
+[i3] Magazine/Magazine3       3 mm seed 6: SGBM thick -0.45 mm, shape box, xy 1.6 mm, size 3.2 mm, valid 100% | depth thick -0.70 mm
+[i3] Magazine/Magazine5       3 mm seed 7: SGBM thick -1.29 mm, shape box, xy 3.2 mm, size 4.5 mm, valid 91% | depth thick -0.66 mm
+[i3] Book/Book3               3 mm seed 8: SGBM thick -0.08 mm, shape box, xy 4.0 mm, size 5.0 mm, valid 52% | depth thick -0.00 mm
+[i3] Photo_Album/Photo_Album3 3 mm seed 9: SGBM thick -0.14 mm, shape box, xy 1.7 mm, size 2.2 mm, valid 93% | depth thick -0.00 mm
+[i3] Magazine/Magazine3       5 mm seed 0: SGBM thick -1.00 mm, shape box, xy 2.4 mm, size 3.2 mm, valid 100% | depth thick -1.17 mm
+[i3] Photo_Album/Photo_Album1 5 mm seed 1: SGBM thick -0.31 mm, shape box, xy 1.1 mm, size 5.6 mm, valid 93% | depth thick -0.00 mm
+[i3] Book/Book2               5 mm seed 2: SGBM thick -0.17 mm, shape box, xy 3.2 mm, size 5.0 mm, valid 99% | depth thick -0.00 mm
+[i3] Book/Book3               5 mm seed 3: SGBM thick +0.09 mm, shape box, xy 1.8 mm, size 3.0 mm, valid 92% | depth thick -0.00 mm
+[i3] Photo_Album/Photo_Album2 5 mm seed 4: SGBM thick +0.10 mm, shape box, xy 2.2 mm, size 4.6 mm, valid 75% | depth thick -0.24 mm
+[i3] Book/Book1               5 mm seed 5: SGBM thick +0.28 mm, shape box, xy 0.8 mm, size 2.6 mm, valid 100% | depth thick -0.00 mm
+[i3] Magazine/Magazine3       5 mm seed 6: SGBM thick -1.02 mm, shape box, xy 2.1 mm, size 2.4 mm, valid 100% | depth thick -1.18 mm
+[i3] Magazine/Magazine5       5 mm seed 7: SGBM thick -1.47 mm, shape box, xy 1.6 mm, size 3.6 mm, valid 98% | depth thick -1.10 mm
+[i3] Book/Book3               5 mm seed 8: SGBM thick +0.15 mm, shape disk WRONG, xy 12.9 mm, size 18.0 mm, valid 68% | depth thick -0.00 mm
+[i3] Photo_Album/Photo_Album3 5 mm seed 9: SGBM thick -0.77 mm, shape box, xy 1.3 mm, size 3.5 mm, valid 93% | depth thick -0.00 mm
+[i3] Magazine/Magazine3       7 mm seed 0: SGBM thick -1.64 mm, shape box, xy 1.9 mm, size 3.9 mm, valid 100% | depth thick -1.65 mm
+[i3] Photo_Album/Photo_Album1 7 mm seed 1: SGBM thick -0.56 mm, shape box, xy 1.2 mm, size 2.9 mm, valid 92% | depth thick -0.00 mm
+[i3] Book/Book2               7 mm seed 2: SGBM thick -0.43 mm, shape box, xy 2.5 mm, size 4.5 mm, valid 99% | depth thick -0.00 mm
+[i3] Book/Book3               7 mm seed 3: SGBM thick -0.18 mm, shape box, xy 0.3 mm, size 4.0 mm, valid 99% | depth thick -0.00 mm
+[i3] Photo_Album/Photo_Album2 7 mm seed 4: SGBM thick +0.12 mm, shape box, xy 5.7 mm, size 10.6 mm, valid 86% | depth thick -0.34 mm
+[i3] Book/Book1               7 mm seed 5: SGBM thick +0.17 mm, shape box, xy 0.3 mm, size 4.0 mm, valid 100% | depth thick -0.00 mm
+[i3] Magazine/Magazine3       7 mm seed 6: SGBM thick -1.41 mm, shape box, xy 2.6 mm, size 3.1 mm, valid 100% | depth thick -1.66 mm
+[i3] Magazine/Magazine5       7 mm seed 7: SGBM thick -2.24 mm, shape box, xy 1.2 mm, size 5.9 mm, valid 87% | depth thick -1.55 mm
+[i3] Book/Book3               7 mm seed 8: SGBM thick +0.54 mm, shape box, xy 3.7 mm, size 3.5 mm, valid 69% | depth thick -0.00 mm
+[i3] Photo_Album/Photo_Album3 7 mm seed 9: SGBM thick -0.21 mm, shape box, xy 0.7 mm, size 3.7 mm, valid 91% | depth thick -0.00 mm
+[i3] Magazine/Magazine3       10 mm seed 0: SGBM thick -2.53 mm, shape box, xy 2.5 mm, size 5.1 mm, valid 100% | depth thick -2.40 mm
+[i3] Photo_Album/Photo_Album1 10 mm seed 1: SGBM thick -1.07 mm, shape box, xy 2.1 mm, size 3.1 mm, valid 89% | depth thick -0.01 mm
+[i3] Book/Book2               10 mm seed 2: SGBM thick -0.46 mm, shape box, xy 2.8 mm, size 1.9 mm, valid 96% | depth thick -0.01 mm
+[i3] Book/Book3               10 mm seed 3: SGBM thick -0.27 mm, shape box, xy 4.6 mm, size 7.8 mm, valid 98% | depth thick -0.01 mm
+[i3] Photo_Album/Photo_Album2 10 mm seed 4: SGBM thick -0.80 mm, shape box, xy 1.6 mm, size 4.4 mm, valid 91% | depth thick -0.48 mm
+[i3] Book/Book1               10 mm seed 5: SGBM thick +0.00 mm, shape box, xy 1.6 mm, size 5.5 mm, valid 100% | depth thick -0.01 mm
+[i3] Magazine/Magazine3       10 mm seed 6: SGBM thick -2.13 mm, shape box, xy 1.6 mm, size 4.0 mm, valid 100% | depth thick -2.39 mm
+[i3] Magazine/Magazine5       10 mm seed 7: SGBM FAILED: only 678/2365 object pixels are valid
+[i3] Book/Book3               10 mm seed 8: SGBM thick -0.74 mm, shape disk WRONG, xy 8.9 mm, size 14.9 mm, valid 82% | depth thick -0.01 mm
+[i3] Photo_Album/Photo_Album3 10 mm seed 9: SGBM thick -1.04 mm, shape box, xy 2.5 mm, size 5.7 mm, valid 95% | depth thick -0.00 mm
+[i3] Disk/Disk4               2 mm seed 0: SGBM thick +0.62 mm, shape disk, xy 2.1 mm, size 0.2 mm, valid 100% | depth thick +0.00 mm
+[i3] Disk/Disk5               2 mm seed 1: SGBM thick +0.23 mm, shape disk, xy 1.3 mm, size 0.3 mm, valid 100% | depth thick -0.00 mm
+[i3] Disk/Disk1               2 mm seed 2: SGBM thick -0.17 mm, shape disk, xy 1.1 mm, size 0.4 mm, valid 99% | depth thick -0.00 mm
+[i3] Disk/Disk2               2 mm seed 3: SGBM thick -1.51 mm, shape disk, xy 3.9 mm, size 6.3 mm, valid 99% | depth thick -1.64 mm
+[i3] Disk/Disk6               2 mm seed 4: SGBM thick -0.03 mm, shape disk, xy 3.0 mm, size 0.2 mm, valid 97% | depth thick -0.00 mm
+[i3] Disk/Disk1               2 mm seed 5: SGBM thick +0.32 mm, shape disk, xy 4.0 mm, size 0.1 mm, valid 99% | depth thick -0.00 mm
+[i3] Disk/Disk4               2 mm seed 6: SGBM thick +0.18 mm, shape disk, xy 3.2 mm, size 0.2 mm, valid 100% | depth thick +0.00 mm
+[i3] Disk/Disk5               2 mm seed 7: SGBM thick +0.29 mm, shape disk, xy 1.8 mm, size 1.1 mm, valid 100% | depth thick +0.00 mm
+[i3] Disk/Disk2               2 mm seed 8: SGBM thick -0.80 mm, shape disk, xy 5.0 mm, size 5.1 mm, valid 96% | depth thick -1.61 mm
+[i3] Disk/Disk6               2 mm seed 9: SGBM thick +0.21 mm, shape disk, xy 4.6 mm, size 0.8 mm, valid 100% | depth thick -0.00 mm
+[i3] Disk/Disk4               3 mm seed 0: SGBM thick +0.53 mm, shape disk, xy 3.1 mm, size 0.2 mm, valid 100% | depth thick -0.00 mm
+[i3] Disk/Disk5               3 mm seed 1: SGBM thick +0.18 mm, shape disk, xy 1.4 mm, size 0.5 mm, valid 99% | depth thick +0.00 mm
+[i3] Disk/Disk1               3 mm seed 2: SGBM thick -1.12 mm, shape disk, xy 4.6 mm, size 0.0 mm, valid 90% | depth thick -0.00 mm
+[i3] Disk/Disk2               3 mm seed 3: SGBM thick -1.72 mm, shape disk, xy 7.5 mm, size 7.2 mm, valid 100% | depth thick -2.59 mm
+[i3] Disk/Disk6               3 mm seed 4: SGBM thick -0.33 mm, shape disk, xy 3.1 mm, size 0.5 mm, valid 97% | depth thick -0.00 mm
+[i3] Disk/Disk1               3 mm seed 5: SGBM thick +0.20 mm, shape disk, xy 2.8 mm, size 0.1 mm, valid 100% | depth thick +0.00 mm
+[i3] Disk/Disk4               3 mm seed 6: SGBM thick +0.29 mm, shape disk, xy 2.3 mm, size 0.2 mm, valid 100% | depth thick -0.00 mm
+[i3] Disk/Disk5               3 mm seed 7: SGBM thick +0.32 mm, shape disk, xy 2.7 mm, size 0.3 mm, valid 100% | depth thick +0.00 mm
+[i3] Disk/Disk2               3 mm seed 8: SGBM thick -1.83 mm, shape disk, xy 10.9 mm, size 6.2 mm, valid 86% | depth thick -2.58 mm
+[i3] Disk/Disk6               3 mm seed 9: SGBM thick -0.12 mm, shape disk, xy 3.3 mm, size 0.9 mm, valid 100% | depth thick -0.00 mm
+[i3] Disk/Disk4               5 mm seed 0: SGBM thick -0.72 mm, shape disk, xy 2.9 mm, size 1.8 mm, valid 91% | depth thick +0.00 mm
+[i3] Disk/Disk5               5 mm seed 1: SGBM thick +0.18 mm, shape disk, xy 3.9 mm, size 0.1 mm, valid 100% | depth thick +0.00 mm
+[i3] Disk/Disk1               5 mm seed 2: SGBM thick +0.26 mm, shape disk, xy 4.4 mm, size 1.5 mm, valid 100% | depth thick -0.00 mm
+[i3] Disk/Disk2               5 mm seed 3: SGBM thick -5.65 mm, shape disk, xy 9.5 mm, size 9.1 mm, valid 100% | depth thick -4.33 mm
+[i3] Disk/Disk6               5 mm seed 4: SGBM thick -0.29 mm, shape disk, xy 3.6 mm, size 0.6 mm, valid 94% | depth thick -0.00 mm
+[i3] Disk/Disk1               5 mm seed 5: SGBM thick -0.16 mm, shape disk, xy 3.4 mm, size 0.1 mm, valid 99% | depth thick -0.00 mm
+[i3] Disk/Disk4               5 mm seed 6: SGBM thick +0.15 mm, shape disk, xy 3.4 mm, size 0.9 mm, valid 100% | depth thick +0.00 mm
+[i3] Disk/Disk5               5 mm seed 7: SGBM thick -0.06 mm, shape disk, xy 2.0 mm, size 1.9 mm, valid 100% | depth thick +0.00 mm
+[i3] Disk/Disk2               5 mm seed 8: SGBM thick -4.24 mm, shape disk, xy 14.5 mm, size 8.7 mm, valid 78% | depth thick -4.33 mm
+[i3] Disk/Disk6               5 mm seed 9: SGBM thick -0.30 mm, shape disk, xy 4.9 mm, size 2.8 mm, valid 99% | depth thick -0.00 mm
+[i3] Disk/Disk4               7 mm seed 0: SGBM thick -0.14 mm, shape disk, xy 3.0 mm, size 0.1 mm, valid 100% | depth thick -0.00 mm
+[i3] Disk/Disk5               7 mm seed 1: SGBM thick +0.10 mm, shape disk, xy 3.9 mm, size 0.3 mm, valid 100% | depth thick +0.00 mm
+[i3] Disk/Disk1               7 mm seed 2: SGBM thick -0.27 mm, shape disk, xy 4.5 mm, size 1.1 mm, valid 96% | depth thick -0.00 mm
+[i3] Disk/Disk2               7 mm seed 3: SGBM thick -5.59 mm, shape disk, xy 13.1 mm, size 10.5 mm, valid 100% | depth thick -6.07 mm
+[i3] Disk/Disk6               7 mm seed 4: SGBM thick -0.48 mm, shape disk, xy 2.9 mm, size 0.3 mm, valid 94% | depth thick -0.00 mm
+[i3] Disk/Disk1               7 mm seed 5: SGBM thick -0.38 mm, shape disk, xy 3.9 mm, size 0.2 mm, valid 100% | depth thick -0.00 mm
+[i3] Disk/Disk4               7 mm seed 6: SGBM thick +0.00 mm, shape disk, xy 4.2 mm, size 1.1 mm, valid 100% | depth thick -0.00 mm
+[i3] Disk/Disk5               7 mm seed 7: SGBM thick -0.12 mm, shape disk, xy 2.1 mm, size 1.3 mm, valid 100% | depth thick +0.00 mm
+[i3] Disk/Disk2               7 mm seed 8: SGBM thick -4.97 mm, shape disk, xy 13.0 mm, size 11.6 mm, valid 95% | depth thick -6.07 mm
+[i3] Disk/Disk6               7 mm seed 9: SGBM thick -0.29 mm, shape disk, xy 4.1 mm, size 1.0 mm, valid 99% | depth thick -0.00 mm
+[i3] Disk/Disk4               10 mm seed 0: SGBM thick -0.19 mm, shape disk, xy 3.5 mm, size 0.5 mm, valid 100% | depth thick -0.00 mm
+[i3] Disk/Disk5               10 mm seed 1: SGBM thick +0.03 mm, shape disk, xy 3.9 mm, size 0.3 mm, valid 100% | depth thick +0.00 mm
+[i3] Disk/Disk1               10 mm seed 2: SGBM thick -0.48 mm, shape disk, xy 4.0 mm, size 2.4 mm, valid 99% | depth thick -0.00 mm
+[i3] Disk/Disk2               10 mm seed 3: SGBM thick -8.55 mm, shape disk, xy 13.5 mm, size 10.5 mm, valid 100% | depth thick -8.62 mm
+[i3] Disk/Disk6               10 mm seed 4: SGBM thick -0.98 mm, shape disk, xy 5.6 mm, size 1.3 mm, valid 90% | depth thick -0.00 mm
+[i3] Disk/Disk1               10 mm seed 5: SGBM thick -0.14 mm, shape disk, xy 4.2 mm, size 0.5 mm, valid 100% | depth thick -0.00 mm
+[i3] Disk/Disk4               10 mm seed 6: SGBM thick +0.16 mm, shape disk, xy 4.5 mm, size 0.4 mm, valid 100% | depth thick -0.00 mm
+[i3] Disk/Disk5               10 mm seed 7: SGBM thick -0.20 mm, shape disk, xy 4.2 mm, size 1.5 mm, valid 100% | depth thick +0.00 mm
+[i3] Disk/Disk2               10 mm seed 8: SGBM thick -7.61 mm, shape disk, xy 14.3 mm, size 11.9 mm, valid 100% | depth thick -8.64 mm
+[i3] Disk/Disk6               10 mm seed 9: SGBM thick -0.65 mm, shape disk, xy 5.5 mm, size 2.5 mm, valid 100% | depth thick -0.00 mm
+[i3] SUMMARY (SGBM | rendered depth): thickness RMSE mm, shape accuracy, xy error mm (median), failures
+[i3]   seen     2 mm: thick RMSE 0.74 (bias -0.02) | 0.25, shape 0.89 | 1.00, xy 2.6, SGBM failures 1/10
+[i3]   seen     3 mm: thick RMSE 0.48 (bias -0.20) | 0.38, shape 1.00 | 1.00, xy 2.5, SGBM failures 1/10
+[i3]   seen     5 mm: thick RMSE 0.71 (bias -0.41) | 0.63, shape 0.90 | 1.00, xy 2.0, SGBM failures 0/10
+[i3]   seen     7 mm: thick RMSE 1.03 (bias -0.58) | 0.89, shape 1.00 | 1.00, xy 1.5, SGBM failures 0/10
+[i3]   seen    10 mm: thick RMSE 1.27 (bias -1.00) | 1.29, shape 0.89 | 1.00, xy 2.5, SGBM failures 1/10
+[i3]   disk     2 mm: thick RMSE 0.61 (bias -0.07) | 0.73, shape 1.00 | 1.00, xy 3.1, SGBM failures 0/10
+[i3]   disk     3 mm: thick RMSE 0.91 (bias -0.36) | 1.15, shape 1.00 | 1.00, xy 3.1, SGBM failures 0/10
+[i3]   disk     5 mm: thick RMSE 2.25 (bias -1.08) | 1.93, shape 1.00 | 1.00, xy 3.7, SGBM failures 0/10
+[i3]   disk     7 mm: thick RMSE 2.38 (bias -1.21) | 2.71, shape 1.00 | 1.00, xy 4.0, SGBM failures 0/10
+[i3]   disk    10 mm: thick RMSE 3.65 (bias -1.86) | 3.86, shape 1.00 | 1.00, xy 4.4, SGBM failures 0/10
+[i3] 100 scenes in 68 s
+[i3] saved results/isaac/i3/perception_b3_hh.json

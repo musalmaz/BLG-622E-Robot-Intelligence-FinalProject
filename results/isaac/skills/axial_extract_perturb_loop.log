@@ -1,0 +1,54 @@
+2026-12-13T09:28:59Z [15,099ms] [Error] [rtx.neuraylib.plugin] [MDLC:COMPILER]   1.0   MDLC   comp error: C120 could not find module '::..::source_assets::OmniPBR' in module path
+[sk] skill axial_extract cond perturb_loop offset 20.0 mm perception sgbm objects ['stationery_pen_metal_a01', 'stationery_pen_plastic_a01', 'stationery_pen_regular_a01', 'stationery_pencil_watercolor_azure_a01', 'stationery_marker_large_a01'] thick [0] set [] skp []
+[sk] axial_extract perturb_loop stationery_pen_metal_a01 0 mm seed 990000: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.5 mm h -4.7 mm grip 11.1 mm steps=753 31.5s
+2026-12-13T09:29:39Z [54,608ms] [Error] [rtx.neuraylib.plugin] [MDLC:COMPILER]   1.0   MDLC   comp error: C120 could not find module '::..::source_assets::OmniGlass' in module path
+[sk] axial_extract perturb_loop stationery_pen_plastic_a01 0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 0.4 mm h +1.0 mm grip 11.3 mm steps=426 15.7s
+[sk] axial_extract perturb_loop stationery_pen_regular_a01 0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 0.5 mm h +0.5 mm grip 10.6 mm steps=398 6.3s
+[sk] axial_extract perturb_loop stationery_pencil_watercolor_azure_a01 0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 0.4 mm h +0.1 mm grip 8.2 mm steps=440 6.7s
+[sk] axial_extract perturb_loop stationery_marker_large_a01 0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 0.6 mm h -1.9 mm grip 14.5 mm steps=373 5.8s
+[sk] axial_extract perturb_loop stationery_pen_metal_a01 0 mm seed 990001: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.4 mm h -8.1 mm grip 11.4 mm steps=746 10.7s
+[sk] axial_extract perturb_loop stationery_pen_plastic_a01 0 mm seed 990001: FAIL fail:miss                    retries=2 log=[('skill', 'miss'), ('skill', 'miss'), ('skill', 'miss')] perc pos 0.3 mm h -2.2 mm grip 0.0 mm steps=1479 21.0s
+[sk] axial_extract perturb_loop stationery_pen_regular_a01 0 mm seed 990001: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.5 mm h -4.9 mm grip 11.6 mm steps=745 10.7s
+[sk] axial_extract perturb_loop stationery_pencil_watercolor_azure_a01 0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 0.8 mm h -0.0 mm grip 21.6 mm steps=557 8.3s
+[sk] axial_extract perturb_loop stationery_marker_large_a01 0 mm seed 990001: FAIL fail:infeasible:exposed      retries=0 log=[] perc pos 0.3 mm h -9.9 mm grip nan mm steps=0 0.8s
+[sk] axial_extract perturb_loop stationery_pen_metal_a01 0 mm seed 990002: OK   success                      retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.3 mm h -4.9 mm grip 11.0 mm steps=747 10.9s
+[sk] axial_extract perturb_loop stationery_pen_plastic_a01 0 mm seed 990002: OK   success                      retries=0 log=[] perc pos 0.4 mm h +0.7 mm grip 13.0 mm steps=438 7.2s
+[sk] axial_extract perturb_loop stationery_pen_regular_a01 0 mm seed 990002: OK   success                      retries=0 log=[] perc pos 0.6 mm h +0.5 mm grip 12.5 mm steps=399 6.2s
+[sk] axial_extract perturb_loop stationery_pencil_watercolor_azure_a01 0 mm seed 990002: OK   success                      retries=0 log=[] perc pos 0.4 mm h +0.1 mm grip 8.6 mm steps=666 9.9s
+[sk] axial_extract perturb_loop stationery_marker_large_a01 0 mm seed 990002: OK   success                      retries=0 log=[] perc pos 0.5 mm h +0.4 mm grip 17.3 mm steps=370 5.6s
+[sk] axial_extract perturb_loop stationery_pen_metal_a01 0 mm seed 990003: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.5 mm h -5.1 mm grip 10.5 mm steps=946 13.6s
+[sk] axial_extract perturb_loop stationery_pen_plastic_a01 0 mm seed 990003: OK   success                      retries=0 log=[] perc pos 0.3 mm h +0.7 mm grip 10.0 mm steps=643 10.3s
+[sk] axial_extract perturb_loop stationery_pen_regular_a01 0 mm seed 990003: OK   success                      retries=0 log=[] perc pos 0.4 mm h +0.2 mm grip 11.3 mm steps=627 9.3s
+[sk] axial_extract perturb_loop stationery_pencil_watercolor_azure_a01 0 mm seed 990003: OK   success                      retries=0 log=[] perc pos 0.3 mm h -0.1 mm grip 7.8 mm steps=641 9.4s
+[sk] axial_extract perturb_loop stationery_marker_large_a01 0 mm seed 990003: OK   success                      retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.7 mm h +1.0 mm grip 18.6 mm steps=705 10.2s
+[sk] axial_extract perturb_loop stationery_pen_metal_a01 0 mm seed 990004: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.6 mm h -10.9 mm grip 10.9 mm steps=751 10.9s
+[sk] axial_extract perturb_loop stationery_pen_plastic_a01 0 mm seed 990004: OK   success                      retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.3 mm h -1.7 mm grip 13.9 mm steps=1227 18.2s
+[sk] axial_extract perturb_loop stationery_pen_regular_a01 0 mm seed 990004: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.3 mm h -5.4 mm grip 11.9 mm steps=817 11.8s
+[sk] axial_extract perturb_loop stationery_pencil_watercolor_azure_a01 0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 0.3 mm h -0.2 mm grip 11.0 mm steps=818 11.8s
+[sk] axial_extract perturb_loop stationery_marker_large_a01 0 mm seed 990004: FAIL fail:infeasible:exposed      retries=0 log=[] perc pos 0.9 mm h -17.1 mm grip nan mm steps=0 0.9s
+[sk] axial_extract perturb_loop stationery_pen_metal_a01 0 mm seed 990005: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.1 mm h -9.4 mm grip 11.4 mm steps=796 11.5s
+[sk] axial_extract perturb_loop stationery_pen_plastic_a01 0 mm seed 990005: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.2 mm h -4.4 mm grip 16.3 mm steps=1136 16.7s
+[sk] axial_extract perturb_loop stationery_pen_regular_a01 0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 0.1 mm h -7.3 mm grip 13.9 mm steps=500 7.7s
+[sk] axial_extract perturb_loop stationery_pencil_watercolor_azure_a01 0 mm seed 990005: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.1 mm h -2.8 mm grip 7.8 mm steps=1165 16.3s
+[sk] axial_extract perturb_loop stationery_marker_large_a01 0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 0.7 mm h +3.7 mm grip 16.1 mm steps=403 6.1s
+[sk] axial_extract perturb_loop stationery_pen_metal_a01 0 mm seed 990006: FAIL fail:grasp_lost_infeasible   retries=2 log=[('monitor', 'grasp_lost'), ('monitor', 'grasp_lost')] perc pos 0.5 mm h -6.0 mm grip 11.0 mm steps=825 11.2s
+[sk] axial_extract perturb_loop stationery_pen_plastic_a01 0 mm seed 990006: FAIL fail:grasp_lost_infeasible   retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.4 mm h +0.4 mm grip 37.2 mm steps=428 6.5s
+[sk] axial_extract perturb_loop stationery_pen_regular_a01 0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 0.6 mm h +0.2 mm grip 12.0 mm steps=413 6.1s
+[sk] axial_extract perturb_loop stationery_pencil_watercolor_azure_a01 0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 0.5 mm h -0.1 mm grip 10.2 mm steps=673 9.4s
+[sk] axial_extract perturb_loop stationery_marker_large_a01 0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 0.4 mm h +2.7 mm grip 17.7 mm steps=379 5.5s
+[sk] axial_extract perturb_loop stationery_pen_metal_a01 0 mm seed 990007: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.5 mm h -8.4 mm grip 10.9 mm steps=923 12.6s
+[sk] axial_extract perturb_loop stationery_pen_plastic_a01 0 mm seed 990007: OK   success                      retries=0 log=[] perc pos 0.7 mm h -0.2 mm grip 32.5 mm steps=641 9.8s
+[sk] axial_extract perturb_loop stationery_pen_regular_a01 0 mm seed 990007: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.6 mm h +0.8 mm grip 10.1 mm steps=907 12.2s
+[sk] axial_extract perturb_loop stationery_pencil_watercolor_azure_a01 0 mm seed 990007: FAIL fail:approach_unreachable    retries=2 log=[('skill', 'approach_unreachable'), ('skill', 'approach_unreachable'), ('skill', 'approach_unreachable')] perc pos 0.8 mm h -0.4 mm grip nan mm steps=1467 18.3s
+[sk] axial_extract perturb_loop stationery_marker_large_a01 0 mm seed 990007: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.5 mm h +2.0 mm grip 18.3 mm steps=910 12.5s
+[sk] axial_extract perturb_loop stationery_pen_metal_a01 0 mm seed 990008: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.4 mm h -3.0 mm grip 11.0 mm steps=924 13.1s
+[sk] axial_extract perturb_loop stationery_pen_plastic_a01 0 mm seed 990008: OK   success                      retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.8 mm h +1.1 mm grip 15.3 mm steps=1257 19.2s
+[sk] axial_extract perturb_loop stationery_pen_regular_a01 0 mm seed 990008: OK   success                      retries=0 log=[] perc pos 0.4 mm h +0.6 mm grip 14.3 mm steps=609 9.5s
+[sk] axial_extract perturb_loop stationery_pencil_watercolor_azure_a01 0 mm seed 990008: OK   success                      retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.4 mm h +0.2 mm grip 10.0 mm steps=1252 18.0s
+[sk] axial_extract perturb_loop stationery_marker_large_a01 0 mm seed 990008: OK   success                      retries=0 log=[] perc pos 0.5 mm h -1.5 mm grip 17.8 mm steps=324 5.3s
+[sk] axial_extract perturb_loop stationery_pen_metal_a01 0 mm seed 990009: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 2.4 mm h -2.8 mm grip 11.0 mm steps=923 13.4s
+[sk] axial_extract perturb_loop stationery_pen_plastic_a01 0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 0.8 mm h +2.0 mm grip 11.1 mm steps=618 9.6s
+[sk] axial_extract perturb_loop stationery_pen_regular_a01 0 mm seed 990009: FAIL fail:grasp_lost_infeasible   retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.7 mm h +0.2 mm grip 9.3 mm steps=410 6.1s
+[sk] axial_extract perturb_loop stationery_pencil_watercolor_azure_a01 0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 0.7 mm h +0.4 mm grip 8.7 mm steps=616 8.6s
+[sk] axial_extract perturb_loop stationery_marker_large_a01 0 mm seed 990009: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 1.6 mm h -1.0 mm grip 18.5 mm steps=628 8.5s
+[sk] SUMMARY axial_extract perturb_loop: 43/50 = 86.0%, this run 50 in 537 s

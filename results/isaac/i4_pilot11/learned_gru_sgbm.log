@@ -1,0 +1,59 @@
+[i4] cond learned perception sgbm dome 500.0 footprint topray overrides [] cl ['model=data/monitor/gru_sgbm.pt']
+[i4] learned seen_flat Photo_Album/Photo_Album3 2 mm seed 900000: OK   success                      corr=1 alarms=1/5 push_att=1 verify=18.3/20.0 mm thick_err=0.47 steps=838 21.0s
+[i4] learned seen_flat Book/Book2               2 mm seed 900001: FAIL fail:object_lost             corr=3 alarms=4/50 push_att=1 verify=21.0/20.0 mm thick_err=-0.04 steps=1091 27.9s
+[i4] learned seen_flat Photo_Album/Photo_Album1 2 mm seed 900002: OK   success                      corr=1 alarms=1/5 push_att=1 verify=18.0/20.0 mm thick_err=0.07 steps=848 21.4s
+[i4] learned seen_flat Book/Book3               2 mm seed 900003: OK   success                      corr=1 alarms=1/5 push_att=1 verify=28.8/20.0 mm thick_err=-0.59 steps=855 21.4s
+[i4] learned seen_flat Book/Book4               2 mm seed 900004: OK   success                      corr=4 alarms=4/26 push_att=1 verify=20.8/20.0 mm thick_err=0.18 steps=1260 31.2s
+[i4] learned seen_flat Photo_Album/Photo_Album3 3 mm seed 900000: FAIL fail:object_lost             corr=2 alarms=2/1171 push_att=5 verify=-15.7/20.0 mm thick_err=-3.11 steps=1508 36.4s
+[i4] learned seen_flat Book/Book2               3 mm seed 900001: FAIL fail:object_lost             corr=2 alarms=3/105 push_att=1 verify=23.0/20.0 mm thick_err=0.04 steps=1219 29.6s
+2026-12-12T20:01:30Z [203,526ms] [Error] [gpu.foundation.plugin] RenderOp 'DLSS RenderOp' failed with error: Unknown Error
+2026-12-12T20:01:30Z [203,558ms] [Error] [gpu.foundation.plugin] RenderOp 'DLSS RenderOp' failed with error: Unknown Error
+2026-12-12T20:01:30Z [203,562ms] [Error] [gpu.foundation.plugin] RenderOp 'DLSS RenderOp' failed with error: Unknown Error
+2026-12-12T20:01:30Z [203,565ms] [Error] [gpu.foundation.plugin] RenderOp 'DLSS RenderOp' failed with error: Unknown Error
+2026-12-12T20:01:30Z [203,568ms] [Error] [gpu.foundation.plugin] RenderOp 'DLSS RenderOp' failed with error: Unknown Error
+2026-12-12T20:01:30Z [203,578ms] [Error] [gpu.foundation.plugin] RenderOp 'DLSS RenderOp' failed with error: Unknown Error
+2026-12-12T20:01:30Z [203,593ms] [Error] [gpu.foundation.plugin] RenderOp 'DLSS RenderOp' failed with error: Unknown Error
+[i4] learned seen_flat Photo_Album/Photo_Album1 3 mm seed 900002: OK   success                      corr=0 alarms=0/0 push_att=2 verify=20.1/20.0 mm thick_err=-0.54 steps=836 21.0s
+[i4] learned seen_flat Book/Book3               3 mm seed 900003: OK   success                      corr=1 alarms=1/8 push_att=1 verify=31.4/20.0 mm thick_err=-0.7 steps=855 21.1s
+[i4] learned seen_flat Book/Book4               3 mm seed 900004: OK   success                      corr=2 alarms=2/14 push_att=1 verify=20.0/20.0 mm thick_err=-0.02 steps=1004 24.6s
+[i4] learned seen_flat Photo_Album/Photo_Album3 5 mm seed 900000: OK   success                      corr=1 alarms=1/5 push_att=1 verify=18.5/20.0 mm thick_err=0.13 steps=840 20.7s
+[i4] learned seen_flat Book/Book2               5 mm seed 900001: FAIL fail:object_lost             corr=2 alarms=3/101 push_att=1 verify=29.7/20.0 mm thick_err=-0.08 steps=1221 30.7s
+[i4] learned seen_flat Photo_Album/Photo_Album1 5 mm seed 900002: OK   success                      corr=1 alarms=1/5 push_att=1 verify=19.5/20.0 mm thick_err=0.31 steps=848 21.6s
+[i4] learned seen_flat Book/Book3               5 mm seed 900003: FAIL fail:object_lost             corr=2 alarms=3/104 push_att=1 verify=22.1/20.0 mm thick_err=-0.72 steps=1220 30.7s
+[i4] learned seen_flat Book/Book4               5 mm seed 900004: OK   success                      corr=1 alarms=1/12 push_att=1 verify=18.8/20.0 mm thick_err=-0.05 steps=855 21.8s
+[i4] learned seen_flat Photo_Album/Photo_Album3 7 mm seed 900000: FAIL fail:object_lost             corr=3 alarms=3/99 push_att=1 verify=18.1/20.0 mm thick_err=-0.7 steps=1313 33.2s
+[i4] learned seen_flat Book/Book2               7 mm seed 900001: FAIL fail:object_lost             corr=2 alarms=3/103 push_att=1 verify=21.6/20.0 mm thick_err=-0.83 steps=1217 30.6s
+[i4] learned seen_flat Photo_Album/Photo_Album1 7 mm seed 900002: OK   success                      corr=1 alarms=1/5 push_att=1 verify=24.8/20.0 mm thick_err=-0.34 steps=850 21.7s
+[i4] learned seen_flat Book/Book3               7 mm seed 900003: FAIL fail:object_lost             corr=2 alarms=3/103 push_att=1 verify=24.3/20.0 mm thick_err=-0.38 steps=1223 30.7s
+[i4] learned seen_flat Book/Book4               7 mm seed 900004: FAIL fail:object_lost             corr=3 alarms=3/39 push_att=1 verify=21.0/20.0 mm thick_err=-0.25 steps=1195 30.2s
+[i4] learned seen_flat Photo_Album/Photo_Album3 10 mm seed 900000: OK   success                      corr=1 alarms=1/5 push_att=1 verify=17.4/20.0 mm thick_err=-0.45 steps=840 21.7s
+[i4] learned seen_flat Book/Book2               10 mm seed 900001: FAIL fail:object_lost             corr=2 alarms=3/103 push_att=1 verify=28.6/20.0 mm thick_err=0.12 steps=1223 30.5s
+[i4] learned seen_flat Photo_Album/Photo_Album1 10 mm seed 900002: FAIL fail:max_steps               corr=3 alarms=1/5 push_att=1 verify=33.0/25.0 mm thick_err=-0.75 steps=2400 58.7s
+[i4] learned seen_flat Book/Book3               10 mm seed 900003: FAIL fail:object_lost             corr=2 alarms=3/102 push_att=1 verify=23.7/20.0 mm thick_err=-0.88 steps=1226 30.8s
+[i4] learned seen_flat Book/Book4               10 mm seed 900004: FAIL fail:object_lost             corr=2 alarms=2/121 push_att=1 verify=22.0/20.0 mm thick_err=-0.35 steps=1338 33.3s
+[i4] learned disk_flat Disk/Disk6               2 mm seed 900000: OK   success                      corr=1 alarms=1/5 push_att=1 verify=18.2/20.0 mm thick_err=-0.7 steps=829 15.3s
+[i4] learned disk_flat Disk/Disk4               2 mm seed 900001: FAIL fail:object_lost             corr=2 alarms=3/104 push_att=1 verify=17.8/20.0 mm thick_err=0.08 steps=1216 21.8s
+[i4] learned disk_flat Disk/Disk6               2 mm seed 900002: OK   success                      corr=1 alarms=1/5 push_att=1 verify=21.3/20.0 mm thick_err=0.34 steps=812 14.9s
+[i4] learned disk_flat Disk/Disk4               2 mm seed 900003: FAIL fail:object_lost             corr=2 alarms=2/635 push_att=5 verify=12.0/20.0 mm thick_err=0.3 steps=1185 21.7s
+[i4] learned disk_flat Disk/Disk5               2 mm seed 900004: OK   success                      corr=2 alarms=2/16 push_att=1 verify=18.9/20.0 mm thick_err=0.15 steps=1009 17.6s
+[i4] learned disk_flat Disk/Disk6               3 mm seed 900000: OK   success                      corr=1 alarms=1/5 push_att=1 verify=17.6/20.0 mm thick_err=-0.09 steps=824 14.4s
+[i4] learned disk_flat Disk/Disk4               3 mm seed 900001: FAIL fail:object_lost             corr=2 alarms=3/101 push_att=1 verify=30.3/20.0 mm thick_err=0.41 steps=1230 20.8s
+[i4] learned disk_flat Disk/Disk6               3 mm seed 900002: OK   success                      corr=1 alarms=1/5 push_att=1 verify=21.0/20.0 mm thick_err=-0.27 steps=807 14.2s
+[i4] learned disk_flat Disk/Disk4               3 mm seed 900003: OK   success                      corr=1 alarms=1/5 push_att=1 verify=19.2/20.0 mm thick_err=-0.07 steps=840 15.2s
+[i4] learned disk_flat Disk/Disk5               3 mm seed 900004: OK   success                      corr=2 alarms=2/18 push_att=1 verify=18.8/20.0 mm thick_err=0.08 steps=1010 18.3s
+[i4] learned disk_flat Disk/Disk6               5 mm seed 900000: OK   success                      corr=1 alarms=1/5 push_att=1 verify=16.8/20.0 mm thick_err=-0.08 steps=826 15.3s
+[i4] learned disk_flat Disk/Disk4               5 mm seed 900001: FAIL fail:object_lost             corr=3 alarms=4/107 push_att=1 verify=18.1/20.0 mm thick_err=-0.06 steps=1379 24.7s
+[i4] learned disk_flat Disk/Disk6               5 mm seed 900002: OK   success                      corr=1 alarms=1/5 push_att=1 verify=18.3/20.0 mm thick_err=-0.33 steps=810 14.8s
+[i4] learned disk_flat Disk/Disk4               5 mm seed 900003: OK   success                      corr=1 alarms=1/9 push_att=1 verify=17.8/20.0 mm thick_err=-0.52 steps=840 15.4s
+[i4] learned disk_flat Disk/Disk5               5 mm seed 900004: FAIL fail:object_lost             corr=3 alarms=4/58 push_att=1 verify=18.5/20.0 mm thick_err=-0.01 steps=1122 20.1s
+[i4] learned disk_flat Disk/Disk6               7 mm seed 900000: OK   success                      corr=1 alarms=1/5 push_att=1 verify=17.4/20.0 mm thick_err=-0.89 steps=823 15.2s
+[i4] learned disk_flat Disk/Disk4               7 mm seed 900001: FAIL fail:object_lost             corr=2 alarms=3/101 push_att=2 verify=21.9/20.0 mm thick_err=-0.43 steps=1344 24.4s
+[i4] learned disk_flat Disk/Disk6               7 mm seed 900002: OK   success                      corr=1 alarms=1/5 push_att=1 verify=18.6/20.0 mm thick_err=-0.22 steps=814 15.1s
+[i4] learned disk_flat Disk/Disk4               7 mm seed 900003: OK   success                      corr=1 alarms=1/5 push_att=1 verify=16.5/20.0 mm thick_err=-0.34 steps=841 15.5s
+[i4] learned disk_flat Disk/Disk5               7 mm seed 900004: FAIL fail:object_lost             corr=3 alarms=4/67 push_att=1 verify=17.3/20.0 mm thick_err=-0.53 steps=1120 20.3s
+[i4] learned disk_flat Disk/Disk6               10 mm seed 900000: OK   success                      corr=1 alarms=1/5 push_att=1 verify=19.0/20.0 mm thick_err=-0.9 steps=824 15.0s
+[i4] learned disk_flat Disk/Disk4               10 mm seed 900001: FAIL fail:object_lost             corr=2 alarms=3/100 push_att=1 verify=16.7/20.0 mm thick_err=-0.45 steps=1224 21.3s
+[i4] learned disk_flat Disk/Disk6               10 mm seed 900002: OK   success                      corr=1 alarms=1/5 push_att=1 verify=17.3/20.0 mm thick_err=-0.32 steps=819 14.8s
+[i4] learned disk_flat Disk/Disk4               10 mm seed 900003: OK   success                      corr=1 alarms=1/5 push_att=1 verify=16.7/20.0 mm thick_err=-0.15 steps=835 14.9s
+[i4] learned disk_flat Disk/Disk5               10 mm seed 900004: OK   success                      corr=1 alarms=1/24 push_att=1 verify=16.7/20.0 mm thick_err=-0.17 steps=880 15.6s
+[i4] SUMMARY learned: 29/50 = 58.0%, this run 50 episodes in 1139 s

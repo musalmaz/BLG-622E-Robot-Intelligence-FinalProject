@@ -1,0 +1,27 @@
+[i4] cond no_recovery perception sgbm dome 500.0 overrides ['push_height=0.0099'] cl []
+[i4] no_recovery disk_flat Disk/Disk6               2 mm seed 900000: FAIL fail:push_verify_failed      corr=0 alarms=0/0 push_att=5 verify=-23.5/20.0 mm thick_err=-0.25 steps=1074 15.7s
+[i4] no_recovery disk_flat Disk/Disk4               2 mm seed 900001: OK   success                      corr=0 alarms=0/0 push_att=2 verify=21.4/20.0 mm thick_err=0.22 steps=848 12.7s
+[i4] no_recovery disk_flat Disk/Disk6               2 mm seed 900002: OK   success                      corr=0 alarms=0/0 push_att=1 verify=17.9/20.0 mm thick_err=0.08 steps=687 10.2s
+[i4] no_recovery disk_flat Disk/Disk4               2 mm seed 900003: OK   success                      corr=0 alarms=0/0 push_att=2 verify=23.7/20.0 mm thick_err=0.15 steps=838 12.7s
+[i4] no_recovery disk_flat Disk/Disk5               2 mm seed 900004: FAIL fail:hold                    corr=0 alarms=0/0 push_att=1 verify=17.3/20.0 mm thick_err=-0.12 steps=801 11.5s
+[i4] no_recovery disk_flat Disk/Disk5               2 mm seed 900005: FAIL fail:push_verify_failed      corr=0 alarms=0/0 push_att=5 verify=15.0/20.0 mm thick_err=-0.59 steps=615 10.3s
+[i4] no_recovery disk_flat Disk/Disk1               2 mm seed 900006: OK   success                      corr=0 alarms=0/0 push_att=2 verify=21.5/20.0 mm thick_err=0.14 steps=848 12.9s
+[i4] no_recovery disk_flat Disk/Disk5               2 mm seed 900007: OK   success                      corr=0 alarms=0/0 push_att=2 verify=28.9/20.0 mm thick_err=0.18 steps=941 14.0s
+[i4] no_recovery disk_flat Disk/Disk4               2 mm seed 900008: OK   success                      corr=0 alarms=0/0 push_att=1 verify=26.0/20.0 mm thick_err=0.01 steps=702 10.3s
+[i4] no_recovery disk_flat Disk/Disk4               2 mm seed 900009: FAIL fail:push_verify_failed      corr=0 alarms=0/0 push_att=5 verify=1.7/20.0 mm thick_err=-0.13 steps=960 14.2s
+[i4] no_recovery disk_flat Disk/Disk6               2 mm seed 900010: FAIL fail:push_unreachable        corr=0 alarms=0/0 push_att=4 verify=-32.6/20.0 mm thick_err=0.13 steps=1152 18.9s
+[i4] no_recovery disk_flat Disk/Disk6               2 mm seed 900011: FAIL safety:robot_table_force     corr=0 alarms=0/0 push_att=- verify=nan/20.0 mm thick_err=-0.77 steps=175 2.8s
+[i4] no_recovery disk_flat Disk/Disk1               2 mm seed 900012: OK   success                      corr=0 alarms=0/0 push_att=2 verify=23.6/20.0 mm thick_err=0.32 steps=868 13.0s
+[i4] no_recovery disk_flat Disk/Disk5               2 mm seed 900013: FAIL fail:push_unreachable        corr=0 alarms=0/0 push_att=3 verify=-7.2/20.0 mm thick_err=-0.15 steps=895 12.7s
+[i4] no_recovery disk_flat Disk/Disk1               2 mm seed 900014: FAIL fail:push_verify_failed      corr=0 alarms=0/0 push_att=5 verify=4.1/20.0 mm thick_err=-0.69 steps=964 14.5s
+[i4] no_recovery disk_flat Disk/Disk5               2 mm seed 900015: OK   success                      corr=0 alarms=0/0 push_att=2 verify=18.5/20.0 mm thick_err=0.13 steps=831 12.8s
+[i4] no_recovery disk_flat Disk/Disk4               2 mm seed 900016: FAIL fail:push_unreachable        corr=0 alarms=0/0 push_att=- verify=nan/nan mm thick_err=-0.09 steps=281 4.1s
+[i4] no_recovery disk_flat Disk/Disk4               2 mm seed 900017: OK   success                      corr=0 alarms=0/0 push_att=2 verify=30.0/20.0 mm thick_err=-0.46 steps=879 13.0s
+[i4] no_recovery disk_flat Disk/Disk6               2 mm seed 900018: OK   success                      corr=0 alarms=0/0 push_att=1 verify=19.9/20.0 mm thick_err=-0.37 steps=679 10.1s
+[i4] no_recovery disk_flat Disk/Disk6               2 mm seed 900019: FAIL safety:robot_table_force     corr=0 alarms=0/0 push_att=- verify=nan/20.0 mm thick_err=0.09 steps=318 4.6s
+[i4] no_recovery disk_flat Disk/Disk6               2 mm seed 900020: FAIL fail:push_verify_failed      corr=0 alarms=0/0 push_att=5 verify=8.1/20.0 mm thick_err=-0.95 steps=879 13.5s
+[i4] no_recovery disk_flat Disk/Disk4               2 mm seed 900021: OK   success                      corr=0 alarms=0/0 push_att=2 verify=22.5/20.0 mm thick_err=-0.3 steps=945 13.8s
+[i4] no_recovery disk_flat Disk/Disk6               2 mm seed 900022: OK   success                      corr=0 alarms=0/0 push_att=2 verify=24.0/20.0 mm thick_err=-0.27 steps=856 12.8s
+[i4] no_recovery disk_flat Disk/Disk5               2 mm seed 900023: FAIL fail:push_verify_failed      corr=0 alarms=0/0 push_att=5 verify=-9.5/20.0 mm thick_err=-0.11 steps=1045 15.1s
+[i4] no_recovery disk_flat Disk/Disk4               2 mm seed 900024: FAIL fail:push_verify_failed      corr=0 alarms=0/0 push_att=5 verify=10.2/20.0 mm thick_err=0.08 steps=797 14.5s
+[i4] SUMMARY no_recovery: 12/25 = 48.0%, this run 25 episodes in 301 s

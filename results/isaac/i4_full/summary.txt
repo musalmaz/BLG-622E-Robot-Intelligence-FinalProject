@@ -1,0 +1,28 @@
+cond succ rate wilson95 alarms/ep top_fail
+open_loop         361/500 72.2% [68.1,75.9] alarms=0.00 {'fail:hold': 139}
+no_recovery       467/500 93.4% [90.9,95.3] alarms=0.00 {'fail:hold': 15, 'fail:push_verify_failed': 11, 'fail:close': 6, 'fail:push_timeout': 1}
+rule              476/500 95.2% [93.0,96.8] alarms=0.11 {'fail:object_lost': 19, 'fail:max_steps': 5}
+learned_zeroshot  357/500 71.4% [67.3,75.2] alarms=1.72 {'fail:object_lost': 137, 'fail:max_steps': 2, 'fail:overshoot_unrecoverable': 2, 'safety:robot_table_force': 1}
+learned_isaac     459/500 91.8% [89.1,93.9] alarms=0.21 {'fail:object_lost': 32, 'fail:max_steps': 8, 'fail:no_contact_budget': 1}
+
+by thickness_mm x pool
+t pool open_loop no_recover rule learned_ze learned_is
+2 disk_flat      44/50      49/50      48/50      33/50      47/50
+2 seen_flat      27/50      47/50      48/50      40/50      46/50
+3 disk_flat      40/50      49/50      49/50      35/50      50/50
+3 seen_flat      30/50      48/50      48/50      37/50      42/50
+5 disk_flat      41/50      49/50      49/50      29/50      49/50
+5 seen_flat      33/50      46/50      47/50      41/50      43/50
+7 disk_flat      42/50      50/50      50/50      30/50      50/50
+7 seen_flat      30/50      41/50      44/50      32/50      41/50
+10 disk_flat      40/50      48/50      50/50      41/50      49/50
+10 seen_flat      34/50      40/50      43/50      39/50      42/50
+
+McNemar (exact, two-sided): only_a only_b p
+open_loop vs no_recovery: 10 116 p=4.9e-24
+no_recovery vs rule: 13 22 p=0.18
+no_recovery vs learned_isaac: 24 16 p=0.27
+rule vs learned_isaac: 31 14 p=0.016
+learned_zeroshot vs learned_isaac: 26 128 p=2.2e-17
+no_recovery vs learned_zeroshot: 129 19 p=2.8e-21
+open_loop vs rule: 8 123 p=1.4e-27

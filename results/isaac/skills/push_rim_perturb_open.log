@@ -1,0 +1,52 @@
+[sk] skill push_rim cond perturb_open offset 25.0 mm perception sgbm objects ['Plate/Plate1', 'Plate/Plate2', 'Plate/Plate3', 'Plate/Plate5', 'Plate/Plate6'] thick [0] set [] skp []
+[sk] push_rim perturb_open Plate/Plate1           0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 2.1 mm h -1.6 mm grip 18.7 mm steps=1326 68.6s
+[sk] push_rim perturb_open Plate/Plate2           0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 1.3 mm h +1.2 mm grip 33.8 mm steps=1311 62.3s
+[sk] push_rim perturb_open Plate/Plate3           0 mm seed 990000: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 0.5 mm h -0.3 mm grip 13.0 mm steps=1140 18.4s
+[sk] push_rim perturb_open Plate/Plate5           0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 1.2 mm h +0.9 mm grip 20.7 mm steps=1175 18.2s
+[sk] push_rim perturb_open Plate/Plate6           0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 0.5 mm h -0.1 mm grip 21.1 mm steps=1306 20.3s
+[sk] push_rim perturb_open Plate/Plate1           0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 4.5 mm h -0.6 mm grip 16.8 mm steps=1196 19.0s
+[sk] push_rim perturb_open Plate/Plate2           0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 0.9 mm h +1.7 mm grip 45.5 mm steps=968 15.3s
+[sk] push_rim perturb_open Plate/Plate3           0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 1.4 mm h +0.1 mm grip 14.6 mm steps=1020 15.8s
+[sk] push_rim perturb_open Plate/Plate5           0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 0.9 mm h -0.0 mm grip 26.1 mm steps=1119 18.0s
+[sk] push_rim perturb_open Plate/Plate6           0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 1.4 mm h -1.0 mm grip 15.9 mm steps=1050 16.5s
+[sk] push_rim perturb_open Plate/Plate1           0 mm seed 990002: OK   success                      retries=0 log=[] perc pos 4.0 mm h -1.4 mm grip 20.1 mm steps=1184 18.9s
+[sk] push_rim perturb_open Plate/Plate2           0 mm seed 990002: OK   success                      retries=0 log=[] perc pos 1.5 mm h +2.3 mm grip 42.4 mm steps=987 15.5s
+[sk] push_rim perturb_open Plate/Plate3           0 mm seed 990002: OK   success                      retries=0 log=[] perc pos 1.5 mm h -0.2 mm grip 13.4 mm steps=1116 17.4s
+[sk] push_rim perturb_open Plate/Plate5           0 mm seed 990002: OK   success                      retries=0 log=[] perc pos 2.1 mm h +0.8 mm grip 23.6 mm steps=1027 15.8s
+[sk] push_rim perturb_open Plate/Plate6           0 mm seed 990002: OK   success                      retries=0 log=[] perc pos 2.0 mm h +0.0 mm grip 25.2 mm steps=1166 18.2s
+[sk] push_rim perturb_open Plate/Plate1           0 mm seed 990003: FAIL safety:robot_table_force     retries=0 log=[] perc pos 5.5 mm h -1.3 mm grip nan mm steps=862 13.6s
+[sk] push_rim perturb_open Plate/Plate2           0 mm seed 990003: OK   success                      retries=0 log=[] perc pos 2.1 mm h +2.7 mm grip 39.3 mm steps=1068 16.8s
+[sk] push_rim perturb_open Plate/Plate3           0 mm seed 990003: FAIL safety:robot_table_force     retries=0 log=[] perc pos 1.8 mm h -0.5 mm grip nan mm steps=949 15.4s
+[sk] push_rim perturb_open Plate/Plate5           0 mm seed 990003: OK   success                      retries=0 log=[] perc pos 1.1 mm h +0.6 mm grip 15.4 mm steps=1109 17.2s
+[sk] push_rim perturb_open Plate/Plate6           0 mm seed 990003: OK   success                      retries=0 log=[] perc pos 1.1 mm h -0.3 mm grip 15.6 mm steps=1241 19.4s
+[sk] push_rim perturb_open Plate/Plate1           0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 2.2 mm h -1.8 mm grip 21.0 mm steps=1025 16.2s
+[sk] push_rim perturb_open Plate/Plate2           0 mm seed 990004: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 1.3 mm h +0.3 mm grip 47.0 mm steps=939 15.3s
+[sk] push_rim perturb_open Plate/Plate3           0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 1.2 mm h -0.5 mm grip 14.3 mm steps=1041 16.1s
+[sk] push_rim perturb_open Plate/Plate5           0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 1.1 mm h -0.4 mm grip 15.5 mm steps=1042 16.2s
+[sk] push_rim perturb_open Plate/Plate6           0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 0.8 mm h -0.7 mm grip 16.1 mm steps=970 14.9s
+[sk] push_rim perturb_open Plate/Plate1           0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 4.1 mm h -2.0 mm grip 16.1 mm steps=1022 15.9s
+[sk] push_rim perturb_open Plate/Plate2           0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 0.5 mm h -1.1 mm grip 35.3 mm steps=1021 15.9s
+[sk] push_rim perturb_open Plate/Plate3           0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 1.5 mm h -0.2 mm grip 12.8 mm steps=1036 16.4s
+[sk] push_rim perturb_open Plate/Plate5           0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 3.2 mm h +0.4 mm grip 14.0 mm steps=1038 16.5s
+[sk] push_rim perturb_open Plate/Plate6           0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 0.2 mm h -0.4 mm grip 16.4 mm steps=1066 16.6s
+[sk] push_rim perturb_open Plate/Plate1           0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 3.9 mm h -2.0 mm grip 21.4 mm steps=1128 17.8s
+[sk] push_rim perturb_open Plate/Plate2           0 mm seed 990006: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 0.8 mm h -0.4 mm grip 56.4 mm steps=806 13.0s
+[sk] push_rim perturb_open Plate/Plate3           0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 1.0 mm h -0.3 mm grip 14.1 mm steps=1056 16.5s
+[sk] push_rim perturb_open Plate/Plate5           0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 0.4 mm h -0.0 mm grip 15.7 mm steps=1061 16.6s
+[sk] push_rim perturb_open Plate/Plate6           0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 1.5 mm h -0.8 mm grip 20.8 mm steps=1082 16.9s
+[sk] push_rim perturb_open Plate/Plate1           0 mm seed 990007: OK   success                      retries=0 log=[] perc pos 3.3 mm h -1.9 mm grip 19.3 mm steps=1123 17.5s
+[sk] push_rim perturb_open Plate/Plate2           0 mm seed 990007: OK   success                      retries=0 log=[] perc pos 0.6 mm h -1.0 mm grip 44.5 mm steps=1082 17.0s
+[sk] push_rim perturb_open Plate/Plate3           0 mm seed 990007: OK   success                      retries=0 log=[] perc pos 0.5 mm h -0.5 mm grip 12.4 mm steps=1230 19.4s
+[sk] push_rim perturb_open Plate/Plate5           0 mm seed 990007: OK   success                      retries=0 log=[] perc pos 0.9 mm h -0.6 mm grip 20.8 mm steps=1134 17.8s
+[sk] push_rim perturb_open Plate/Plate6           0 mm seed 990007: OK   success                      retries=0 log=[] perc pos 0.8 mm h -0.5 mm grip 23.0 mm steps=1184 18.4s
+[sk] push_rim perturb_open Plate/Plate1           0 mm seed 990008: OK   success                      retries=0 log=[] perc pos 3.5 mm h -1.6 mm grip 18.5 mm steps=1375 22.1s
+[sk] push_rim perturb_open Plate/Plate2           0 mm seed 990008: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 1.1 mm h +2.2 mm grip 44.2 mm steps=835 13.3s
+[sk] push_rim perturb_open Plate/Plate3           0 mm seed 990008: FAIL fail:push_short              retries=0 log=[('skill', 'push_short')] perc pos 1.5 mm h -0.3 mm grip nan mm steps=655 12.2s
+[sk] push_rim perturb_open Plate/Plate5           0 mm seed 990008: FAIL fail:push_short              retries=0 log=[('skill', 'push_short')] perc pos 0.6 mm h +2.3 mm grip nan mm steps=706 12.8s
+[sk] push_rim perturb_open Plate/Plate6           0 mm seed 990008: OK   success                      retries=0 log=[] perc pos 0.3 mm h -0.5 mm grip 18.2 mm steps=1328 20.8s
+[sk] push_rim perturb_open Plate/Plate1           0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 3.4 mm h -1.8 mm grip 16.7 mm steps=1195 19.1s
+[sk] push_rim perturb_open Plate/Plate2           0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 1.9 mm h +2.7 mm grip 24.9 mm steps=1039 16.2s
+[sk] push_rim perturb_open Plate/Plate3           0 mm seed 990009: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 1.6 mm h -0.2 mm grip 11.6 mm steps=873 14.2s
+[sk] push_rim perturb_open Plate/Plate5           0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 0.7 mm h +1.0 mm grip 13.1 mm steps=1057 16.5s
+[sk] push_rim perturb_open Plate/Plate6           0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 0.8 mm h +0.8 mm grip 15.7 mm steps=1232 19.1s
+[sk] SUMMARY push_rim perturb_open: 41/50 = 82.0%, this run 50 in 938 s

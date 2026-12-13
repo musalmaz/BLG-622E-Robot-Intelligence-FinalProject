@@ -1,0 +1,52 @@
+[sk] skill cloth_pinch cond perturb_loop offset 60.0 mm perception sgbm objects ['Fabric/Fabric1', 'Fabric/Fabric2', 'Fabric/Fabric3', 'Fabric/Fabric4', 'Scarf/Scarf1'] thick [0] set [] skp []
+[sk] cloth_pinch perturb_loop Fabric/Fabric1         0 mm seed 990000: OK   success                      retries=1 log=[('monitor', 'grasp_lost')] perc pos 9.5 mm h +0.1 mm grip 34.0 mm steps=752 97.0s
+[sk] cloth_pinch perturb_loop Fabric/Fabric2         0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 9.3 mm h +2.3 mm grip 41.2 mm steps=353 48.8s
+[sk] cloth_pinch perturb_loop Fabric/Fabric3         0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 9.5 mm h +3.3 mm grip 41.2 mm steps=353 35.4s
+[sk] cloth_pinch perturb_loop Fabric/Fabric4         0 mm seed 990000: OK   success                      retries=1 log=[('monitor', 'grasp_lost')] perc pos 9.2 mm h +21.1 mm grip 31.4 mm steps=827 73.1s
+[sk] cloth_pinch perturb_loop Scarf/Scarf1           0 mm seed 990000: OK   success                      retries=0 log=[] perc pos 9.2 mm h +0.7 mm grip 41.2 mm steps=353 34.0s
+[sk] cloth_pinch perturb_loop Fabric/Fabric1         0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 10.2 mm h +2.2 mm grip 48.4 mm steps=365 34.8s
+[sk] cloth_pinch perturb_loop Fabric/Fabric2         0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 10.3 mm h +12.5 mm grip 48.6 mm steps=366 33.7s
+[sk] cloth_pinch perturb_loop Fabric/Fabric3         0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 10.4 mm h +1.9 mm grip 47.2 mm steps=364 33.9s
+[sk] cloth_pinch perturb_loop Fabric/Fabric4         0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 10.5 mm h +4.4 mm grip 48.1 mm steps=365 34.1s
+[sk] cloth_pinch perturb_loop Scarf/Scarf1           0 mm seed 990001: OK   success                      retries=0 log=[] perc pos 10.7 mm h +0.6 mm grip 49.3 mm steps=366 33.8s
+[sk] cloth_pinch perturb_loop Fabric/Fabric1         0 mm seed 990002: OK   success                      retries=1 log=[('skill', 'approach_unreachable')] perc pos 8.3 mm h +2.5 mm grip 38.7 mm steps=806 67.2s
+[sk] cloth_pinch perturb_loop Fabric/Fabric2         0 mm seed 990002: OK   success                      retries=1 log=[('skill', 'approach_unreachable')] perc pos 8.8 mm h +21.1 mm grip 35.8 mm steps=806 67.3s
+[sk] cloth_pinch perturb_loop Fabric/Fabric3         0 mm seed 990002: OK   success                      retries=1 log=[('skill', 'approach_unreachable')] perc pos 8.3 mm h +2.9 mm grip 37.5 mm steps=806 68.1s
+[sk] cloth_pinch perturb_loop Fabric/Fabric4         0 mm seed 990002: OK   success                      retries=1 log=[('skill', 'approach_unreachable')] perc pos 8.2 mm h +20.9 mm grip 36.5 mm steps=805 67.7s
+[sk] cloth_pinch perturb_loop Scarf/Scarf1           0 mm seed 990002: OK   success                      retries=1 log=[('skill', 'approach_unreachable')] perc pos 8.3 mm h +0.8 mm grip 38.3 mm steps=806 66.8s
+[sk] cloth_pinch perturb_loop Fabric/Fabric1         0 mm seed 990003: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 9.8 mm h +3.6 mm grip 40.4 mm steps=680 58.6s
+[sk] cloth_pinch perturb_loop Fabric/Fabric2         0 mm seed 990003: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 9.6 mm h +18.6 mm grip 41.3 mm steps=679 58.6s
+[sk] cloth_pinch perturb_loop Fabric/Fabric3         0 mm seed 990003: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 9.8 mm h +3.5 mm grip 39.4 mm steps=679 58.6s
+[sk] cloth_pinch perturb_loop Fabric/Fabric4         0 mm seed 990003: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 9.2 mm h +12.5 mm grip 43.2 mm steps=680 59.0s
+[sk] cloth_pinch perturb_loop Scarf/Scarf1           0 mm seed 990003: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 9.9 mm h +0.7 mm grip 39.5 mm steps=680 59.0s
+[sk] cloth_pinch perturb_loop Fabric/Fabric1         0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 10.0 mm h +2.3 mm grip 13.7 mm steps=322 31.1s
+[sk] cloth_pinch perturb_loop Fabric/Fabric2         0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 9.7 mm h +5.5 mm grip 15.7 mm steps=321 31.2s
+[sk] cloth_pinch perturb_loop Fabric/Fabric3         0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 9.9 mm h +2.9 mm grip 13.6 mm steps=322 30.8s
+[sk] cloth_pinch perturb_loop Fabric/Fabric4         0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 9.8 mm h +2.2 mm grip 16.3 mm steps=321 30.7s
+[sk] cloth_pinch perturb_loop Scarf/Scarf1           0 mm seed 990004: OK   success                      retries=0 log=[] perc pos 9.6 mm h +0.7 mm grip 14.8 mm steps=322 30.8s
+[sk] cloth_pinch perturb_loop Fabric/Fabric1         0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 16.5 mm h +2.4 mm grip 27.5 mm steps=352 33.4s
+[sk] cloth_pinch perturb_loop Fabric/Fabric2         0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 16.3 mm h +8.0 mm grip 28.3 mm steps=351 34.1s
+[sk] cloth_pinch perturb_loop Fabric/Fabric3         0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 16.1 mm h +2.4 mm grip 26.7 mm steps=354 33.9s
+[sk] cloth_pinch perturb_loop Fabric/Fabric4         0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 16.1 mm h +18.9 mm grip 28.9 mm steps=355 34.0s
+[sk] cloth_pinch perturb_loop Scarf/Scarf1           0 mm seed 990005: OK   success                      retries=0 log=[] perc pos 16.2 mm h +0.9 mm grip 29.7 mm steps=351 33.7s
+[sk] cloth_pinch perturb_loop Fabric/Fabric1         0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 8.3 mm h +3.2 mm grip 20.9 mm steps=311 29.8s
+[sk] cloth_pinch perturb_loop Fabric/Fabric2         0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 8.2 mm h +18.4 mm grip 20.2 mm steps=311 29.0s
+[sk] cloth_pinch perturb_loop Fabric/Fabric3         0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 8.4 mm h +4.3 mm grip 20.3 mm steps=311 29.0s
+[sk] cloth_pinch perturb_loop Fabric/Fabric4         0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 8.4 mm h +7.6 mm grip 19.3 mm steps=311 28.9s
+[sk] cloth_pinch perturb_loop Scarf/Scarf1           0 mm seed 990006: OK   success                      retries=0 log=[] perc pos 8.3 mm h +0.5 mm grip 22.3 mm steps=312 29.7s
+[sk] cloth_pinch perturb_loop Fabric/Fabric1         0 mm seed 990007: OK   success                      retries=2 log=[('skill', 'approach_unreachable'), ('monitor', 'grasp_lost')] perc pos 8.7 mm h +2.8 mm grip 31.6 mm steps=1238 114.2s
+[sk] cloth_pinch perturb_loop Fabric/Fabric2         0 mm seed 990007: OK   success                      retries=1 log=[('skill', 'approach_unreachable')] perc pos 8.7 mm h +27.7 mm grip 16.7 mm steps=777 72.5s
+[sk] cloth_pinch perturb_loop Fabric/Fabric3         0 mm seed 990007: OK   success                      retries=1 log=[('skill', 'approach_unreachable')] perc pos 8.8 mm h +3.7 mm grip 16.5 mm steps=777 73.1s
+[sk] cloth_pinch perturb_loop Fabric/Fabric4         0 mm seed 990007: OK   success                      retries=1 log=[('skill', 'approach_unreachable')] perc pos 8.8 mm h +31.9 mm grip 14.6 mm steps=777 58.8s
+[sk] cloth_pinch perturb_loop Scarf/Scarf1           0 mm seed 990007: OK   success                      retries=1 log=[('skill', 'approach_unreachable')] perc pos 8.3 mm h +0.7 mm grip 16.4 mm steps=777 40.7s
+[sk] cloth_pinch perturb_loop Fabric/Fabric1         0 mm seed 990008: OK   success                      retries=0 log=[] perc pos 9.5 mm h +2.8 mm grip 38.6 mm steps=356 21.6s
+[sk] cloth_pinch perturb_loop Fabric/Fabric2         0 mm seed 990008: OK   success                      retries=0 log=[] perc pos 9.6 mm h +7.7 mm grip 39.1 mm steps=356 21.7s
+[sk] cloth_pinch perturb_loop Fabric/Fabric3         0 mm seed 990008: OK   success                      retries=0 log=[] perc pos 9.3 mm h +2.8 mm grip 38.6 mm steps=356 21.7s
+[sk] cloth_pinch perturb_loop Fabric/Fabric4         0 mm seed 990008: OK   success                      retries=0 log=[] perc pos 9.8 mm h +4.9 mm grip 38.5 mm steps=355 21.6s
+[sk] cloth_pinch perturb_loop Scarf/Scarf1           0 mm seed 990008: OK   success                      retries=0 log=[] perc pos 9.6 mm h +0.5 mm grip 38.1 mm steps=357 21.7s
+[sk] cloth_pinch perturb_loop Fabric/Fabric1         0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 7.9 mm h +5.2 mm grip 39.9 mm steps=292 22.0s
+[sk] cloth_pinch perturb_loop Fabric/Fabric2         0 mm seed 990009: OK   success                      retries=2 log=[('monitor', 'grasp_lost'), ('monitor', 'grasp_lost')] perc pos 7.6 mm h +3.1 mm grip 44.2 mm steps=1215 90.8s
+[sk] cloth_pinch perturb_loop Fabric/Fabric3         0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 7.9 mm h +15.9 mm grip 39.5 mm steps=303 22.8s
+[sk] cloth_pinch perturb_loop Fabric/Fabric4         0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 8.1 mm h +4.3 mm grip 38.5 mm steps=298 24.7s
+[sk] cloth_pinch perturb_loop Scarf/Scarf1           0 mm seed 990009: OK   success                      retries=0 log=[] perc pos 7.8 mm h +0.6 mm grip 42.1 mm steps=293 24.0s
+[sk] SUMMARY cloth_pinch perturb_loop: 50/50 = 100.0%, this run 50 in 2211 s

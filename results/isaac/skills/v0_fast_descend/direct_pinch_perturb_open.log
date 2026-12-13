@@ -1,0 +1,52 @@
+[sk] skill direct_pinch cond perturb_open offset 50.0 mm perception sgbm objects ['Book/Book5', 'Box/Box1', 'Disk_Case/Disk_Case1', 'Board/Board2', 'Disk/Disk1'] thick [10.0, 12.0] set [] skp []
+[sk] direct_pinch perturb_open Book/Book5             10 mm seed 990000: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 3.9 mm h -0.2 mm grip 79.5 mm steps=176 14.8s
+[sk] direct_pinch perturb_open Box/Box1               10 mm seed 990000: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 4.9 mm h -0.2 mm grip 56.4 mm steps=153 13.2s
+[sk] direct_pinch perturb_open Disk_Case/Disk_Case1   10 mm seed 990000: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 3.0 mm h -1.8 mm grip 53.0 mm steps=156 3.9s
+[sk] direct_pinch perturb_open Board/Board2           10 mm seed 990000: FAIL fail:miss                    retries=0 log=[('skill', 'miss')] perc pos 5.6 mm h -0.7 mm grip 22.9 mm steps=152 3.9s
+[sk] direct_pinch perturb_open Disk/Disk1             10 mm seed 990000: FAIL fail:miss                    retries=0 log=[('skill', 'miss')] perc pos 5.1 mm h -0.2 mm grip 0.2 mm steps=143 3.1s
+[sk] direct_pinch perturb_open Book/Book5             10 mm seed 990001: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 4.3 mm h -0.2 mm grip 34.9 mm steps=140 3.1s
+[sk] direct_pinch perturb_open Box/Box1               10 mm seed 990001: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 5.5 mm h -0.9 mm grip 52.8 mm steps=123 3.2s
+[sk] direct_pinch perturb_open Disk_Case/Disk_Case1   10 mm seed 990001: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 3.9 mm h -1.7 mm grip 50.6 mm steps=125 3.1s
+[sk] direct_pinch perturb_open Board/Board2           10 mm seed 990001: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 5.8 mm h -1.1 mm grip 40.5 mm steps=125 3.0s
+[sk] direct_pinch perturb_open Disk/Disk1             10 mm seed 990001: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 2.0 mm h -1.0 mm grip 47.5 mm steps=92 2.4s
+[sk] direct_pinch perturb_open Book/Book5             10 mm seed 990002: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 4.2 mm h -0.7 mm grip 74.5 mm steps=150 3.1s
+[sk] direct_pinch perturb_open Box/Box1               10 mm seed 990002: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 8.2 mm h -0.2 mm grip 45.0 mm steps=145 3.2s
+[sk] direct_pinch perturb_open Disk_Case/Disk_Case1   10 mm seed 990002: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 6.2 mm h -1.8 mm grip 75.2 mm steps=154 3.2s
+[sk] direct_pinch perturb_open Board/Board2           10 mm seed 990002: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 5.4 mm h -1.1 mm grip 45.9 mm steps=144 3.1s
+[sk] direct_pinch perturb_open Disk/Disk1             10 mm seed 990002: FAIL fail:miss                    retries=0 log=[('skill', 'miss')] perc pos 2.6 mm h -1.2 mm grip 24.5 mm steps=129 2.8s
+[sk] direct_pinch perturb_open Book/Book5             10 mm seed 990003: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 6.8 mm h -0.3 mm grip 71.3 mm steps=165 3.2s
+[sk] direct_pinch perturb_open Box/Box1               10 mm seed 990003: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 5.2 mm h -0.3 mm grip 40.5 mm steps=134 2.9s
+[sk] direct_pinch perturb_open Disk_Case/Disk_Case1   10 mm seed 990003: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 6.2 mm h -1.3 mm grip 73.2 mm steps=166 3.3s
+[sk] direct_pinch perturb_open Board/Board2           10 mm seed 990003: FAIL fail:miss                    retries=0 log=[('skill', 'miss')] perc pos 7.5 mm h -0.9 mm grip 6.5 mm steps=129 2.7s
+[sk] direct_pinch perturb_open Disk/Disk1             10 mm seed 990003: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 2.1 mm h -1.0 mm grip 36.0 mm steps=135 2.8s
+[sk] direct_pinch perturb_open Book/Book5             10 mm seed 990004: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 5.6 mm h -0.4 mm grip 76.2 mm steps=203 3.6s
+[sk] direct_pinch perturb_open Box/Box1               10 mm seed 990004: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 3.8 mm h +0.0 mm grip 54.7 mm steps=107 2.5s
+[sk] direct_pinch perturb_open Disk_Case/Disk_Case1   10 mm seed 990004: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 4.2 mm h -2.1 mm grip 60.9 mm steps=174 3.4s
+[sk] direct_pinch perturb_open Board/Board2           10 mm seed 990004: FAIL fail:miss                    retries=0 log=[('skill', 'miss')] perc pos 6.5 mm h -0.6 mm grip 21.1 mm steps=99 2.2s
+[sk] direct_pinch perturb_open Disk/Disk1             10 mm seed 990004: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 2.8 mm h -0.7 mm grip 63.4 mm steps=106 2.4s
+[sk] direct_pinch perturb_open Book/Book5             12 mm seed 990000: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 4.8 mm h -0.5 mm grip 79.6 mm steps=176 3.2s
+[sk] direct_pinch perturb_open Box/Box1               12 mm seed 990000: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 6.0 mm h -0.2 mm grip 55.1 mm steps=152 3.2s
+[sk] direct_pinch perturb_open Disk_Case/Disk_Case1   12 mm seed 990000: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 2.4 mm h -2.2 mm grip 52.7 mm steps=153 3.1s
+[sk] direct_pinch perturb_open Board/Board2           12 mm seed 990000: FAIL fail:miss                    retries=0 log=[('skill', 'miss')] perc pos 6.1 mm h -0.3 mm grip 25.2 mm steps=150 3.0s
+[sk] direct_pinch perturb_open Disk/Disk1             12 mm seed 990000: FAIL fail:miss                    retries=0 log=[('skill', 'miss')] perc pos 5.9 mm h -0.2 mm grip 0.2 mm steps=124 2.7s
+[sk] direct_pinch perturb_open Book/Book5             12 mm seed 990001: FAIL fail:miss                    retries=0 log=[('skill', 'miss')] perc pos 5.8 mm h -0.4 mm grip 27.9 mm steps=131 2.7s
+[sk] direct_pinch perturb_open Box/Box1               12 mm seed 990001: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 6.7 mm h -1.0 mm grip 58.3 mm steps=123 2.7s
+[sk] direct_pinch perturb_open Disk_Case/Disk_Case1   12 mm seed 990001: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 2.0 mm h -3.6 mm grip 57.3 mm steps=125 3.3s
+[sk] direct_pinch perturb_open Board/Board2           12 mm seed 990001: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 7.2 mm h -1.3 mm grip 39.9 mm steps=124 2.9s
+[sk] direct_pinch perturb_open Disk/Disk1             12 mm seed 990001: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 4.4 mm h -0.9 mm grip 49.8 mm steps=92 2.3s
+[sk] direct_pinch perturb_open Book/Book5             12 mm seed 990002: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 7.3 mm h -0.4 mm grip 79.7 mm steps=149 3.0s
+[sk] direct_pinch perturb_open Box/Box1               12 mm seed 990002: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 6.4 mm h -0.4 mm grip 44.6 mm steps=145 2.9s
+[sk] direct_pinch perturb_open Disk_Case/Disk_Case1   12 mm seed 990002: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 7.6 mm h -2.0 mm grip 73.3 mm steps=154 3.0s
+[sk] direct_pinch perturb_open Board/Board2           12 mm seed 990002: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 8.4 mm h -1.3 mm grip 46.4 mm steps=145 2.9s
+[sk] direct_pinch perturb_open Disk/Disk1             12 mm seed 990002: FAIL fail:miss                    retries=0 log=[('skill', 'miss')] perc pos 4.3 mm h -0.8 mm grip 25.6 mm steps=130 2.6s
+[sk] direct_pinch perturb_open Book/Book5             12 mm seed 990003: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 7.9 mm h -0.2 mm grip 67.5 mm steps=166 3.1s
+[sk] direct_pinch perturb_open Box/Box1               12 mm seed 990003: FAIL fail:infeasible:width        retries=0 log=[] perc pos 5.8 mm h -0.2 mm grip nan mm steps=0 0.9s
+[sk] direct_pinch perturb_open Disk_Case/Disk_Case1   12 mm seed 990003: FAIL fail:infeasible:width        retries=0 log=[] perc pos 7.2 mm h -2.0 mm grip nan mm steps=0 0.9s
+[sk] direct_pinch perturb_open Board/Board2           12 mm seed 990003: FAIL fail:miss                    retries=0 log=[('skill', 'miss')] perc pos 5.7 mm h -1.9 mm grip 0.2 mm steps=98 2.3s
+[sk] direct_pinch perturb_open Disk/Disk1             12 mm seed 990003: FAIL fail:miss                    retries=0 log=[('skill', 'miss')] perc pos 5.4 mm h -0.9 mm grip 35.8 mm steps=128 2.6s
+[sk] direct_pinch perturb_open Book/Book5             12 mm seed 990004: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 4.3 mm h -0.3 mm grip 58.3 mm steps=175 3.3s
+[sk] direct_pinch perturb_open Box/Box1               12 mm seed 990004: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 4.3 mm h -0.2 mm grip 52.8 mm steps=106 2.5s
+[sk] direct_pinch perturb_open Disk_Case/Disk_Case1   12 mm seed 990004: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 3.0 mm h -2.3 mm grip 61.0 mm steps=173 3.5s
+[sk] direct_pinch perturb_open Board/Board2           12 mm seed 990004: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 7.7 mm h -1.0 mm grip 35.9 mm steps=106 2.9s
+[sk] direct_pinch perturb_open Disk/Disk1             12 mm seed 990004: FAIL fail:grasp_lost              retries=0 log=[('monitor', 'grasp_lost')] perc pos 3.9 mm h -1.1 mm grip 62.5 mm steps=105 2.3s
+[sk] SUMMARY direct_pinch perturb_open: 0/50 = 0.0%, this run 50 in 166 s
