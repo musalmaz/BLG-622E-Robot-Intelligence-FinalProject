@@ -49,6 +49,10 @@ class SkillEnv(ThinEdgeEnv):
 
     def reset(self, seed, asset=None):
         c = self.cfg
+        if self.scene == "flat":                       # the C scene (ThinEdgeEnv placement: 3-9 cm from the free edge), isaac/e2e.py
+            if asset:
+                c.object_pool = (asset,)
+            return ThinEdgeEnv.reset(self, seed)
         self.rng = rng = np.random.default_rng(seed)
         asset = asset or c.object_pool[int(rng.integers(len(c.object_pool)))]
         cat = asset.split("/")[0]
@@ -738,10 +742,11 @@ def backoff(ctx):
 
 
 def run_skill_episode(env, rig, skill, seed, asset, perception="sgbm", recovery=True, monitor=True, offset_mm=0.0, max_retries=2,
-                      max_steps=2400, on_step=None):
+                      max_steps=2400, on_step=None, reset=True):
     """One episode of `skill` on `asset`. offset_mm > 0: the first attempt's grasp point is moved that far in a random horizontal
-    direction (9.6); the restart uses the new measurement without it."""
-    env.reset(seed, asset)
+    direction (9.6); the restart uses the new measurement without it. reset=False: the scene is already set (isaac/e2e.py)."""
+    if reset:
+        env.reset(seed, asset)
     ctx = SCtx(env, rig, perception, seed)
     prng = np.random.default_rng(seed + 7)
     a = prng.uniform(-np.pi, np.pi)

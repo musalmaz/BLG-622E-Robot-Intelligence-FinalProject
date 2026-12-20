@@ -22,6 +22,7 @@ p.add_argument("--cl", nargs="*", default=[], help="ClCfg overrides k=v (floats/
 p.add_argument("--dome", type=float, default=500.0, help="ambient dome light (arm shadow made the table texture black after the push)")
 p.add_argument("--footprint", default="topray", choices=["height", "ray", "topray"])
 p.add_argument("--video", default="", help="mp4 path, {pool} {t} {seed} replaced")
+p.add_argument("--max-videos", type=int, default=0, help="record only this many episodes per (pool, thickness) (0 = all)")
 a = p.parse_args()
 os.environ.setdefault("OMNI_KIT_ACCEPT_EULA", "YES")
 from isaacsim import SimulationApp  # noqa: E402
@@ -68,7 +69,6 @@ if a.video:
     rgb.attach([rep.create.render_product("/World/VideoCam", (W, H))])
     for _ in range(120):
         env.world.render()
-    env.render = True
 
     def on_step(fsm):
         img = rgb.get_data()
@@ -93,14 +93,16 @@ for pool in a.pools:
             if (pool, t, seed) in done:
                 continue
             w0 = time.time()
-            if a.video:
+            rec = bool(a.video) and (a.max_videos <= 0 or i < a.max_videos)
+            env.render = rec                      # render every step only while recording (all episodes rendered: 3x slower)
+            if rec:
                 vpath = a.video.format(pool=pool, t=f"{t:g}", seed=seed)
                 os.makedirs(os.path.dirname(vpath) or ".", exist_ok=True)
                 writer["p"] = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                                                 "-s", f"{W}x{H}", "-r", "20", "-i", "-", "-pix_fmt", "yuv420p", "-vcodec",
                                                 "libx264", vpath], stdin=subprocess.PIPE)
-            r = run_episode(env, rig, cl, seed, on_step=on_step)
-            if a.video:
+            r = run_episode(env, rig, cl, seed, on_step=on_step if rec else None)
+            if rec:
                 writer["p"].stdin.close()
                 writer["p"].wait()
             r.update(pool=pool, thickness_mm=t, cond=a.cond, wall_s=time.time() - w0)

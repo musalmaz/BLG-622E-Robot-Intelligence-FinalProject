@@ -628,8 +628,9 @@ def _learned(path):
     return _MONITORS[path]
 
 
-def run_episode(env, rig, cl: ClCfg, seed: int, max_steps: int = 2400, on_step=None):
-    env.reset(seed)
+def run_episode(env, rig, cl: ClCfg, seed: int, max_steps: int = 2400, on_step=None, reset=True):
+    if reset:                                    # reset=False: the scene is already set (isaac/e2e.py)
+        env.reset(seed)
     ctx = PCtx(env, rig, cl, seed)
     try:
         fsm = FSM(ctx)

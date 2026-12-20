@@ -1,4 +1,4 @@
-# Isaac Sim: durum ve yol haritası (2026-12-13)
+# Isaac Sim: durum ve yol haritası (2026-12-14)
 
 İlk plan `docs/isaac_yol_haritasi.md`'de; ayrıntılar aşama notlarında. Bu dosya ne yapıldığını ve sırada ne olduğunu özetler.
 
@@ -23,8 +23,14 @@ Ortak kurallar:
 | Beceri G `cloth_pinch` (FlatLab kumaş) | nominal 50/50, sapma açık 31/50, kapalı 50/50 | aynı |
 | Beceri B `axial_extract` (SimReady kalem + kupa) | nominal 43/50, sapma açık 23/50, kapalı 43/50 | aynı |
 | SimReady tabaklarla kenar kaldırma (keşif) | derin tabaklarda kavrama var, kaldırma 2/8 | aynı, ek |
+| I5 FlatLab havuzlarıyla genelleme (C, 3 havuz × 250 bölüm) | kural %92,1 (seen 92,4 / unseen_instance 93,6 / unseen_class 90,4), kurtarmasız %87,2; McNemar p = 0,0002 | `isaac_I5_notlar.md` |
+| Uçtan uca beceri seçimi (400 bölüm, 4 aile) | **son sistem %93,8, yalnız C %59,5** (MuJoCo %97,8 / %64,7); sınıflandırma 400/400 | `isaac_e2e_notlar.md` |
 
 Ana bulgular:
+- I5: C görülmemiş örnek ve sınıflarda da %90'ın üstünde. Kurtarma burada anlamlı kazanç veriyor (+4,9 puan), en çok görülmemiş sınıfta (+8,4).
+- Uçtan uca: seçici düz sahnelerde yalnız C'den iyi değil (233 ile 236/250, p = 0,63). Kazanç bütünüyle tabak, kalemlik ve kumaştan geliyor; C bu ailelerde 0/150.
+  - Son sistem iki düzeltme içeriyor: push_rim rim_lift'ten önce (Isaac beceri testlerine göre) ve kalemlik sınıflandırıcısında piksel payı testi.
+  - İkisi de ilk turun hataları görüldükten sonra yapıldı; ilk tur notta ayrıca veriliyor (tabak ve kalemlik 37/50).
 - C becerisinde kazancın çoğu kapalı çevrim itme/doğrulamadan geliyor (+21 puan). İzleyici + kurtarma, kurtarmasız sistemin üstüne anlamlı kazanç getirmiyor (kural +1,8 puan, p = 0,18).
 - MuJoCo'da eğitilen GRU Isaac'e aktarılamıyor; Isaac verisiyle yeniden eğitim bunu çözüyor ama kuralı geçmiyor (p = 0,016, kural lehine).
 - Becerilerde kapalı çevrim kavrama noktası sapmasını tümüyle geri alıyor: A, G ve B'de McNemar p < 1e-5.
@@ -32,15 +38,7 @@ Ana bulgular:
 
 ## Yapılacaklar (önerilen sıra)
 
-1. **I5: FlatLab havuzlarıyla genelleme (C becerisi).** İlk yol haritasının açık kalan tek aşaması.
-   - Havuzlar `isaac/run_pools.py`'de tanımlı: seen / unseen_instance / unseen_class.
-   - Koşu: 250 bölüm/havuz, kural + kurtarma ve kurtarmasız, tohum 900000+.
-   - Açık sorun: düz olmayan nesneler (Disk2/3, bazı Magazine ve Painting) itmede kenardan düşüyordu; havuzlar önce düzlük ölçümüyle elenmeli ya da sonuç "düz / düz değil" diye ayrı verilmeli. Bu karar kullanıcıya bırakılır.
-   - Süre: havuz başına ~1 saat (3 paralel süreç).
-2. **Isaac'te uçtan uca beceri seçimi (Faz 9'un Isaac karşılığı).**
-   - Karışık sahne (A / A2' / B / C / G) → algı → uygulanabilirlik denetimiyle beceri seçimi → beceri + kapalı çevrim.
-   - Ölçüt: MuJoCo'daki gibi uçtan uca başarı, ayrıca yalnız C ile karşılaştırma (MuJoCo %97,8'e karşı %64,7).
-   - Becerilerin hepsi tek tek kurulu; eksik olan ortak sahne ve seçici.
+1. ~~I5~~ ve 2. ~~uçtan uca seçim~~: tamamlandı (2026-12-14).
 3. **Kalan beceri hataları (isteğe bağlı, kısa):**
    - B: marker'da ağız üstü boyun düşük okunması (2/50) ve 53–56° eğik kalemler.
    - A2': yeniden ölçüm hatası (kapalı çevrimde 9/50).
@@ -57,5 +55,6 @@ Ana bulgular:
    - Isaac Lab paralel ortamları: gerek görülmedi; tek ortamla 500 bölüm ~2–3 saat.
 
 ## Açık kararlar (kullanıcıya)
-- 1 ile 2'nin sırası, ve I5'te düz olmayan FlatLab nesnelerinin nasıl ele alınacağı.
+- I5'te düz olmayan nesneler havuzda bırakıldı, sonuç ayrı verildi. Bu kabul edilebilir mi?
+- Uçtan uca seçicinin Isaac sırası (push_rim önce) son sistem olarak kalsın mı, yoksa formülasyon sırası mı raporlansın? İkisi de notta.
 - 3 ve 4'ün yapılıp yapılmayacağı, yoksa doğrudan rapora mı geçileceği.
