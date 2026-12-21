@@ -22,7 +22,9 @@ p.add_argument("--n", type=int, default=10)
 p.add_argument("--seed0", type=int, default=930000)
 p.add_argument("--thickness", type=float, nargs="*", default=[2, 5, 7, 10, 12], help="flat family (mm)")
 p.add_argument("--force", default=None)
-p.add_argument("--order", default="formulation", choices=["formulation", "isaac"], help="selector priority (isaac/e2e.py ORDERS)")
+p.add_argument("--order", default="isaac", choices=["formulation", "isaac", "learned", "learned_flat"], help="selector priority (isaac/e2e.py ORDERS)")
+p.add_argument("--pool", default=None, help="flat family: object pool from run_pools.POOLS (default seen_flat + disk_flat)")
+p.add_argument("--policy", default=None, help="learned orders: L model (default e2e.L_POLICY)")
 p.add_argument("--classify-only", action="store_true", help="reset + scene class only (classifier check, no skill)")
 p.add_argument("--out", required=True)
 p.add_argument("--video", default="", help="mp4 path, {obj} {t} {seed} replaced")
@@ -40,7 +42,7 @@ from run_pools import POOLS  # noqa: E402
 from skill_c import Cfg  # noqa: E402
 
 if a.family == "flat":
-    objects = list(POOLS["seen_flat"] + POOLS["disk_flat"])
+    objects = list(POOLS[a.pool]) if a.pool else list(POOLS["seen_flat"] + POOLS["disk_flat"])
     cfg = Cfg(object_pool=tuple(objects))
     env = S.SkillEnv(cfg, "flat")
     thick = a.thickness
@@ -63,6 +65,8 @@ else:
     env = skill_cloth.ClothEnv(cfg)
     thick = [0]
 import e2e  # noqa: E402
+if a.policy:
+    e2e.L_POLICY = a.policy
 
 env.cfg.thickness_mm = float(thick[0]) if thick[0] else env.cfg.thickness_mm
 env.reset(a.seed0, objects[0])

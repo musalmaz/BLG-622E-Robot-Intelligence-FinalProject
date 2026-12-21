@@ -1,0 +1,78 @@
+7230 episodes, success 4414, push_ok 5914
+pinch set 5978 (success 4414), push set 7230
+  pinch[0] epoch   0 train loss 0.399 val BCE 0.459 AUC 0.830
+  pinch[0] epoch  20 train loss 0.014 val BCE 0.803 AUC 0.896
+  pinch[0] epoch  40 train loss 0.000 val BCE 1.450 AUC 0.898
+  pinch[0] epoch  60 train loss 0.004 val BCE 0.902 AUC 0.909
+  pinch[0] epoch  79 train loss 0.000 val BCE 1.096 AUC 0.912
+  pinch[0]: best epoch 6, val BCE 0.285, AUC 0.936, Brier 0.084, n train 5375 val 603, label mean 0.738
+  pinch[1] epoch   0 train loss 0.525 val BCE 0.452 AUC 0.838
+  pinch[1] epoch  20 train loss 0.013 val BCE 0.717 AUC 0.910
+  pinch[1] epoch  40 train loss 0.000 val BCE 1.035 AUC 0.909
+  pinch[1] epoch  60 train loss 0.000 val BCE 2.016 AUC 0.899
+  pinch[1] epoch  79 train loss 0.000 val BCE 2.619 AUC 0.897
+  pinch[1]: best epoch 6, val BCE 0.262, AUC 0.947, Brier 0.078, n train 5375 val 603, label mean 0.738
+  pinch[2] epoch   0 train loss 0.477 val BCE 0.460 AUC 0.836
+  pinch[2] epoch  20 train loss 0.001 val BCE 0.647 AUC 0.920
+  pinch[2] epoch  40 train loss 0.000 val BCE 0.950 AUC 0.912
+  pinch[2] epoch  60 train loss 0.000 val BCE 1.105 AUC 0.907
+  pinch[2] epoch  79 train loss 0.000 val BCE 1.740 AUC 0.902
+  pinch[2]: best epoch 6, val BCE 0.269, AUC 0.941, Brier 0.083, n train 5375 val 603, label mean 0.738
+  pinch[3] epoch   0 train loss 0.406 val BCE 0.440 AUC 0.846
+  pinch[3] epoch  20 train loss 0.004 val BCE 0.947 AUC 0.900
+  pinch[3] epoch  40 train loss 0.000 val BCE 2.011 AUC 0.884
+  pinch[3] epoch  60 train loss 0.000 val BCE 2.277 AUC 0.882
+  pinch[3] epoch  79 train loss 0.000 val BCE 2.351 AUC 0.882
+  pinch[3]: best epoch 5, val BCE 0.287, AUC 0.940, Brier 0.086, n train 5375 val 603, label mean 0.738
+  pinch[4] epoch   0 train loss 0.452 val BCE 0.467 AUC 0.838
+  pinch[4] epoch  20 train loss 0.024 val BCE 0.807 AUC 0.910
+  pinch[4] epoch  40 train loss 0.001 val BCE 0.957 AUC 0.919
+  pinch[4] epoch  60 train loss 0.000 val BCE 1.046 AUC 0.920
+  pinch[4] epoch  79 train loss 0.038 val BCE 0.950 AUC 0.920
+  pinch[4]: best epoch 6, val BCE 0.273, AUC 0.944, Brier 0.082, n train 5375 val 603, label mean 0.738
+  pinch ensemble (5): val AUC 0.951, Brier 0.076
+  pinch chosen on 60 val obs: mean [0.49, 0.6, 0.68, 0.92] std [0.09, 0.22, 0.1, 0.07]
+  pinch PD x      model 0.57 0.66 0.70 0.66 0.58 | data 0.44 0.72 0.79 0.78 0.62
+  pinch PD z      model 0.57 0.60 0.70 0.68 0.68 | data 0.54 0.67 0.81 0.72 0.73
+  pinch PD ins    model 0.62 0.68 0.69 0.70 0.64 | data 0.65 0.67 0.76 0.89 0.53
+  pinch PD pitch  model 0.01 0.78 0.79 0.71 0.78 | data 0.08 0.73 0.79 0.73 0.91
+push labels: mean 0.753, push_ok 0.818
+  push[0] epoch   0 train loss 0.506 val BCE 0.520 AUC 0.743
+  push[0] epoch  20 train loss 0.208 val BCE 0.665 AUC 0.745
+  push[0] epoch  40 train loss 0.167 val BCE 0.773 AUC 0.695
+  push[0] epoch  60 train loss 0.161 val BCE 0.796 AUC 0.704
+  push[0] epoch  79 train loss 0.152 val BCE 0.802 AUC 0.711
+  push[0]: best epoch 4, val BCE 0.460, AUC 0.786, Brier 0.106, n train 6503 val 727, label mean 0.753
+  push[1] epoch   0 train loss 0.506 val BCE 0.524 AUC 0.707
+  push[1] epoch  20 train loss 0.191 val BCE 0.736 AUC 0.725
+  push[1] epoch  40 train loss 0.166 val BCE 0.809 AUC 0.698
+  push[1] epoch  60 train loss 0.179 val BCE 0.861 AUC 0.700
+  push[1] epoch  79 train loss 0.166 val BCE 0.887 AUC 0.700
+  push[1]: best epoch 5, val BCE 0.463, AUC 0.785, Brier 0.107, n train 6503 val 727, label mean 0.753
+  push[2] epoch   0 train loss 0.572 val BCE 0.521 AUC 0.745
+  push[2] epoch  20 train loss 0.269 val BCE 0.739 AUC 0.705
+  push[2] epoch  40 train loss 0.154 val BCE 0.774 AUC 0.714
+  push[2] epoch  60 train loss 0.175 val BCE 0.751 AUC 0.705
+  push[2] epoch  79 train loss 0.203 val BCE 0.793 AUC 0.693
+  push[2]: best epoch 6, val BCE 0.462, AUC 0.797, Brier 0.107, n train 6503 val 727, label mean 0.753
+  push[3] epoch   0 train loss 0.532 val BCE 0.519 AUC 0.718
+  push[3] epoch  20 train loss 0.228 val BCE 0.701 AUC 0.720
+  push[3] epoch  40 train loss 0.172 val BCE 0.865 AUC 0.708
+  push[3] epoch  60 train loss 0.158 val BCE 0.907 AUC 0.716
+  push[3] epoch  79 train loss 0.142 val BCE 0.972 AUC 0.716
+  push[3]: best epoch 6, val BCE 0.470, AUC 0.780, Brier 0.110, n train 6503 val 727, label mean 0.753
+  push[4] epoch   0 train loss 0.537 val BCE 0.521 AUC 0.708
+  push[4] epoch  20 train loss 0.214 val BCE 0.712 AUC 0.731
+  push[4] epoch  40 train loss 0.182 val BCE 0.806 AUC 0.730
+  push[4] epoch  60 train loss 0.170 val BCE 0.808 AUC 0.723
+  push[4] epoch  79 train loss 0.177 val BCE 0.840 AUC 0.730
+  push[4]: best epoch 3, val BCE 0.478, AUC 0.770, Brier 0.113, n train 6503 val 727, label mean 0.753
+  push ensemble (5): val AUC 0.796, Brier 0.104
+  push chosen on 60 val obs: mean [0.72, 0.49, 0.48, 0.19, 0.32, 0.66] std [0.16, 0.13, 0.13, 0.12, 0.19, 0.16]
+  push PD mode   model 0.66 0.64 0.67 0.74 0.71 | data 0.63 0.51 0.48 0.65 0.69
+  push PD dx     model 0.62 0.74 0.72 0.73 0.60 | data 0.38 0.60 0.67 0.61 0.46
+  push PD h_tip  model 0.66 0.71 0.74 0.71 0.56 | data 0.61 0.61 0.67 0.60 0.35
+  push PD u      model 0.71 0.71 0.71 0.71 0.65 | data 0.71 0.62 0.58 0.52 0.40
+  push PD pitch  model 0.58 0.72 0.71 0.73 0.71 | data 0.59 0.65 0.53 0.65 0.56
+  push PD goal   model 0.64 0.78 0.79 0.75 0.65 | data 0.28 0.65 0.64 0.77 0.57
+saved data/learn/l4.pt

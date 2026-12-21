@@ -1,4 +1,4 @@
-# Isaac Sim: durum ve yol haritası (2026-12-14)
+# Isaac Sim: durum ve yol haritası (2026-12-21)
 
 İlk plan `docs/isaac_yol_haritasi.md`'de; ayrıntılar aşama notlarında. Bu dosya ne yapıldığını ve sırada ne olduğunu özetler.
 
@@ -25,6 +25,8 @@ Ortak kurallar:
 | SimReady tabaklarla kenar kaldırma (keşif) | derin tabaklarda kavrama var, kaldırma 2/8 | aynı, ek |
 | I5 FlatLab havuzlarıyla genelleme (C, 3 havuz × 250 bölüm) | kural %92,1 (seen 92,4 / unseen_instance 93,6 / unseen_class 90,4), kurtarmasız %87,2; McNemar p = 0,0002 | `isaac_I5_notlar.md` |
 | Uçtan uca beceri seçimi (400 bölüm, 4 aile) | **son sistem %93,8, yalnız C %59,5** (MuJoCo %97,8 / %64,7); sınıflandırma 400/400 | `isaac_e2e_notlar.md` |
+| Öğrenilen kenar becerisi L (itme + kavrama parametreleri, Q topluluğu + LCB, 3 politika turu) | düz olmayan havuz l3 233/250, kural 211/250 (p = 0,0016); görülmemiş nesne l3 184/200, kural 180/200 (p = 0,58); l4 ≈ l3 (doygun) | `isaac_nonflat_notlar.md` |
+| Uçtan uca, L ile (`learned` sırası, e2e v3, aynı 400 bölüm) | **386/400 (%96,5)**, önceki 375/400 (p = 0,043); 84 katı nesne × 5 kalınlık: 393/420, önceki sıra 366/420 (p = 0,0007) | `isaac_nonflat_notlar.md` |
 
 Ana bulgular:
 - I5: C görülmemiş örnek ve sınıflarda da %90'ın üstünde. Kurtarma burada anlamlı kazanç veriyor (+4,9 puan), en çok görülmemiş sınıfta (+8,4).
@@ -39,16 +41,20 @@ Ana bulgular:
 ## Yapılacaklar (önerilen sıra)
 
 1. ~~I5~~ ve 2. ~~uçtan uca seçim~~: tamamlandı (2026-12-14).
-3. **Kalan beceri hataları (isteğe bağlı, kısa):**
+   - ~~Düz olmayan ince nesneler için öğrenilen beceri L ve uçtan uca entegrasyon~~: tamamlandı (2026-12-21). Açık kalan: L'nin bastırıp sürüklemede robot_table_force hatası (uçtan uçta 8 bölüm), Laptop/Keyboard.
+3. **L'nin kalan hataları (ertelendi, 2026-12-21):**
+   - robot_table_force: bastırıp sürüklemede masaya fazla kuvvet (uçtan uçta 8 bölüm; test havuzunda l3 5, l4 4). Öneri: kuvveti sabit bir kural yerine ödülde ceza olarak modele katmak (ör. etiket = başarı − λ·kuvvet aşımı, ya da ayrı bir güvenlik Q'su ve LCB'de kısıt).
+   - Zayıf kategoriler: Laptop (l4 5/10, kural 10/10), Keyboard (3/5).
+4. **Kalan beceri hataları (ertelendi; isteğe bağlı, kısa):**
    - B: marker'da ağız üstü boyun düşük okunması (2/50) ve 53–56° eğik kalemler.
    - A2': yeniden ölçüm hatası (kapalı çevrimde 9/50).
    - C: `object_lost` (kural koşusunda 19/500) ve seen_flat'ta 10 mm'deki düşüş.
-4. **SimReady tabaklarla `rim_lift` (isteğe bağlı).**
+5. **SimReady tabaklarla `rim_lift` (ertelendi; isteğe bağlı).**
    - Gerekenler: kaldırma ve kavrama ayarı, tek renkli tabak için siluet stereo algı, sonra 3 koşul × 50 bölüm.
    - Getirisi: A2'nin FlatLab'de ölçülemeyen asıl sorusunu (dudak altından kavrama) Isaac'te yanıtlar.
-5. **Rapor.** Isaac sonuçlarını `docs/report.md` (İngilizce) ve `docs/rapor.md` (Türkçe) içine yeni bölüm olarak ekle, PDF'i yeniden üret.
+6. **Rapor.** Isaac sonuçlarını `docs/report.md` (İngilizce) ve `docs/rapor.md` (Türkçe) içine yeni bölüm olarak ekle, PDF'i yeniden üret.
    İçerik: simülatörler arası karşılaştırma tablosu, I4 koşulları ve beceri tabloları, SimReady/FlatLab atıfları (CC-BY-4.0).
-6. **Kapsam dışı / bekleyen:**
+7. **Kapsam dışı / bekleyen:**
    - D (duvara yaslama): MuJoCo'da da kapsam dışıydı.
    - Faz 10 dil komutlu sahneler: Isaac'e taşınmadı.
    - FlatLab benchmark karşılaştırması: FlatLab'in sahne/baseline kodu yayımlanmadıkça yapılamaz; yayımlanıp yayımlanmadığına yeniden bakılmalı.
@@ -57,4 +63,4 @@ Ana bulgular:
 ## Açık kararlar (kullanıcıya)
 - I5'te düz olmayan nesneler havuzda bırakıldı, sonuç ayrı verildi. Bu kabul edilebilir mi?
 - Uçtan uca seçicinin Isaac sırası (push_rim önce) son sistem olarak kalsın mı, yoksa formülasyon sırası mı raporlansın? İkisi de notta.
-- 3 ve 4'ün yapılıp yapılmayacağı, yoksa doğrudan rapora mı geçileceği.
+- 3, 4 ve 5 not edildi, sonraya bırakıldı (kullanıcı kararı, 2026-12-21).

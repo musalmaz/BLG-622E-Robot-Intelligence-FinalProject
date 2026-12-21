@@ -27,6 +27,14 @@ PRIORITY = ["direct_pinch", "rim_lift", "push_rim", "axial_extract", "cloth_pinc
 # plates (no clearance under the rim for the lower finger), push_rim 42/50 (docs/isaac_beceriler_notlar.md)
 PRIORITY_ISAAC = ["direct_pinch", "push_rim", "rim_lift", "axial_extract", "cloth_pinch", "edge_slide"]
 ORDERS = {"formulation": PRIORITY, "isaac": PRIORITY_ISAAC}
+# learned edge-pinch skill L (isaac/skill_learn.py, docs/isaac_nonflat_notlar.md): runs on the rigid lying classes in place of the
+# hand-written edge skills. "learned": flat and plate classes -> L; "learned_flat": flat -> L, plate keeps the isaac order (push_rim)
+LEARNED_CLASSES = {"learned": ("flat", "plate"), "learned_flat": ("flat",)}
+for _k in LEARNED_CLASSES:
+    ORDERS[_k] = PRIORITY_ISAAC
+L_POLICY = "data/learn/l3.pt"
+L_ATTEMPTS = 2                  # a second attempt from the new state if the object is still lying on the table (as I5's re-grasp)
+_policy = None
 # pen_holder: share of the object's pixels inside the fixture's image bounding box (set from --classify-only, docs/isaac_e2e_notlar.md)
 FIX_IN_MIN = 0.3
 # plate vs flat: the outline (rim) height. Plates: lip 22-28 mm above the table; the flat objects of these scenes <= 12 mm. MuJoCo's dish
@@ -165,6 +173,39 @@ def select(app, order=PRIORITY):
     return None
 
 
+def _lying_on_table(env):
+    import skill_learn as SL
+    return abs(float(env.object_state().pos[2]) - env.cfg.table_z) < 0.03 and SL.tilt_deg(env) < 30
+
+
+def run_learned(env, rig, seed, on_step=None):
+    """L with the policy in L_POLICY, up to L_ATTEMPTS attempts; between attempts the gripper opens and returns to its start pose."""
+    import learn_policy as LP
+    import skill_c as C
+    import skill_learn as SL
+    global _policy
+    if _policy is None:
+        _policy = LP.Policy(L_POLICY)
+    rng = np.random.default_rng(seed + 5)
+    start = env.tcp()[0].copy()
+    tries = []
+    for k in range(L_ATTEMPTS):
+        r = SL.run_episode(env, rig, seed + 1000 * k, lambda o: _policy.push(o, rng), lambda o: _policy.pinch(o, rng),
+                           max_steps=env.steps + 2400, on_step=on_step)
+        tries.append(dict(result=r["result"], a_push=r.get("a_push"), a_pinch=r.get("a_pinch"), q=dict(_policy.last)))
+        _policy.last.clear()
+        if r["success"] or r["result"].startswith("safety") or k == L_ATTEMPTS - 1 or not _lying_on_table(env):
+            break
+        ctx = C.Ctx(env)
+        for _ in C.retreat(ctx):
+            pass
+        for _ in C.move(ctx, start, C.cur_R(ctx), -1.0, speed=0.5, tol=0.01, max_steps=200):
+            pass
+    r["retries"] = len(tries) - 1
+    r["log"] = tries
+    return r
+
+
 def run_e2e_episode(env, rig, seed, asset, cl_cond="rule", on_step=None, force=None, order="formulation", classify_only=False):
     """Scene is reset here. force: run this skill regardless of the selector (only-C baseline)."""
     env.reset(seed, asset) if asset is not None else env.reset(seed)
@@ -179,16 +220,20 @@ def run_e2e_episode(env, rig, seed, asset, cl_cond="rule", on_step=None, force=N
         row["applicable"] = {k: (not v) for k, v in app.items()}
         row["reasons"] = {k: v for k, v in app.items() if v}
         sk = force or select(app, ORDERS[order])
+        if not force and cls in LEARNED_CLASSES.get(order, ()):
+            sk = "edge_learned"
     except PerceptionError as e:
         row.update(applicable={}, reasons={"perception": str(e)})
-        sk = force
+        sk = "edge_learned" if not force and cls in LEARNED_CLASSES.get(order, ()) else force
     row["selected"] = sk
     if sk is None:
         ok = bool(env.success())
         row.update(success=ok, result="infeasible" if cls != "none" else "fail:perception", steps=env.steps)
         return {**env.obj_info, **row}
     try:
-        if sk == "edge_slide":
+        if sk == "edge_learned":
+            r = run_learned(env, rig, seed, on_step=on_step)
+        elif sk == "edge_slide":
             r = CL.run_episode(env, rig, CL.make_cl(cl_cond), seed, on_step=on_step, reset=False)
         else:
             r = S.run_skill_episode(env, rig, sk, seed, asset, recovery=True, on_step=on_step, reset=False)

@@ -1,0 +1,352 @@
+[learn] pool learn_train (62 objects) policy random eps 0.0 n 2000 done 0
+[learn] Pad/Pad1                      2.4 mm seed 1200000: FAIL fail:push_short            stage push push_ok False over [-12.2, 21.2, 21.3, 21.5, 30.8, 30.7, 31.3] src {'push': 'explore'} 17.7s
+[learn] Book/Book7                    2.4 mm seed 1200001: FAIL fail:push_short            stage push push_ok False over [-21.2, 10.7, 13.7, 14.3, 14.8, 14.8, 14.8] src {'push': 'explore'} 16.1s
+[learn] Keyboard/Keyboard2            6.0 mm seed 1200002: OK   success                    stage pinch push_ok True over [-33.1, -0.6, 14.6] src {'push': 'explore', 'pinch': 'explore'} 23.2s
+[learn] Plate/Plate2                  7.2 mm seed 1200003: FAIL safety:robot_table_force   stage push push_ok False over [-38.5, -3.9, 15.1, 24.0, 28.5, 8.4] src {'push': 'explore'} 9.9s
+[learn] pool learn_train (62 objects) policy random eps 0.0 n 2000 done 20
+[learn] Board/Board2                  8.2 mm seed 1200020: OK   success                    stage pinch push_ok True over [-21.8, 16.6] src {'push': 'explore', 'pinch': 'explore'} 27.8s
+[learn] Photo_Album/Photo_Album1      9.1 mm seed 1200021: FAIL fail:push_unreachable      stage push push_ok False over [-15.4] src {'push': 'explore'} 11.4s
+[learn] Pad/Pad4                      3.7 mm seed 1200022: FAIL fail:push_short            stage push push_ok False over [-15.2, -14.0, -14.9, -13.9, -14.8, -13.9, -14.8] src {'push': 'explore'} 24.2s
+[learn] Box/Box3                      6.3 mm seed 1200023: FAIL fail:dropped               stage pinch push_ok True over [-24.2, -5.5, 27.5] src {'push': 'explore', 'pinch': 'explore'} 13.6s
+[learn] Keyboard/Keyboard2            9.5 mm seed 1200024: FAIL fail:align_unreachable     stage pinch push_ok True over [-20.8, 15.6] src {'push': 'explore', 'pinch': 'explore'} 10.7s
+[learn] Magazine/Magazine2            9.6 mm seed 1200025: FAIL safety:robot_table_force   stage push push_ok False over [-39.9, -4.9, 12.6, 12.2] src {'push': 'explore'} 5.8s
+[learn] Keyboard/Keyboard2            6.4 mm seed 1200026: OK   success                    stage pinch push_ok True over [-18.0, 3.7, 15.5, 20.9, 26.3, 28.0, 29.9] src {'push': 'explore', 'pinch': 'explore'} 13.8s
+[learn] Keyboard/Keyboard2            4.9 mm seed 1200027: FAIL fail:lost                  stage push push_ok False over [-37.6, -12.7, 16.9, 26.7] src {'push': 'explore'} 6.0s
+[learn] Box/Box1                      6.1 mm seed 1200028: FAIL fail:align_unreachable     stage pinch push_ok True over [-9.4, 5.4, 6.3, 6.6] src {'push': 'explore', 'pinch': 'explore'} 12.0s
+[learn] Book/Book8                   10.1 mm seed 1200029: OK   success                    stage pinch push_ok True over [-16.6, 7.1, 15.2] src {'push': 'explore', 'pinch': 'explore'} 10.0s
+[learn] Box/Box3                      5.5 mm seed 1200030: FAIL fail:lost                  stage push push_ok False over [-34.5, 3.3, 13.8, -4.9, 12.6] src {'push': 'explore'} 7.6s
+[learn] Box/Box2                      4.1 mm seed 1200031: OK   success                    stage pinch push_ok True over [-26.1, 14.0, 28.4, 33.1, 38.2] src {'push': 'explore', 'pinch': 'explore'} 13.9s
+[learn] Pad/Pad3                      5.4 mm seed 1200032: FAIL fail:lost                  stage push push_ok False over [-19.3] src {'push': 'explore'} 2.1s
+[learn] Plate/Plate5                  4.1 mm seed 1200033: FAIL fail:miss                  stage pinch push_ok True over [-32.7, 23.2] src {'push': 'explore', 'pinch': 'explore'} 7.2s
+[learn] Book/Book6                    7.7 mm seed 1200034: OK   success                    stage pinch push_ok True over [-10.6, 11.4, 19.9, 25.7, 30.9, 33.2] src {'push': 'explore', 'pinch': 'explore'} 12.5s
+[learn] Chessboard/Chessboard3        2.0 mm seed 1200035: FAIL fail:miss                  stage pinch push_ok False over [-18.1, 9.7, 22.2, 38.7] src {'push': 'explore', 'pinch': 'explore'} 12.1s
+[learn] Disk/Disk2                   12.0 mm seed 1200036: FAIL fail:align_unreachable     stage pinch push_ok True over [-72.6, 12.9, 17.8] src {'push': 'explore', 'pinch': 'explore'} 12.6s
+[learn] Painting/Painting3            4.3 mm seed 1200037: FAIL fail:dropped               stage pinch push_ok True over [-12.0, 6.6, 7.4, 7.4, 7.6, 7.6, 7.6] src {'push': 'explore', 'pinch': 'explore'} 14.6s
+[learn] Chessboard/Chessboard3        3.9 mm seed 1200038: OK   success                    stage pinch push_ok True over [-15.3, 3.6, 3.6, 5.6, 5.6, 5.6, 5.6] src {'push': 'explore', 'pinch': 'explore'} 14.9s
+[learn] Book/Book8                    6.8 mm seed 1200039: OK   success                    stage pinch push_ok True over [-23.3, 7.4, 27.2, 32.1, 36.2] src {'push': 'explore', 'pinch': 'explore'} 12.1s
+[learn] Plate/Plate4                  2.4 mm seed 1200040: FAIL fail:lost                  stage push push_ok False over [-33.6, 2.5, 18.5, 29.2, 33.3] src {'push': 'explore'} 7.1s
+[learn] Keyboard/Keyboard6            4.8 mm seed 1200041: OK   success                    stage pinch push_ok True over [-14.3, -9.5, 14.6, 31.1, 38.0] src {'push': 'explore', 'pinch': 'explore'} 14.0s
+[learn] Board/Board5                  2.9 mm seed 1200042: OK   success                    stage pinch push_ok True over [-11.1, 9.9, 9.8, 9.8, 9.8, 9.8, 9.8] src {'push': 'explore', 'pinch': 'explore'} 16.2s
+[learn] Box/Box2                      4.0 mm seed 1200043: FAIL fail:dropped               stage pinch push_ok True over [-21.6, 30.8] src {'push': 'explore', 'pinch': 'explore'} 9.3s
+[learn] Box/Box3                      5.8 mm seed 1200044: OK   success                    stage pinch push_ok True over [-34.2, -18.4, -3.0, 12.3, 19.8, 25.5] src {'push': 'explore', 'pinch': 'explore'} 16.2s
+[learn] Keyboard/Keyboard1            3.0 mm seed 1200045: FAIL safety:robot_table_force   stage push push_ok False over [-38.4] src {'push': 'explore'} 2.4s
+[learn] Cutting_Board/Cutting_Board5  2.6 mm seed 1200046: OK   success                    stage pinch push_ok True over [-18.5, 11.7, 17.1, 17.1, 17.1, 17.1, 17.1] src {'push': 'explore', 'pinch': 'explore'} 13.9s
+[learn] Cutting_Board/Cutting_Board3  5.7 mm seed 1200047: OK   success                    stage pinch push_ok True over [-13.5, 17.2, 17.0, 17.2, 17.3, 19.5, 19.5] src {'push': 'explore', 'pinch': 'explore'} 16.6s
+[learn] Keyboard/Keyboard6            6.8 mm seed 1200048: OK   success                    stage pinch push_ok True over [-23.5, -8.2, 22.5, 32.1, 36.9] src {'push': 'explore', 'pinch': 'explore'} 15.6s
+[learn] Keyboard/Keyboard1           11.0 mm seed 1200049: FAIL fail:push_short            stage push push_ok False over [-12.9, -12.4, -5.5, -6.1, -5.4, -6.2, -5.4] src {'push': 'explore'} 9.2s
+[learn] Chessboard/Chessboard3        6.8 mm seed 1200050: OK   success                    stage pinch push_ok True over [-26.5, 3.9, 17.9, 35.7] src {'push': 'explore', 'pinch': 'explore'} 11.7s
+[learn] Book/Book7                    3.4 mm seed 1200051: FAIL fail:align_unreachable     stage pinch push_ok True over [-21.6, -2.7, 13.5, 20.7, 24.7, 27.0, 29.8] src {'push': 'explore', 'pinch': 'explore'} 15.5s
+[learn] Pad/Pad1                     10.8 mm seed 1200052: OK   success                    stage pinch push_ok True over [-20.2, 6.6, 18.3, 24.2, 35.5, 37.6] src {'push': 'explore', 'pinch': 'explore'} 15.1s
+[learn] Painting/Painting2            9.1 mm seed 1200053: FAIL fail:dropped               stage pinch push_ok True over [-18.1, 2.1, 5.4, 7.1, 7.3, 8.2, 8.2] src {'push': 'explore', 'pinch': 'explore'} 16.0s
+[learn] Photo_Album/Photo_Album1     10.0 mm seed 1200054: FAIL fail:push_unreachable      stage push push_ok False over [-39.9] src {'push': 'explore'} 3.8s
+[learn] Cutting_Board/Cutting_Board3  7.5 mm seed 1200055: OK   success                    stage pinch push_ok True over [-29.6, 3.4, 20.3, 34.9] src {'push': 'explore', 'pinch': 'explore'} 13.1s
+[learn] Magazine/Magazine2            6.6 mm seed 1200056: FAIL fail:dropped               stage pinch push_ok True over [-30.8, 8.1, 11.5, 11.5, 11.6, 11.5, 11.6] src {'push': 'explore', 'pinch': 'explore'} 14.2s
+[learn] Plate/Plate1                  5.4 mm seed 1200057: FAIL fail:dropped               stage pinch push_ok True over [-32.2, 11.3] src {'push': 'explore', 'pinch': 'explore'} 9.1s
+[learn] Magazine/Magazine5            7.7 mm seed 1200058: OK   success                    stage pinch push_ok True over [-13.2, 28.1] src {'push': 'explore', 'pinch': 'explore'} 8.8s
+[learn] Plate/Plate1                  8.0 mm seed 1200059: FAIL fail:miss                  stage pinch push_ok True over [-22.6, 5.0, 5.0, 5.1, 4.7, 4.8, 4.6] src {'push': 'explore', 'pinch': 'explore'} 13.3s
+[learn] Box/Box2                      7.1 mm seed 1200060: OK   success                    stage pinch push_ok True over [-17.8, 8.3, 21.3, 29.7, 33.5, 36.2] src {'push': 'explore', 'pinch': 'explore'} 12.8s
+[learn] Keyboard/Keyboard5            5.2 mm seed 1200061: OK   success                    stage pinch push_ok True over [-13.1, 27.9, 27.8, 27.9, 27.9, 27.9, 27.9] src {'push': 'explore', 'pinch': 'explore'} 16.6s
+[learn] Cutting_Board/Cutting_Board4 11.4 mm seed 1200062: OK   success                    stage pinch push_ok True over [-17.3, 14.1, 22.7] src {'push': 'explore', 'pinch': 'explore'} 10.0s
+[learn] Magazine/Magazine2            8.1 mm seed 1200063: FAIL fail:push_unreachable      stage push push_ok False over [-48.6, -7.6, 13.3, 2.3] src {'push': 'explore'} 8.3s
+[learn] Board/Board1                 11.1 mm seed 1200064: FAIL fail:dropped               stage pinch push_ok True over [-25.9, 20.6] src {'push': 'explore', 'pinch': 'explore'} 10.2s
+[learn] Laptop/Laptop1                3.6 mm seed 1200065: OK   success                    stage pinch push_ok True over [-22.6, 5.2, 20.6, 31.2, 36.6] src {'push': 'explore', 'pinch': 'explore'} 12.5s
+[learn] Cutting_Board/Cutting_Board3  2.5 mm seed 1200066: FAIL fail:lost                  stage push push_ok False over [-24.1] src {'push': 'explore'} 2.0s
+[learn] Cutting_Board/Cutting_Board5  8.3 mm seed 1200067: OK   success                    stage pinch push_ok True over [-19.2, 28.4, 29.5, 30.6, 31.4, 31.4, 31.4] src {'push': 'explore', 'pinch': 'explore'} 13.8s
+[learn] Mouse_Pad/Mouse_Pad2          4.5 mm seed 1200068: FAIL fail:dropped               stage pinch push_ok True over [-17.1, 2.1, 1.6, 10.6, 11.7, 11.2, 11.4] src {'push': 'explore', 'pinch': 'explore'} 16.5s
+[learn] Board/Board2                 10.8 mm seed 1200069: OK   success                    stage pinch push_ok True over [-27.8, 4.1, 5.0, 15.4, 7.4, 18.6, 25.7] src {'push': 'explore', 'pinch': 'explore'} 14.0s
+[learn] Keyboard/Keyboard4            9.8 mm seed 1200070: FAIL fail:lost                  stage push push_ok False over [-18.7, 0.1, 7.4, 11.4, 6.5, 9.5] src {'push': 'explore'} 9.3s
+[learn] Keyboard/Keyboard6           11.7 mm seed 1200071: FAIL fail:align_unreachable     stage pinch push_ok True over [-26.6, -14.1, 7.2, 14.2, 14.6] src {'push': 'explore', 'pinch': 'explore'} 14.4s
+[learn] Plate/Plate3                 10.3 mm seed 1200072: OK   success                    stage pinch push_ok True over [-29.3, 2.7, 18.4, 25.7, 28.2, 30.2] src {'push': 'explore', 'pinch': 'explore'} 12.4s
+[learn] Cutting_Board/Cutting_Board1  7.9 mm seed 1200073: OK   success                    stage pinch push_ok True over [-21.8, 15.7] src {'push': 'explore', 'pinch': 'explore'} 8.5s
+[learn] Disk/Disk6                    2.2 mm seed 1200074: FAIL fail:lost                  stage push push_ok False over [-36.0, -5.3, 15.4, 27.7] src {'push': 'explore'} 5.7s
+[learn] Keyboard/Keyboard4            8.3 mm seed 1200075: FAIL fail:dropped               stage pinch push_ok True over [-9.4, 17.0, 16.7, 17.6, 17.6, 18.7] src {'push': 'explore', 'pinch': 'explore'} 14.8s
+[learn] Cutting_Board/Cutting_Board2  5.8 mm seed 1200076: FAIL fail:miss                  stage pinch push_ok True over [-22.1, -2.5, -2.7, 2.8, 2.5, 4.3, 5.8] src {'push': 'explore', 'pinch': 'explore'} 14.3s
+[learn] Board/Board3                  9.3 mm seed 1200077: OK   success                    stage pinch push_ok True over [-8.7, 14.7, 28.3, 33.9, 37.1] src {'push': 'explore', 'pinch': 'explore'} 11.4s
+[learn] Painting/Painting2            6.9 mm seed 1200078: FAIL fail:dropped               stage pinch push_ok True over [-26.5, 12.0, 15.0, 16.1, 17.4, 18.0, 18.4] src {'push': 'explore', 'pinch': 'explore'} 16.4s
+[learn] Mouse_Pad/Mouse_Pad3          5.1 mm seed 1200079: OK   success                    stage pinch push_ok True over [-20.8, 24.5] src {'push': 'explore', 'pinch': 'explore'} 9.7s
+[learn] Laptop/Laptop1               11.6 mm seed 1200080: OK   success                    stage pinch push_ok True over [-12.9, 12.9, 14.7] src {'push': 'explore', 'pinch': 'explore'} 10.1s
+[learn] Chessboard/Chessboard1        5.2 mm seed 1200081: FAIL fail:lost                  stage push push_ok False over [-28.7, 3.5, 25.7] src {'push': 'explore'} 4.3s
+[learn] Book/Book8                    4.8 mm seed 1200082: FAIL fail:dropped               stage pinch push_ok True over [-17.5, 10.9, 10.9, 11.0, 11.1, 11.0, 11.0] src {'push': 'explore', 'pinch': 'explore'} 14.3s
+[learn] Board/Board3                  3.2 mm seed 1200083: FAIL fail:dropped               stage pinch push_ok True over [-29.5, -3.7, 11.5, 11.5, 11.5, 11.5, 11.5] src {'push': 'explore', 'pinch': 'explore'} 16.6s
+[learn] Photo_Album/Photo_Album2      2.5 mm seed 1200084: OK   success                    stage pinch push_ok True over [-23.2, 9.2, 20.8, 27.0, 32.6, 35.4] src {'push': 'explore', 'pinch': 'explore'} 13.5s
+[learn] Mouse_Pad/Mouse_Pad2         11.9 mm seed 1200085: FAIL fail:dropped               stage pinch push_ok True over [-21.2, -35.7, -13.7, 1.5, 16.0, 22.7, 25.9] src {'push': 'explore', 'pinch': 'explore'} 16.2s
+[learn] Painting/Painting2            7.4 mm seed 1200086: OK   success                    stage pinch push_ok True over [-16.9, 15.4] src {'push': 'explore', 'pinch': 'explore'} 8.8s
+[learn] Pad/Pad2                      2.6 mm seed 1200087: FAIL fail:dropped               stage pinch push_ok True over [-27.0, 8.2, 10.6, 10.9, 11.1, 11.3, 11.3] src {'push': 'explore', 'pinch': 'explore'} 14.6s
+[learn] Mouse_Pad/Mouse_Pad2          8.1 mm seed 1200088: OK   success                    stage pinch push_ok True over [-32.0, 1.2, 16.7, 21.0, 21.7] src {'push': 'explore', 'pinch': 'explore'} 12.2s
+[learn] Cutting_Board/Cutting_Board5  6.9 mm seed 1200089: FAIL fail:lost                  stage push push_ok False over [-31.2, 2.5, 18.4] src {'push': 'explore'} 4.5s
+[learn] Book/Book6                    3.7 mm seed 1200090: OK   success                    stage pinch push_ok True over [-17.9, 7.0, 19.3, 26.2, 28.8] src {'push': 'explore', 'pinch': 'explore'} 13.7s
+[learn] Disk/Disk1                    6.0 mm seed 1200091: OK   success                    stage pinch push_ok True over [-29.9, -5.7, 8.0, 16.6, 18.9, 20.9] src {'push': 'explore', 'pinch': 'explore'} 14.6s
+[learn] Cutting_Board/Cutting_Board2 11.9 mm seed 1200092: FAIL fail:align_unreachable     stage pinch push_ok True over [-22.9, 21.7] src {'push': 'explore', 'pinch': 'explore'} 10.4s
+[learn] Keyboard/Keyboard5           11.0 mm seed 1200093: FAIL fail:lost                  stage push push_ok False over [-38.2, -16.9, 9.9, 21.4, 31.2] src {'push': 'explore'} 8.6s
+[learn] Disk/Disk1                    9.9 mm seed 1200094: FAIL fail:dropped               stage pinch push_ok True over [-12.5, 16.8] src {'push': 'explore', 'pinch': 'explore'} 11.3s
+[learn] Chessboard/Chessboard1        5.4 mm seed 1200095: OK   success                    stage pinch push_ok True over [-12.4, 17.3, 20.8, 23.0, 23.0, 23.0, 23.0] src {'push': 'explore', 'pinch': 'explore'} 15.9s
+[learn] Book/Book3                    9.9 mm seed 1200096: FAIL fail:push_unreachable      stage push push_ok False over [-8.9] src {'push': 'explore'} 3.6s
+[learn] Box/Box7                      3.8 mm seed 1200097: OK   success                    stage pinch push_ok True over [-24.9, -2.1, 9.7, 13.8, 17.4] src {'push': 'explore', 'pinch': 'explore'} 11.7s
+[learn] Book/Book4                    8.6 mm seed 1200098: OK   success                    stage pinch push_ok True over [-8.3, 25.3, 32.1, 34.3] src {'push': 'explore', 'pinch': 'explore'} 10.3s
+[learn] Pad/Pad3                      8.7 mm seed 1200099: OK   success                    stage pinch push_ok True over [-25.6, 15.8, 16.9, 17.8, 19.3, 19.6, 19.6] src {'push': 'explore', 'pinch': 'explore'} 13.9s
+[learn] Box/Box5                     10.6 mm seed 1200100: OK   success                    stage pinch push_ok True over [-20.1, -0.7, 6.9, 10.0, 11.8, 13.9, 32.6] src {'push': 'explore', 'pinch': 'explore'} 17.1s
+[learn] Photo_Album/Photo_Album3      3.0 mm seed 1200101: OK   success                    stage pinch push_ok True over [-22.3, 35.0] src {'push': 'explore', 'pinch': 'explore'} 9.6s
+[learn] Plate/Plate4                  5.4 mm seed 1200102: FAIL fail:align_unreachable     stage pinch push_ok False over [-24.5, 5.4, 19.9, 28.5, 33.3, 35.2, 13.1] src {'push': 'explore', 'pinch': 'explore'} 16.2s
+[learn] Plate/Plate3                 11.5 mm seed 1200103: OK   success                    stage pinch push_ok True over [-27.5, 18.7, 23.1, 23.2, 23.2, 24.1, 24.3] src {'push': 'explore', 'pinch': 'explore'} 13.2s
+[learn] Box/Box3                      2.3 mm seed 1200104: FAIL safety:robot_table_force   stage push push_ok False over [-12.4] src {'push': 'explore'} 1.9s
+[learn] Plate/Plate2                  2.2 mm seed 1200105: FAIL fail:lost                  stage push push_ok False over [-24.1] src {'push': 'explore'} 2.2s
+[learn] Chessboard/Chessboard1        2.5 mm seed 1200106: FAIL fail:lost                  stage push push_ok False over [-24.0] src {'push': 'explore'} 2.5s
+[learn] Plate/Plate3                  8.0 mm seed 1200107: FAIL fail:dropped               stage pinch push_ok True over [-28.6, 18.8] src {'push': 'explore', 'pinch': 'explore'} 9.2s
+[learn] Box/Box3                      5.4 mm seed 1200108: OK   success                    stage pinch push_ok True over [-12.5, 1.8, 8.9, 11.6, 15.7] src {'push': 'explore', 'pinch': 'explore'} 11.9s
+[learn] Board/Board1                  5.0 mm seed 1200109: FAIL safety:robot_table_force   stage push push_ok False over [-23.5, 4.8, 12.8] src {'push': 'explore'} 4.6s
+[learn] Mouse_Pad/Mouse_Pad1          7.8 mm seed 1200110: OK   success                    stage pinch push_ok True over [-27.1, 2.8, 19.8] src {'push': 'explore', 'pinch': 'explore'} 9.7s
+[learn] Cutting_Board/Cutting_Board5  6.5 mm seed 1200111: FAIL fail:lost                  stage push push_ok False over [-22.0, 2.0, 17.2, 26.8] src {'push': 'explore'} 5.5s
+[learn] Pad/Pad3                      6.7 mm seed 1200112: OK   success                    stage pinch push_ok True over [-36.8, -23.1, 8.1, 20.7, 29.1, 33.2, 36.2] src {'push': 'explore', 'pinch': 'explore'} 14.4s
+[learn] Board/Board2                 11.8 mm seed 1200113: FAIL fail:push_short            stage push push_ok False over [-25.2, -38.6, -18.8, 2.1, -3.7, 4.8, 0.9] src {'push': 'explore'} 8.8s
+[learn] Chessboard/Chessboard3        4.6 mm seed 1200114: OK   success                    stage pinch push_ok True over [-18.8, 4.2, 13.2, 17.1, 20.2, 24.2, 27.3] src {'push': 'explore', 'pinch': 'explore'} 17.2s
+[learn] Disk/Disk1                    9.1 mm seed 1200115: FAIL fail:dropped               stage pinch push_ok True over [-24.1, 13.5, 15.8] src {'push': 'explore', 'pinch': 'explore'} 10.2s
+[learn] Box/Box5                      9.6 mm seed 1200116: OK   success                    stage pinch push_ok True over [-17.7, 1.9, 22.1, 31.1, 35.8] src {'push': 'explore', 'pinch': 'explore'} 11.4s
+[learn] Book/Book6                    2.8 mm seed 1200117: FAIL fail:miss                  stage pinch push_ok True over [-20.3, 5.4, 7.6, 7.6, 7.6, 7.6, 7.6] src {'push': 'explore', 'pinch': 'explore'} 12.5s
+[learn] Painting/Painting2            4.2 mm seed 1200118: OK   success                    stage pinch push_ok True over [-16.2, -4.4, 0.2, 4.4, 8.3, -17.6, 18.0] src {'push': 'explore', 'pinch': 'explore'} 14.4s
+[learn] Chessboard/Chessboard1       10.1 mm seed 1200119: FAIL fail:dropped               stage pinch push_ok True over [-28.4, 5.4, 12.5, 15.6, 15.5, 16.5] src {'push': 'explore', 'pinch': 'explore'} 16.0s
+[learn] Plate/Plate3                 11.5 mm seed 1200120: OK   success                    stage pinch push_ok True over [-34.7, 1.2, 22.1, 30.0, 34.6] src {'push': 'explore', 'pinch': 'explore'} 11.3s
+[learn] Cutting_Board/Cutting_Board1  3.2 mm seed 1200121: OK   success                    stage pinch push_ok True over [-12.2, 31.2] src {'push': 'explore', 'pinch': 'explore'} 8.7s
+[learn] Pad/Pad4                     11.4 mm seed 1200122: FAIL fail:dropped               stage pinch push_ok True over [-12.7, 5.1, 6.1, 6.2, 6.3, 6.3, 6.3] src {'push': 'explore', 'pinch': 'explore'} 14.9s
+[learn] Box/Box6                      8.2 mm seed 1200123: OK   success                    stage pinch push_ok True over [-13.3, 7.5, 15.2, 21.9, 25.8, 30.3, 33.6] src {'push': 'explore', 'pinch': 'explore'} 13.4s
+[learn] Cutting_Board/Cutting_Board3  4.4 mm seed 1200124: OK   success                    stage pinch push_ok True over [-40.5, -65.0, 15.0, 10.8, 20.8, 27.6] src {'push': 'explore', 'pinch': 'explore'} 14.4s
+[learn] Keyboard/Keyboard5            2.1 mm seed 1200125: FAIL safety:robot_table_force   stage push push_ok False over [-42.3] src {'push': 'explore'} 2.2s
+[learn] Magazine/Magazine3           10.1 mm seed 1200126: FAIL fail:dropped               stage pinch push_ok True over [-9.4, 6.4, 7.5] src {'push': 'explore', 'pinch': 'explore'} 10.1s
+[learn] Plate/Plate3                  9.5 mm seed 1200127: FAIL fail:push_short            stage push push_ok False over [-36.1, -35.0, -35.0, -36.1, -37.2, -35.0, -35.0] src {'push': 'explore'} 9.4s
+[learn] Pad/Pad3                      5.3 mm seed 1200128: OK   success                    stage pinch push_ok True over [-34.1, -5.5, 18.3, 22.9, 24.5] src {'push': 'explore', 'pinch': 'explore'} 11.5s
+[learn] Painting/Painting2           10.4 mm seed 1200129: OK   success                    stage pinch push_ok True over [-15.1, 7.7, 14.0, 18.2, 19.7] src {'push': 'explore', 'pinch': 'explore'} 12.8s
+[learn] Cutting_Board/Cutting_Board3  7.9 mm seed 1200130: FAIL fail:dropped               stage pinch push_ok True over [-28.6, -2.0, 8.5, 9.1, 10.7] src {'push': 'explore', 'pinch': 'explore'} 14.0s
+[learn] Pad/Pad4                      3.1 mm seed 1200131: FAIL safety:robot_table_force   stage push push_ok False over [-29.3, 5.4, 22.1, 32.1, 29.6] src {'push': 'explore'} 7.3s
+[learn] Cutting_Board/Cutting_Board3  5.3 mm seed 1200132: FAIL fail:lost                  stage push push_ok False over [-32.3] src {'push': 'explore'} 2.0s
+[learn] Chessboard/Chessboard3       10.7 mm seed 1200133: OK   success                    stage pinch push_ok True over [-17.2, 3.2, 3.8, -2.4, -2.8, 16.0, 31.4] src {'push': 'explore', 'pinch': 'explore'} 15.6s
+[learn] Box/Box1                      2.9 mm seed 1200134: OK   success                    stage pinch push_ok True over [-27.9, 4.1, 18.1, 28.3, -11.3, 8.0, 21.1] src {'push': 'explore', 'pinch': 'explore'} 15.2s
+[learn] Photo_Album/Photo_Album1     11.7 mm seed 1200135: FAIL fail:lost                  stage push push_ok False over [-14.9, 2.3, 2.9, 14.7] src {'push': 'explore'} 6.1s
+[learn] Plate/Plate2                 10.3 mm seed 1200136: FAIL fail:miss                  stage pinch push_ok True over [-25.4, 21.7] src {'push': 'explore', 'pinch': 'explore'} 7.6s
+[learn] Board/Board3                  7.0 mm seed 1200137: FAIL fail:dropped               stage pinch push_ok True over [-19.3, 14.4] src {'push': 'explore', 'pinch': 'explore'} 11.1s
+[learn] Cutting_Board/Cutting_Board3  9.5 mm seed 1200138: OK   success                    stage pinch push_ok True over [-25.5, 6.0, 23.7, 33.0, 39.6] src {'push': 'explore', 'pinch': 'explore'} 12.0s
+[learn] Disk/Disk6                   10.3 mm seed 1200139: FAIL safety:robot_table_force   stage push push_ok False over [-34.5, -1.8, 20.9, 30.1, 17.7] src {'push': 'explore'} 6.8s
+[learn] Keyboard/Keyboard5            9.2 mm seed 1200140: FAIL fail:dropped               stage pinch push_ok True over [-25.7, 1.5, 8.2, 7.8, 7.3, 7.9, 8.1] src {'push': 'explore', 'pinch': 'explore'} 16.5s
+[learn] Board/Board1                  9.9 mm seed 1200141: OK   success                    stage pinch push_ok True over [-29.0, -9.7, 5.3, 15.0, 21.2, 25.9, 28.2] src {'push': 'explore', 'pinch': 'explore'} 14.0s
+[learn] Plate/Plate2                  2.1 mm seed 1200142: OK   success                    stage pinch push_ok True over [-25.2, 5.2, 19.6, 23.1, 22.2, 19.7, 24.1] src {'push': 'explore', 'pinch': 'explore'} 14.8s
+[learn] Plate/Plate2                 11.9 mm seed 1200143: FAIL fail:dropped               stage pinch push_ok True over [-29.5, 8.5, 9.5] src {'push': 'explore', 'pinch': 'explore'} 10.4s
+[learn] Book/Book4                    5.4 mm seed 1200144: OK   success                    stage pinch push_ok True over [-18.8, 12.7, 18.3] src {'push': 'explore', 'pinch': 'explore'} 10.0s
+[learn] Box/Box6                      6.8 mm seed 1200145: FAIL safety:robot_table_force   stage push push_ok False over [-30.1] src {'push': 'explore'} 2.0s
+[learn] Magazine/Magazine5            6.7 mm seed 1200146: OK   success                    stage pinch push_ok True over [-11.4, 14.3, 15.4, 15.4, 15.4, 15.4, 15.4] src {'push': 'explore', 'pinch': 'explore'} 15.0s
+[learn] Disk/Disk6                    9.4 mm seed 1200147: FAIL fail:push_unreachable      stage push push_ok False over [-35.3] src {'push': 'explore'} 3.9s
+[learn] Keyboard/Keyboard1            7.3 mm seed 1200148: FAIL fail:dropped               stage pinch push_ok True over [-10.1, 16.9, 18.2, 18.4, 18.5, 18.5, 18.5] src {'push': 'explore', 'pinch': 'explore'} 18.0s
+[learn] Book/Book4                    4.4 mm seed 1200149: FAIL fail:align_unreachable     stage pinch push_ok True over [-30.8, -9.7, 0.2, 4.3, 7.5, 8.6] src {'push': 'explore', 'pinch': 'explore'} 14.0s
+[learn] Chessboard/Chessboard3        2.6 mm seed 1200150: OK   success                    stage pinch push_ok True over [-14.2, 29.7] src {'push': 'explore', 'pinch': 'explore'} 11.0s
+[learn] Book/Book4                   10.7 mm seed 1200151: OK   success                    stage pinch push_ok True over [-25.8, -6.5, 16.2, 29.7, 37.8] src {'push': 'explore', 'pinch': 'explore'} 11.5s
+[learn] Painting/Painting3            5.9 mm seed 1200152: OK   success                    stage pinch push_ok True over [-27.0, 25.7] src {'push': 'explore', 'pinch': 'explore'} 10.6s
+[learn] Cutting_Board/Cutting_Board4  8.0 mm seed 1200153: FAIL fail:lost                  stage push push_ok False over [-39.4, 24.0] src {'push': 'explore'} 3.4s
+[learn] Book/Book6                    9.0 mm seed 1200154: OK   success                    stage pinch push_ok True over [-23.5, 17.0, 26.9, 36.4] src {'push': 'explore', 'pinch': 'explore'} 12.9s
+[learn] Cutting_Board/Cutting_Board2  6.6 mm seed 1200155: OK   success                    stage pinch push_ok True over [-26.4, -0.9, 12.9, 20.5, 23.6, 39.3] src {'push': 'explore', 'pinch': 'explore'} 12.5s
+[learn] Plate/Plate5                  7.2 mm seed 1200156: OK   success                    stage pinch push_ok True over [-23.5, 15.9, 16.3, 15.5, 15.9, 16.0, 15.8] src {'push': 'explore', 'pinch': 'explore'} 14.1s
+[learn] Plate/Plate1                  5.5 mm seed 1200157: FAIL fail:miss                  stage pinch push_ok True over [-24.1, 9.5, 9.7, 9.7, 9.7, 9.6, 9.8] src {'push': 'explore', 'pinch': 'explore'} 14.2s
+[learn] Box/Box7                      5.6 mm seed 1200158: OK   success                    stage pinch push_ok True over [-13.2, 21.3, 28.5, 30.5, 30.5, 30.5, 30.5] src {'push': 'explore', 'pinch': 'explore'} 13.9s
+[learn] Photo_Album/Photo_Album1      8.8 mm seed 1200159: OK   success                    stage pinch push_ok True over [-18.3, 16.6, 17.7] src {'push': 'explore', 'pinch': 'explore'} 10.2s
+[learn] Book/Book2                    2.0 mm seed 1200160: OK   success                    stage pinch push_ok True over [-29.9, 0.5, 16.3, 24.4, 29.0, 32.4] src {'push': 'explore', 'pinch': 'explore'} 13.4s
+[learn] Chessboard/Chessboard2        4.9 mm seed 1200161: FAIL fail:align_unreachable     stage pinch push_ok True over [-13.2, 18.6, 24.6, 28.5, 28.5, 28.5, 28.5] src {'push': 'explore', 'pinch': 'explore'} 15.7s
+[learn] Disk/Disk6                    9.2 mm seed 1200162: OK   success                    stage pinch push_ok True over [-42.4, 20.1] src {'push': 'explore', 'pinch': 'explore'} 10.3s
+[learn] Cutting_Board/Cutting_Board5  4.1 mm seed 1200163: FAIL fail:lost                  stage push push_ok False over [-26.4, -9.5] src {'push': 'explore'} 3.9s
+[learn] Painting/Painting1            2.1 mm seed 1200164: FAIL fail:align_unreachable     stage pinch push_ok True over [-15.5, 13.0, 16.7] src {'push': 'explore', 'pinch': 'explore'} 11.2s
+[learn] Box/Box4                      3.7 mm seed 1200165: FAIL fail:push_short            stage push push_ok False over [-27.5, -27.5, -27.5, -27.4, -27.4, -27.4, -27.4] src {'push': 'explore'} 8.8s
+[learn] Chessboard/Chessboard1       10.8 mm seed 1200166: FAIL safety:robot_table_force   stage pinch push_ok True over [-17.0, 34.9] src {'push': 'explore', 'pinch': 'explore'} 7.7s
+[learn] Magazine/Magazine5            3.2 mm seed 1200167: OK   success                    stage pinch push_ok True over [-18.2, 14.3, 14.9, 29.7] src {'push': 'explore', 'pinch': 'explore'} 14.1s
+[learn] Magazine/Magazine4           11.9 mm seed 1200168: FAIL fail:dropped               stage pinch push_ok True over [-20.9, 9.4] src {'push': 'explore', 'pinch': 'explore'} 11.1s
+[learn] Pad/Pad1                      3.4 mm seed 1200169: OK   success                    stage pinch push_ok True over [-15.3, 25.3] src {'push': 'explore', 'pinch': 'explore'} 8.7s
+[learn] Board/Board3                  3.8 mm seed 1200170: OK   success                    stage pinch push_ok True over [-22.0, 5.6, 19.1, 28.9, 33.4, 35.9, 38.2] src {'push': 'explore', 'pinch': 'explore'} 15.9s
+[learn] Photo_Album/Photo_Album3      4.2 mm seed 1200171: OK   success                    stage pinch push_ok True over [-16.9, 23.8, 26.1, 26.3, 26.3, 26.4, 26.5] src {'push': 'explore', 'pinch': 'explore'} 14.0s
+[learn] Board/Board1                  7.3 mm seed 1200172: OK   success                    stage pinch push_ok True over [-31.3, 19.8] src {'push': 'explore', 'pinch': 'explore'} 8.8s
+[learn] Magazine/Magazine4            7.7 mm seed 1200173: OK   success                    stage pinch push_ok True over [-8.5, 14.5, 24.3, 31.9, 36.0] src {'push': 'explore', 'pinch': 'explore'} 11.5s
+[learn] Board/Board4                  7.4 mm seed 1200174: OK   success                    stage pinch push_ok True over [-17.2, 10.8, 26.9, 34.1, 38.0] src {'push': 'explore', 'pinch': 'explore'} 13.8s
+[learn] Magazine/Magazine3           10.1 mm seed 1200175: OK   success                    stage pinch push_ok True over [-18.2, -5.9, 3.8, 13.2, 22.9, 27.5, 30.2] src {'push': 'explore', 'pinch': 'explore'} 15.0s
+[learn] Cutting_Board/Cutting_Board1  9.3 mm seed 1200176: FAIL fail:lost                  stage push push_ok False over [-31.3, 3.5, 23.1, 22.9] src {'push': 'explore'} 5.6s
+[learn] Keyboard/Keyboard5            6.9 mm seed 1200177: FAIL fail:dropped               stage pinch push_ok True over [-14.6, -2.5, 10.7, 10.0, 10.4, 10.8, 10.4] src {'push': 'explore', 'pinch': 'explore'} 18.9s
+[learn] Board/Board5                  4.1 mm seed 1200178: OK   success                    stage pinch push_ok True over [-20.8, 13.6, 15.7, 19.1, 18.7, 20.7, 24.3] src {'push': 'explore', 'pinch': 'explore'} 14.9s
+[learn] Disk/Disk5                    5.2 mm seed 1200179: OK   success                    stage pinch push_ok True over [-40.6, 15.1, 16.5] src {'push': 'explore', 'pinch': 'explore'} 9.8s
+[learn] Keyboard/Keyboard1            5.9 mm seed 1200180: OK   success                    stage pinch push_ok True over [-9.4, 4.6, 15.5, 23.9, 26.1, 33.6, 31.4] src {'push': 'explore', 'pinch': 'explore'} 23.2s
+[learn] Box/Box2                      7.1 mm seed 1200181: FAIL safety:robot_table_force   stage pinch push_ok True over [-19.8, 21.2, 32.7] src {'push': 'explore', 'pinch': 'explore'} 11.6s
+[learn] Board/Board3                  5.0 mm seed 1200182: OK   success                    stage pinch push_ok True over [-22.6, 7.9, 21.8, 29.9, 33.7] src {'push': 'explore', 'pinch': 'explore'} 11.7s
+[learn] Chessboard/Chessboard2       10.7 mm seed 1200183: FAIL fail:push_short            stage push push_ok False over [-26.1, -49.4, -48.9, -32.4, -11.0, -48.3, -27.7] src {'push': 'explore'} 12.1s
+[learn] Pad/Pad4                      8.0 mm seed 1200184: OK   success                    stage pinch push_ok True over [-30.3, 10.8, 10.7, 10.7, 10.7, 10.6, 10.6] src {'push': 'explore', 'pinch': 'explore'} 15.7s
+[learn] Painting/Painting1            4.1 mm seed 1200185: OK   success                    stage pinch push_ok True over [-15.2, 16.2, 17.5, 17.5, 17.5, 17.5, 17.5] src {'push': 'explore', 'pinch': 'explore'} 13.7s
+[learn] Board/Board1                  6.7 mm seed 1200186: OK   success                    stage pinch push_ok True over [-25.9, 22.5, 21.4, 21.3, 21.5, 21.7, 21.7] src {'push': 'explore', 'pinch': 'explore'} 14.4s
+[learn] Box/Box4                     11.3 mm seed 1200187: FAIL fail:miss                  stage pinch push_ok True over [-15.0, 12.3, 12.4, 12.3, 12.4, 12.3, 12.3] src {'push': 'explore', 'pinch': 'explore'} 13.1s
+[learn] Board/Board3                  9.7 mm seed 1200188: OK   success                    stage pinch push_ok True over [-10.0, 8.5, 18.2, 27.8, 32.7, 36.9] src {'push': 'explore', 'pinch': 'explore'} 13.3s
+[learn] Box/Box2                      9.0 mm seed 1200189: FAIL fail:dropped               stage pinch push_ok True over [-31.4, -8.9, 10.1, 4.9, 16.5, 22.5, 15.6] src {'push': 'explore', 'pinch': 'explore'} 15.9s
+[learn] Cutting_Board/Cutting_Board5  5.8 mm seed 1200190: FAIL fail:align_unreachable     stage pinch push_ok True over [-18.0, 8.8, 23.9, 32.6, 36.4] src {'push': 'explore', 'pinch': 'explore'} 13.3s
+[learn] Cutting_Board/Cutting_Board2  8.1 mm seed 1200191: OK   success                    stage pinch push_ok True over [-30.8, -7.1, 10.8, 17.3, 24.3, 29.7, 33.5] src {'push': 'explore', 'pinch': 'explore'} 16.3s
+[learn] Disk/Disk1                    2.1 mm seed 1200192: FAIL fail:dropped               stage pinch push_ok True over [-7.9, 12.9, 27.6, -0.5, 16.9, 25.3, 11.0] src {'push': 'explore', 'pinch': 'explore'} 16.5s
+[learn] Magazine/Magazine5            3.7 mm seed 1200193: OK   success                    stage pinch push_ok True over [-22.4, -1.6, 7.6, 15.1, 21.4, 25.0, 27.4] src {'push': 'explore', 'pinch': 'explore'} 14.4s
+[learn] Pad/Pad2                      8.8 mm seed 1200194: FAIL safety:robot_table_force   stage pinch push_ok True over [-19.6, 7.3, 20.0, 27.4, 31.0, 34.5, 40.8] src {'push': 'explore', 'pinch': 'explore'} 15.2s
+[learn] Disk/Disk4                    9.8 mm seed 1200195: FAIL fail:lost                  stage push push_ok False over [-28.8, 0.3, 12.5, 25.4] src {'push': 'explore'} 5.3s
+[learn] Disk/Disk5                   11.7 mm seed 1200196: OK   success                    stage pinch push_ok True over [-10.8, 22.7, 19.6, 30.6, 30.1, 31.3, 28.6] src {'push': 'explore', 'pinch': 'explore'} 17.0s
+[learn] Board/Board4                  4.5 mm seed 1200197: OK   success                    stage pinch push_ok True over [-14.6, 0.4, 9.2, 13.7, 16.2, 17.6, 18.8] src {'push': 'explore', 'pinch': 'explore'} 13.9s
+[learn] Disk/Disk5                    8.0 mm seed 1200198: OK   success                    stage pinch push_ok True over [-59.0, 25.7] src {'push': 'explore', 'pinch': 'explore'} 9.1s
+[learn] Box/Box7                      6.0 mm seed 1200199: OK   success                    stage pinch push_ok True over [-25.5, 36.5] src {'push': 'explore', 'pinch': 'explore'} 9.0s
+[learn] Box/Box5                      2.4 mm seed 1200200: FAIL safety:robot_table_force   stage pinch push_ok True over [-21.8, 22.4, 22.4, 23.0, 25.0, 25.0, 25.0] src {'push': 'explore', 'pinch': 'explore'} 13.1s
+[learn] Magazine/Magazine5            6.7 mm seed 1200201: OK   success                    stage pinch push_ok True over [-13.8, 32.1] src {'push': 'explore', 'pinch': 'explore'} 10.7s
+[learn] Book/Book1                   10.7 mm seed 1200202: OK   success                    stage pinch push_ok True over [-14.6, 1.8, 11.2, 15.6] src {'push': 'explore', 'pinch': 'explore'} 10.3s
+[learn] Keyboard/Keyboard6            2.5 mm seed 1200203: FAIL fail:lost                  stage push push_ok False over [-34.0, -8.2, 3.5] src {'push': 'explore'} 6.0s
+[learn] Book/Book6                    4.9 mm seed 1200204: OK   success                    stage pinch push_ok True over [-17.1, 20.8, 22.4, 22.6, 22.6, 22.6, 22.6] src {'push': 'explore', 'pinch': 'explore'} 15.5s
+[learn] Mouse_Pad/Mouse_Pad3          4.9 mm seed 1200205: FAIL fail:push_short            stage push push_ok False over [-33.9, -31.5, -31.5, -31.5, -31.5, -31.5, -31.5] src {'push': 'explore'} 10.9s
+[learn] Disk/Disk2                   10.0 mm seed 1200206: FAIL fail:align_unreachable     stage pinch push_ok True over [-47.3, -14.5, 9.3, 18.1] src {'push': 'explore', 'pinch': 'explore'} 12.3s
+[learn] Chessboard/Chessboard1        7.1 mm seed 1200207: OK   success                    stage pinch push_ok True over [-20.9, 10.1, 17.1, 17.6, 18.7, 18.9, 18.9] src {'push': 'explore', 'pinch': 'explore'} 13.6s
+[learn] Pad/Pad4                     11.0 mm seed 1200208: OK   success                    stage pinch push_ok True over [-19.6, -9.2, 1.0, 10.2, 18.5, 22.7, 26.7] src {'push': 'explore', 'pinch': 'explore'} 15.1s
+[learn] Disk/Disk4                   10.1 mm seed 1200209: FAIL fail:lost                  stage push push_ok False over [-39.5, -1.5, 15.3, 21.1] src {'push': 'explore'} 5.2s
+[learn] Photo_Album/Photo_Album2      9.5 mm seed 1200210: FAIL fail:dropped               stage pinch push_ok True over [-18.7, -2.6, -2.1, -2.8, 13.9, 13.2, 12.7] src {'push': 'explore', 'pinch': 'explore'} 16.9s
+[learn] Mouse_Pad/Mouse_Pad2          6.1 mm seed 1200211: FAIL fail:push_short            stage push push_ok False over [-10.0, -4.4, -4.3, -4.3, -3.0, -3.1, -3.1] src {'push': 'explore'} 8.3s
+[learn] Book/Book7                    8.0 mm seed 1200212: OK   success                    stage pinch push_ok True over [-8.2, 18.5, 19.2] src {'push': 'explore', 'pinch': 'explore'} 9.8s
+[learn] Book/Book7                    9.8 mm seed 1200213: OK   success                    stage pinch push_ok True over [-17.9, 6.4, 19.7, 29.2, 33.0, 36.1] src {'push': 'explore', 'pinch': 'explore'} 13.0s
+[learn] Magazine/Magazine4           11.4 mm seed 1200214: FAIL fail:dropped               stage pinch push_ok True over [-16.8, -1.2, 6.1, 8.9, 15.2, 24.2, 30.1] src {'push': 'explore', 'pinch': 'explore'} 16.5s
+[learn] Photo_Album/Photo_Album1      5.3 mm seed 1200215: OK   success                    stage pinch push_ok True over [-18.5, 2.9, 20.6, 27.9] src {'push': 'explore', 'pinch': 'explore'} 10.8s
+[learn] Pad/Pad5                      7.6 mm seed 1200216: FAIL safety:robot_table_force   stage push push_ok False over [-25.3, -80.3, -270.7] src {'push': 'explore'} 5.7s
+[learn] Book/Book7                    8.8 mm seed 1200217: OK   success                    stage pinch push_ok True over [-13.4, 25.7, 26.5, 26.9, 26.9, 26.9, 26.9] src {'push': 'explore', 'pinch': 'explore'} 14.3s
+[learn] Photo_Album/Photo_Album2      8.0 mm seed 1200218: OK   success                    stage pinch push_ok True over [-9.8, 7.1] src {'push': 'explore', 'pinch': 'explore'} 8.4s
+[learn] Painting/Painting2            6.2 mm seed 1200219: OK   success                    stage pinch push_ok True over [-16.3, 11.3, 23.6, 29.8, 33.9, 35.1, 35.3] src {'push': 'explore', 'pinch': 'explore'} 13.3s
+[learn] Board/Board5                 10.5 mm seed 1200220: FAIL fail:align_unreachable     stage pinch push_ok True over [-22.6, -17.2, 14.6] src {'push': 'explore', 'pinch': 'explore'} 11.4s
+[learn] Disk/Disk6                    5.2 mm seed 1200221: FAIL fail:dropped               stage pinch push_ok True over [-3.6, 4.7, 5.8, 6.9] src {'push': 'explore', 'pinch': 'explore'} 11.2s
+[learn] Board/Board4                  3.6 mm seed 1200222: FAIL fail:align_unreachable     stage pinch push_ok True over [-24.0, -1.0, 10.3, 16.3, 19.5] src {'push': 'explore', 'pinch': 'explore'} 13.8s
+[learn] Book/Book6                    8.2 mm seed 1200223: OK   success                    stage pinch push_ok True over [-22.8, -8.0, 3.4, 8.5, 11.9, 17.3] src {'push': 'explore', 'pinch': 'explore'} 12.4s
+[learn] Magazine/Magazine5           11.4 mm seed 1200224: OK   success                    stage pinch push_ok True over [-19.7, 9.4, 23.8, 29.2, 32.7, 35.0, 36.1] src {'push': 'explore', 'pinch': 'explore'} 12.9s
+[learn] Pad/Pad2                      8.1 mm seed 1200225: FAIL fail:dropped               stage pinch push_ok True over [-17.2, 7.9, 11.4] src {'push': 'explore', 'pinch': 'explore'} 10.4s
+[learn] Box/Box3                      3.4 mm seed 1200226: FAIL fail:lost                  stage push push_ok False over [-15.5] src {'push': 'explore'} 2.4s
+[learn] Cutting_Board/Cutting_Board1 10.7 mm seed 1200227: OK   success                    stage pinch push_ok True over [-36.1, -3.7, 6.5, 17.6, 24.2, 29.2, 31.4] src {'push': 'explore', 'pinch': 'explore'} 15.7s
+[learn] Cutting_Board/Cutting_Board2  6.2 mm seed 1200228: OK   success                    stage pinch push_ok True over [-15.7, 36.2] src {'push': 'explore', 'pinch': 'explore'} 12.2s
+[learn] Disk/Disk5                    6.6 mm seed 1200229: OK   success                    stage pinch push_ok True over [-60.5, 17.0, 17.7] src {'push': 'explore', 'pinch': 'explore'} 10.0s
+[learn] Keyboard/Keyboard1            4.6 mm seed 1200230: FAIL fail:miss                  stage pinch push_ok True over [-36.1, -9.9, 15.4, 15.1, 15.5, 15.0, 15.4] src {'push': 'explore', 'pinch': 'explore'} 15.9s
+[learn] Keyboard/Keyboard5           10.5 mm seed 1200231: FAIL fail:dropped               stage pinch push_ok True over [-47.1, 31.1] src {'push': 'explore', 'pinch': 'explore'} 10.2s
+[learn] Book/Book8                    6.7 mm seed 1200232: FAIL fail:push_short            stage push push_ok False over [-17.4, -26.7, -22.7, -25.1, -29.8, -25.1, -31.7] src {'push': 'explore'} 9.9s
+[learn] Board/Board1                  2.2 mm seed 1200233: FAIL fail:miss                  stage pinch push_ok True over [-23.9, 10.6, 11.2, 11.4, 11.4, 11.2, 11.4] src {'push': 'explore', 'pinch': 'explore'} 14.4s
+[learn] Photo_Album/Photo_Album2      3.5 mm seed 1200234: OK   success                    stage pinch push_ok True over [-22.3, 4.4, 19.1, 25.5, 30.1, 32.9] src {'push': 'explore', 'pinch': 'explore'} 13.7s
+[learn] Chessboard/Chessboard1        9.7 mm seed 1200235: FAIL fail:push_unreachable      stage push push_ok False over [-15.6, -4.4, -4.8] src {'push': 'explore'} 8.9s
+[learn] Pad/Pad3                     11.8 mm seed 1200236: FAIL fail:align_unreachable     stage pinch push_ok True over [-27.4, 3.2, 16.5, 28.9, 29.9, 30.3, 30.5] src {'push': 'explore', 'pinch': 'explore'} 14.7s
+[learn] Box/Box6                      2.0 mm seed 1200237: FAIL fail:align_unreachable     stage pinch push_ok True over [-14.0, 10.4, 23.0, 27.4, 32.9] src {'push': 'explore', 'pinch': 'explore'} 13.4s
+[learn] Chessboard/Chessboard2        9.5 mm seed 1200238: FAIL fail:push_short            stage push push_ok False over [-18.1, -40.5, -35.8, -30.2, -9.2, -31.8, -6.8] src {'push': 'explore'} 12.3s
+[learn] Box/Box3                     10.8 mm seed 1200239: FAIL fail:dropped               stage pinch push_ok True over [-12.9, 13.9] src {'push': 'explore', 'pinch': 'explore'} 9.3s
+[learn] Magazine/Magazine1            8.0 mm seed 1200240: OK   success                    stage pinch push_ok True over [-23.5, 31.9, 31.9, 31.9, 31.9, 31.9, 31.9] src {'push': 'explore', 'pinch': 'explore'} 14.8s
+[learn] Book/Book2                    8.5 mm seed 1200241: OK   success                    stage pinch push_ok True over [-30.9, 2.2, 20.7, 26.7, 32.8, 36.1] src {'push': 'explore', 'pinch': 'explore'} 16.9s
+[learn] Book/Book8                    2.2 mm seed 1200242: FAIL fail:miss                  stage pinch push_ok True over [-17.3, 11.7, 11.7, 12.6, 12.6, 12.7, 12.7] src {'push': 'explore', 'pinch': 'explore'} 12.1s
+[learn] Pad/Pad3                      7.0 mm seed 1200243: OK   success                    stage pinch push_ok True over [-13.7, 4.7, 23.8] src {'push': 'explore', 'pinch': 'explore'} 9.9s
+[learn] Painting/Painting2            7.9 mm seed 1200244: FAIL fail:dropped               stage pinch push_ok True over [-13.7, 2.1, 7.0, 9.2, 9.2, 9.2, 9.2] src {'push': 'explore', 'pinch': 'explore'} 14.3s
+[learn] Painting/Painting3           11.3 mm seed 1200245: OK   success                    stage pinch push_ok True over [-24.3, 20.5, 20.9, 20.1, 20.5, 20.4, 26.9] src {'push': 'explore', 'pinch': 'explore'} 14.8s
+[learn] Box/Box5                      4.3 mm seed 1200246: FAIL fail:dropped               stage pinch push_ok True over [-28.9, -6.2, 6.4, 12.0, 15.3, 8.1, 12.7] src {'push': 'explore', 'pinch': 'explore'} 14.4s
+[learn] Book/Book8                   11.3 mm seed 1200247: OK   success                    stage pinch push_ok True over [-21.4, 8.3, 8.4, 8.3, 8.4, 8.3, 8.3] src {'push': 'explore', 'pinch': 'explore'} 14.0s
+[learn] Book/Book1                    4.2 mm seed 1200248: FAIL fail:push_no_touch         stage push push_ok False over [-12.1, -1.3, 7.7, 21.3, 12.8] src {'push': 'explore'} 8.3s
+[learn] Chessboard/Chessboard1       11.6 mm seed 1200249: OK   success                    stage pinch push_ok True over [-25.0, 0.6, 15.9, 25.5, 31.2, 35.0] src {'push': 'explore', 'pinch': 'explore'} 12.6s
+[learn] Photo_Album/Photo_Album2      8.0 mm seed 1200250: OK   success                    stage pinch push_ok True over [-21.4, 7.5, 20.7, 28.4, 31.9, 34.3] src {'push': 'explore', 'pinch': 'explore'} 13.0s
+[learn] Board/Board4                  2.5 mm seed 1200251: FAIL fail:dropped               stage pinch push_ok True over [-11.5, 10.4, 10.7, 10.7, 10.7, 10.7, 10.7] src {'push': 'explore', 'pinch': 'explore'} 16.1s
+[learn] Magazine/Magazine1           11.7 mm seed 1200252: OK   success                    stage pinch push_ok True over [-14.2, 4.3, 18.7, 28.3, 31.6, 34.6, 37.5] src {'push': 'explore', 'pinch': 'explore'} 14.7s
+[learn] Pad/Pad2                      5.8 mm seed 1200253: OK   success                    stage pinch push_ok True over [-11.8, 20.0] src {'push': 'explore', 'pinch': 'explore'} 8.4s
+[learn] Box/Box5                      6.7 mm seed 1200254: OK   success                    stage pinch push_ok True over [-26.5, 2.7, 13.9, 24.8, 29.4, 32.7, 34.6] src {'push': 'explore', 'pinch': 'explore'} 14.1s
+[learn] Board/Board2                 11.5 mm seed 1200255: FAIL fail:dropped               stage pinch push_ok True over [-15.8, -45.5, -19.8, 3.9, 6.0, 6.1, 7.8] src {'push': 'explore', 'pinch': 'explore'} 16.2s
+[learn] Box/Box4                      4.5 mm seed 1200256: FAIL fail:lost                  stage push push_ok False over [-20.3, 5.5, 16.2, 26.6, 28.8] src {'push': 'explore'} 6.8s
+[learn] Book/Book2                    5.0 mm seed 1200257: FAIL fail:align_unreachable     stage pinch push_ok True over [-28.3, 1.0, 17.1, 22.7, 24.1, 28.7] src {'push': 'explore', 'pinch': 'explore'} 14.5s
+[learn] Mouse_Pad/Mouse_Pad3          6.7 mm seed 1200258: OK   success                    stage pinch push_ok True over [-41.7, -20.7, 3.3, 20.4, 28.1] src {'push': 'explore', 'pinch': 'explore'} 12.7s
+[learn] Pad/Pad4                      8.2 mm seed 1200259: FAIL fail:lost                  stage push push_ok False over [-28.8, -3.8, 13.2] src {'push': 'explore'} 4.6s
+[learn] Disk/Disk1                   11.0 mm seed 1200260: OK   success                    stage pinch push_ok True over [-32.9, 21.9] src {'push': 'explore', 'pinch': 'explore'} 8.8s
+[learn] Keyboard/Keyboard4            5.9 mm seed 1200261: FAIL fail:align_unreachable     stage pinch push_ok True over [-27.8, -13.1, -11.0, -5.5, 2.7, 4.3, 6.7] src {'push': 'explore', 'pinch': 'explore'} 17.5s
+[learn] Cutting_Board/Cutting_Board4  5.6 mm seed 1200262: OK   success                    stage pinch push_ok True over [-27.2, 19.0, 20.5, 20.6, 21.6, 21.6, 21.6] src {'push': 'explore', 'pinch': 'explore'} 13.8s
+[learn] Magazine/Magazine4            7.4 mm seed 1200263: OK   success                    stage pinch push_ok True over [-22.8, 0.6, 10.0, 16.2, 3.8, 25.2] src {'push': 'explore', 'pinch': 'explore'} 13.4s
+[learn] Book/Book7                    5.9 mm seed 1200264: FAIL fail:dropped               stage pinch push_ok True over [-16.5, 1.0, 10.7, 15.3, 17.5] src {'push': 'explore', 'pinch': 'explore'} 12.8s
+[learn] Disk/Disk1                    4.2 mm seed 1200265: OK   success                    stage pinch push_ok True over [-38.4, 22.2] src {'push': 'explore', 'pinch': 'explore'} 8.9s
+[learn] Mouse_Pad/Mouse_Pad2         11.4 mm seed 1200266: FAIL fail:push_short            stage push push_ok False over [-33.1, -32.1, -12.0, -5.5, -5.3, -5.4, -5.3] src {'push': 'explore'} 11.0s
+[learn] Mouse_Pad/Mouse_Pad1         10.9 mm seed 1200267: FAIL fail:miss                  stage pinch push_ok True over [-9.3, 5.8, 6.6] src {'push': 'explore', 'pinch': 'explore'} 9.4s
+[learn] Painting/Painting1           11.1 mm seed 1200268: FAIL safety:robot_table_force   stage push push_ok False over [-25.9, -6.9, 2.7, 15.9, 24.7] src {'push': 'explore'} 6.7s
+[learn] Mouse_Pad/Mouse_Pad2          6.7 mm seed 1200269: FAIL fail:push_unreachable      stage push push_ok False over [-23.3] src {'push': 'explore'} 4.5s
+[learn] Magazine/Magazine5            9.9 mm seed 1200270: FAIL safety:robot_table_force   stage pinch push_ok True over [-17.4, 6.7, 21.2, 31.6, 39.5] src {'push': 'explore', 'pinch': 'explore'} 10.7s
+[learn] Board/Board5                  5.1 mm seed 1200271: OK   success                    stage pinch push_ok True over [-35.0, -17.4, 30.2, 37.7] src {'push': 'explore', 'pinch': 'explore'} 11.7s
+[learn] Magazine/Magazine5            9.4 mm seed 1200272: OK   success                    stage pinch push_ok True over [-20.8, 15.8, 19.5, 21.0, 22.2] src {'push': 'explore', 'pinch': 'explore'} 12.0s
+[learn] Box/Box2                      6.3 mm seed 1200273: OK   success                    stage pinch push_ok True over [-11.1, 8.5, 12.4, 12.5, 12.6, 12.6, 12.6] src {'push': 'explore', 'pinch': 'explore'} 14.9s
+[learn] Book/Book6                    4.5 mm seed 1200274: OK   success                    stage pinch push_ok True over [-9.6, 14.3, 27.0, 33.0, 35.1, 37.6] src {'push': 'explore', 'pinch': 'explore'} 13.1s
+[learn] Mouse_Pad/Mouse_Pad3          7.1 mm seed 1200275: FAIL fail:push_short            stage push push_ok False over [-23.8, -3.7, -3.5, -4.6, -3.8, -3.4, -4.6] src {'push': 'explore'} 9.2s
+[learn] Mouse_Pad/Mouse_Pad3         10.3 mm seed 1200276: OK   success                    stage pinch push_ok True over [-17.3, 26.4] src {'push': 'explore', 'pinch': 'explore'} 9.1s
+[learn] Disk/Disk5                    2.9 mm seed 1200277: FAIL safety:robot_table_force   stage push push_ok False over [-6.7, 15.9, 16.4, 3.9] src {'push': 'explore'} 6.3s
+[learn] Box/Box1                      7.1 mm seed 1200278: OK   success                    stage pinch push_ok True over [-16.3, -1.1, 4.6, 20.0] src {'push': 'explore', 'pinch': 'explore'} 10.8s
+[learn] Magazine/Magazine2            3.1 mm seed 1200279: FAIL fail:lost                  stage push push_ok False over [-40.5] src {'push': 'explore'} 2.1s
+[learn] Box/Box2                      8.1 mm seed 1200280: OK   success                    stage pinch push_ok True over [-21.1, -4.2, 13.5, 21.7, 27.3, 33.2, 35.8] src {'push': 'explore', 'pinch': 'explore'} 13.7s
+[learn] Disk/Disk2                    9.5 mm seed 1200281: FAIL fail:lost                  stage push push_ok False over [-20.9, 12.4] src {'push': 'explore'} 3.3s
+[learn] Keyboard/Keyboard6            5.9 mm seed 1200282: OK   success                    stage pinch push_ok True over [-13.4, 16.7, 16.6, 16.5, 17.1, 17.1, 17.1] src {'push': 'explore', 'pinch': 'explore'} 16.8s
+[learn] Book/Book1                    2.6 mm seed 1200283: OK   success                    stage pinch push_ok True over [-24.8, 4.3, 15.1, 24.3, 24.7, 29.5, 28.5] src {'push': 'explore', 'pinch': 'explore'} 14.9s
+[learn] Book/Book2                    3.4 mm seed 1200284: OK   success                    stage pinch push_ok True over [-12.6, 14.8, 18.4, 19.4, 19.4, 19.4, 19.4] src {'push': 'explore', 'pinch': 'explore'} 13.7s
+[learn] Board/Board4                  9.8 mm seed 1200285: OK   success                    stage pinch push_ok True over [-39.4, 30.2] src {'push': 'explore', 'pinch': 'explore'} 8.7s
+[learn] Mouse_Pad/Mouse_Pad1          6.8 mm seed 1200286: FAIL fail:lost                  stage push push_ok False over [-35.1, 0.4, 15.0, 26.0, 33.8] src {'push': 'explore'} 6.1s
+[learn] Keyboard/Keyboard1            5.5 mm seed 1200287: FAIL fail:align_unreachable     stage pinch push_ok True over [-18.7, 15.4, 28.2, 33.0, 37.6] src {'push': 'explore', 'pinch': 'explore'} 15.7s
+[learn] Cutting_Board/Cutting_Board4  8.3 mm seed 1200288: OK   success                    stage pinch push_ok True over [-20.9, 4.7, 18.2, 25.0, 27.7, 28.7, 30.2] src {'push': 'explore', 'pinch': 'explore'} 13.5s
+[learn] Board/Board1                  9.3 mm seed 1200289: OK   success                    stage pinch push_ok True over [-26.1, 3.9, 20.5, 26.4, 30.5, 33.4, 32.4] src {'push': 'explore', 'pinch': 'explore'} 14.5s
+[learn] Magazine/Magazine3           10.1 mm seed 1200290: OK   success                    stage pinch push_ok True over [-21.6, -6.9, 5.6, 14.0, 19.9, 21.1, 23.1] src {'push': 'explore', 'pinch': 'explore'} 14.4s
+[learn] Painting/Painting3            7.9 mm seed 1200291: FAIL safety:robot_table_force   stage pinch push_ok True over [-22.5, 10.0, 10.1, 11.0] src {'push': 'explore', 'pinch': 'explore'} 12.2s
+[learn] Book/Book1                    2.6 mm seed 1200292: FAIL safety:robot_table_force   stage push push_ok False over [-14.3] src {'push': 'explore'} 2.7s
+[learn] Magazine/Magazine3            5.7 mm seed 1200293: OK   success                    stage pinch push_ok True over [-24.7, 14.2, 16.0, 16.2, 16.2, 16.2, 16.2] src {'push': 'explore', 'pinch': 'explore'} 13.6s
+[learn] Disk/Disk4                    3.0 mm seed 1200294: OK   success                    stage pinch push_ok True over [-61.8, 13.2, 15.3, 15.4, 15.4, 15.4, 15.4] src {'push': 'explore', 'pinch': 'explore'} 15.6s
+[learn] Book/Book7                    9.8 mm seed 1200295: OK   success                    stage pinch push_ok True over [-26.9, 5.4, 30.7] src {'push': 'explore', 'pinch': 'explore'} 10.1s
+[learn] Plate/Plate1                  8.3 mm seed 1200296: OK   success                    stage pinch push_ok True over [-27.0, 31.6] src {'push': 'explore', 'pinch': 'explore'} 8.6s
+[learn] Box/Box4                     11.5 mm seed 1200297: FAIL fail:lost                  stage push push_ok False over [-22.7, 13.5] src {'push': 'explore'} 4.4s
+[learn] Mouse_Pad/Mouse_Pad1          9.2 mm seed 1200298: FAIL fail:lost                  stage push push_ok False over [-29.1, -13.2, 0.1, 7.7, 12.0, 16.6] src {'push': 'explore'} 7.5s
+[learn] Disk/Disk4                    8.6 mm seed 1200299: OK   success                    stage pinch push_ok True over [-42.6, -16.1, 25.1, 27.2, 30.6] src {'push': 'explore', 'pinch': 'explore'} 12.3s
+[learn] Laptop/Laptop1                6.8 mm seed 1200300: OK   success                    stage pinch push_ok True over [-18.9, 10.8, 10.7, 10.7, 10.7, 10.7, 10.7] src {'push': 'explore', 'pinch': 'explore'} 13.8s
+[learn] Box/Box1                      9.1 mm seed 1200301: OK   success                    stage pinch push_ok True over [-12.4, -1.4, 9.5, 20.6, 25.1] src {'push': 'explore', 'pinch': 'explore'} 11.6s
+[learn] Cutting_Board/Cutting_Board3  8.5 mm seed 1200302: OK   success                    stage pinch push_ok True over [-29.3, 18.1] src {'push': 'explore', 'pinch': 'explore'} 9.0s
+[learn] Disk/Disk4                    8.4 mm seed 1200303: FAIL fail:push_no_touch         stage push push_ok False over [-53.8, -7.7, 14.1, 27.9, 14.4] src {'push': 'explore'} 7.9s
+[learn] Box/Box5                      3.6 mm seed 1200304: OK   success                    stage pinch push_ok True over [-31.6, 7.9, 25.7, 32.4, 37.9] src {'push': 'explore', 'pinch': 'explore'} 11.9s
+[learn] Plate/Plate1                  7.4 mm seed 1200305: FAIL fail:dropped               stage pinch push_ok True over [-29.5, 18.1] src {'push': 'explore', 'pinch': 'explore'} 11.0s
+[learn] Pad/Pad1                     10.8 mm seed 1200306: FAIL fail:miss                  stage pinch push_ok True over [-27.7, 20.7] src {'push': 'explore', 'pinch': 'explore'} 7.8s
+[learn] Box/Box4                      8.4 mm seed 1200307: FAIL safety:robot_table_force   stage push push_ok False over [-37.5, -12.3, 4.3, 10.1] src {'push': 'explore'} 5.7s
+[learn] Keyboard/Keyboard1            2.8 mm seed 1200308: OK   success                    stage pinch push_ok True over [-39.5, 23.3, 42.9] src {'push': 'explore', 'pinch': 'explore'} 14.6s
+[learn] Book/Book3                    4.8 mm seed 1200309: FAIL fail:dropped               stage pinch push_ok True over [-14.5, 5.6, 12.3, 12.8, 12.9, 12.9, 12.9] src {'push': 'explore', 'pinch': 'explore'} 14.1s
+[learn] Plate/Plate4                  4.2 mm seed 1200310: FAIL fail:dropped               stage pinch push_ok True over [-27.8, 18.9, 19.1, 19.3, 19.4, 19.2, 19.4] src {'push': 'explore', 'pinch': 'explore'} 16.7s
+[learn] Board/Board2                 11.5 mm seed 1200311: FAIL safety:robot_table_force   stage push push_ok False over [-29.8, -9.4, 1.4] src {'push': 'explore'} 4.7s
+[learn] Photo_Album/Photo_Album3      4.6 mm seed 1200312: FAIL fail:lost                  stage push push_ok False over [-16.0, 4.0, 18.5, 28.7] src {'push': 'explore'} 6.0s
+[learn] Box/Box1                      5.4 mm seed 1200313: OK   success                    stage pinch push_ok True over [-12.4, 27.8] src {'push': 'explore', 'pinch': 'explore'} 9.7s
+[learn] Cutting_Board/Cutting_Board1  2.3 mm seed 1200314: FAIL fail:lost                  stage push push_ok False over [-33.0] src {'push': 'explore'} 2.3s
+[learn] Mouse_Pad/Mouse_Pad2         11.7 mm seed 1200315: FAIL fail:push_short            stage push push_ok False over [-27.4, -16.4, -4.7, -5.3, -5.0, -5.1, -5.1] src {'push': 'explore'} 13.7s
+[learn] Book/Book1                    6.6 mm seed 1200316: OK   success                    stage pinch push_ok True over [-14.8, 6.0, 23.0, 32.1, 36.1] src {'push': 'explore', 'pinch': 'explore'} 12.0s
+[learn] Book/Book3                    8.1 mm seed 1200317: OK   success                    stage pinch push_ok True over [-24.0, 4.7, 10.4, 10.4, 10.6] src {'push': 'explore', 'pinch': 'explore'} 11.5s
+[learn] Book/Book2                    3.2 mm seed 1200318: OK   success                    stage pinch push_ok True over [-20.2, 2.2, 2.5, 2.9, 1.9, 18.2, 22.4] src {'push': 'explore', 'pinch': 'explore'} 16.9s
+[learn] Pad/Pad1                      5.1 mm seed 1200319: FAIL fail:dropped               stage pinch push_ok True over [-16.5, 12.7, 14.2] src {'push': 'explore', 'pinch': 'explore'} 10.1s
+[learn] Box/Box3                      8.3 mm seed 1200320: FAIL safety:robot_table_force   stage push push_ok False over [-25.5, 5.0, 18.0, 25.9, 27.0, 12.3] src {'push': 'explore'} 7.6s
+[learn] Book/Book8                    2.8 mm seed 1200321: FAIL fail:align_unreachable     stage pinch push_ok True over [-26.2, 14.8, 17.4, 17.2, 17.3, 17.3, 17.3] src {'push': 'explore', 'pinch': 'explore'} 15.7s
+[learn] Pad/Pad1                     11.2 mm seed 1200322: OK   success                    stage pinch push_ok True over [-20.5, -4.8, 1.6, 11.1] src {'push': 'explore', 'pinch': 'explore'} 10.8s
+[learn] Pad/Pad4                      8.3 mm seed 1200323: OK   success                    stage pinch push_ok True over [-29.1, 6.0, 18.8, 22.5, 26.1] src {'push': 'explore', 'pinch': 'explore'} 12.3s
+[learn] Cutting_Board/Cutting_Board4  6.3 mm seed 1200324: FAIL fail:dropped               stage pinch push_ok True over [-20.0, 8.7, 27.9, 33.5, 17.8, 11.6, 25.5] src {'push': 'explore', 'pinch': 'explore'} 16.8s
+[learn] Book/Book1                    3.0 mm seed 1200325: OK   success                    stage pinch push_ok True over [-17.8, 17.2] src {'push': 'explore', 'pinch': 'explore'} 9.0s
+[learn] Chessboard/Chessboard3        6.7 mm seed 1200326: OK   success                    stage pinch push_ok True over [-24.4, -6.2, -0.1, 2.0, 10.3, 6.8, 17.6] src {'push': 'explore', 'pinch': 'explore'} 15.8s
+[learn] Box/Box1                      4.3 mm seed 1200327: OK   success                    stage pinch push_ok True over [-20.3, -9.2, 1.1, 6.9, 10.6, 12.3] src {'push': 'explore', 'pinch': 'explore'} 15.1s
+[learn] Cutting_Board/Cutting_Board1  2.3 mm seed 1200328: FAIL fail:lost                  stage push push_ok False over [-16.9, 5.2, 17.5, 20.7, 28.3, 34.7] src {'push': 'explore'} 8.0s
+[learn] Pad/Pad4                     11.1 mm seed 1200329: FAIL fail:push_short            stage push push_ok False over [-20.4, -19.9, -11.4, -10.6, -11.6, -5.6, -6.5] src {'push': 'explore'} 9.2s
+[learn] Laptop/Laptop1                3.6 mm seed 1200330: FAIL safety:robot_table_force   stage push push_ok False over [-13.9, 10.9, 31.6, 35.7, 19.4] src {'push': 'explore'} 7.0s
+[learn] Book/Book1                    9.3 mm seed 1200331: FAIL fail:align_unreachable     stage pinch push_ok True over [-9.6, 16.3] src {'push': 'explore', 'pinch': 'explore'} 10.0s
+[learn] Cutting_Board/Cutting_Board5 10.3 mm seed 1200332: FAIL fail:lost                  stage push push_ok False over [-31.0, 3.7, 22.0, 31.4, 32.2] src {'push': 'explore'} 6.2s
+[learn] Cutting_Board/Cutting_Board4  9.6 mm seed 1200333: OK   success                    stage pinch push_ok True over [-19.8, 30.1, 34.5] src {'push': 'explore', 'pinch': 'explore'} 9.7s
+[learn] Box/Box2                      2.6 mm seed 1200334: FAIL fail:lost                  stage push push_ok False over [-20.8] src {'push': 'explore'} 1.9s
+[learn] Keyboard/Keyboard5            4.0 mm seed 1200335: FAIL fail:align_unreachable     stage pinch push_ok True over [-28.2, 13.9, 25.9, 30.1, 35.8, 39.4] src {'push': 'explore', 'pinch': 'explore'} 15.9s
+[learn] Disk/Disk1                    6.1 mm seed 1200336: FAIL fail:lost                  stage push push_ok False over [-35.6] src {'push': 'explore'} 2.2s
+[learn] Magazine/Magazine3            4.7 mm seed 1200337: OK   success                    stage pinch push_ok True over [-30.9, 42.6] src {'push': 'explore', 'pinch': 'explore'} 8.5s
+[learn] Plate/Plate4                 10.0 mm seed 1200338: FAIL fail:align_unreachable     stage pinch push_ok True over [-27.6, 14.2, 13.5, 13.7, 13.8, 13.5, 13.9] src {'push': 'explore', 'pinch': 'explore'} 15.9s
+[learn] Box/Box4                      8.2 mm seed 1200339: OK   success                    stage pinch push_ok True over [-20.2, 6.6, 23.3, 28.6, 32.2] src {'push': 'explore', 'pinch': 'explore'} 11.2s
+[learn] Book/Book6                    9.0 mm seed 1200340: FAIL fail:dropped               stage pinch push_ok True over [-12.9, 18.5, 21.5] src {'push': 'explore', 'pinch': 'explore'} 12.4s
+[learn] Board/Board4                  6.7 mm seed 1200341: FAIL fail:align_unreachable     stage pinch push_ok True over [-8.5, 14.4, 14.3, 14.3, 14.3, 14.3, 14.3] src {'push': 'explore', 'pinch': 'explore'} 14.6s
+[learn] Keyboard/Keyboard6            7.2 mm seed 1200342: FAIL fail:push_short            stage push push_ok False over [-16.7, -10.1, -11.4, -22.1, -17.0, -15.8, -20.3] src {'push': 'explore'} 9.9s
+[learn] Box/Box7                     11.4 mm seed 1200343: OK   success                    stage pinch push_ok True over [-20.9, 7.4, 18.3, 25.6, 30.4, 37.2] src {'push': 'explore', 'pinch': 'explore'} 12.3s
+[learn] Plate/Plate5                  5.9 mm seed 1200344: FAIL fail:align_unreachable     stage pinch push_ok True over [-25.7, 8.9, 25.4, 31.7, 33.9, 37.3] src {'push': 'explore', 'pinch': 'explore'} 14.0s
+[learn] Box/Box7                      3.0 mm seed 1200345: OK   success                    stage pinch push_ok True over [-16.0, 19.8, 22.9, 25.2, 25.2, 25.2, 25.2] src {'push': 'explore', 'pinch': 'explore'} 13.8s
+[learn] Keyboard/Keyboard5           11.1 mm seed 1200346: FAIL fail:push_short            stage push push_ok False over [-29.2, -37.2, -38.3, -45.2, -33.8, -48.4, 0.5] src {'push': 'explore'} 11.7s
+[learn] Book/Book2                    8.1 mm seed 1200347: OK   success                    stage pinch push_ok True over [-19.4, 38.7] src {'push': 'explore', 'pinch': 'explore'} 8.9s
+[learn] Photo_Album/Photo_Album1      8.5 mm seed 1200348: OK   success                    stage pinch push_ok True over [-17.2, 24.6, 23.9, 24.3, 24.5, 24.6, 23.9] src {'push': 'explore', 'pinch': 'explore'} 15.4s
+[learn] Magazine/Magazine5            2.4 mm seed 1200349: FAIL fail:dropped               stage pinch push_ok True over [-21.3, -9.3, -9.2, 4.8, 4.8, 4.8, 4.8] src {'push': 'explore', 'pinch': 'explore'} 14.3s
+[learn] Plate/Plate2                  4.3 mm seed 1200350: OK   success                    stage pinch push_ok True over [-32.8, 2.2, 17.1, 25.4, 29.2, 30.2, 32.0] src {'push': 'explore', 'pinch': 'explore'} 14.4s
+[learn] Box/Box6                      3.2 mm seed 1200351: OK   success                    stage pinch push_ok True over [-23.9, 4.1, 16.9, 24.5, 28.0, 30.6, 31.6] src {'push': 'explore', 'pinch': 'explore'} 14.5s
+[learn] Pad/Pad5                      7.9 mm seed 1200352: FAIL fail:lost                  stage push push_ok False over [-40.5, 12.3] src {'push': 'explore'} 3.6s
+[learn] Book/Book7                    7.0 mm seed 1200353: FAIL fail:dropped               stage pinch push_ok True over [-11.7, 11.4, 11.4, 12.4, 12.4, 12.4, 12.4] src {'push': 'explore', 'pinch': 'explore'} 14.5s
+[learn] Keyboard/Keyboard1            9.1 mm seed 1200354: FAIL fail:align_unreachable     stage pinch push_ok True over [-31.9, 31.7, 31.6, 31.7, 31.7, 31.7, 31.7] src {'push': 'explore', 'pinch': 'explore'} 17.1s
+[learn] Box/Box6                      5.8 mm seed 1200355: OK   success                    stage pinch push_ok True over [-13.5, 10.4, 22.2, 39.3] src {'push': 'explore', 'pinch': 'explore'} 10.5s
+[learn] Mouse_Pad/Mouse_Pad2          8.8 mm seed 1200356: FAIL fail:dropped               stage pinch push_ok True over [-38.4, -0.1, 10.3, 10.3, 10.5, 10.5, 10.9] src {'push': 'explore', 'pinch': 'explore'} 13.9s
+[learn] Plate/Plate1                  4.0 mm seed 1200357: FAIL fail:align_unreachable     stage pinch push_ok True over [-28.1, 1.3, 13.8] src {'push': 'explore', 'pinch': 'explore'} 11.5s
+[learn] Cutting_Board/Cutting_Board1 11.1 mm seed 1200358: FAIL safety:robot_table_force   stage pinch push_ok True over [-19.0, 16.1, 28.3, 30.5] src {'push': 'explore', 'pinch': 'explore'} 10.2s
+[learn] Photo_Album/Photo_Album2      8.9 mm seed 1200359: FAIL fail:lost                  stage push push_ok False over [-23.1, -4.8, 13.8, 29.7, 34.2, 34.6] src {'push': 'explore'} 7.8s
+[learn] Cutting_Board/Cutting_Board2  8.8 mm seed 1200360: OK   success                    stage pinch push_ok True over [-24.2, 12.9] src {'push': 'explore', 'pinch': 'explore'} 10.8s
+[learn] Disk/Disk2                    8.7 mm seed 1200361: OK   success                    stage pinch push_ok True over [-60.7, 24.6] src {'push': 'explore', 'pinch': 'explore'} 8.7s
+[learn] Keyboard/Keyboard1            2.5 mm seed 1200362: OK   success                    stage pinch push_ok True over [-10.9, 8.5] src {'push': 'explore', 'pinch': 'explore'} 10.8s
+[learn] Box/Box3                      6.7 mm seed 1200363: OK   success                    stage pinch push_ok True over [-31.8, -12.5, 13.0, 23.7, 37.2] src {'push': 'explore', 'pinch': 'explore'} 13.8s
+[learn] Painting/Painting3           10.7 mm seed 1200364: FAIL fail:align_unreachable     stage pinch push_ok True over [-8.2, 22.3, 22.4, 22.5, 23.4, 23.4, 23.4] src {'push': 'explore', 'pinch': 'explore'} 14.7s
+[learn] Plate/Plate2                  4.2 mm seed 1200365: FAIL fail:dropped               stage pinch push_ok True over [-32.3, -11.7, 0.5, 11.0, 13.5, 15.2, 16.8] src {'push': 'explore', 'pinch': 'explore'} 15.8s
