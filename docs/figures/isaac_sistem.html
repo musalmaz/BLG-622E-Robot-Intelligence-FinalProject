@@ -1,0 +1,20 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><title>Isaac sistemi</title><style>
+*{box-sizing:border-box;margin:0}body{width:1400px;padding:36px 40px;background:#fff;color:#1d2733;font:17px/1.4 "DejaVu Sans",Arial,sans-serif}
+h1{font-size:28px;margin-bottom:4px}.sub{color:#5b6875;margin-bottom:22px}
+.b{border:2px solid #b9c3cd;border-radius:8px;padding:12px 16px;background:#f7f9fb}.b b{display:block;font-size:19px;margin-bottom:3px}
+.ar{text-align:center;color:#5b6875;font-size:24px;line-height:32px}.cols{display:grid;grid-template-columns:2.15fr 1fr 1fr;gap:18px}
+.L{border-color:#1f6fb2;background:#eef5fb}.r{border-color:#5f7f3a;background:#f3f8ec}
+.st{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;align-items:center;margin:10px 0 0}.s{background:#fff;border:1.5px solid #8fb7da;border-radius:6px;padding:9px 11px;font-size:15px;height:100%}.s b{font-size:16px}
+.a{text-align:center;color:#1f6fb2;font-size:22px}.loop{margin-top:9px;font-size:15px;color:#1f4f7d}.res{margin-top:10px;font-weight:700;font-size:18px}.list{font-size:15px;margin-top:8px}.list div{padding:6px 10px;background:#fff;border:1.5px solid #b5cb98;border-radius:6px;margin-bottom:6px}
+.cls{font-size:16px;font-weight:700;text-align:center;margin-bottom:6px;color:#3a4653}.off{margin-top:22px;border:2px dashed #b9c3cd;border-radius:8px;padding:12px 16px;font-size:15px;color:#4a5662}
+</style><h1>Mevcut en iyi sistem (Isaac Sim, uçtan uca)</h1><div class="sub">Franka Panda, tepeden bakan stereo kamera, yalnızca kamera ve robot algılayıcıları. Mavi: öğrenilen beceri. Yeşil: elle yazılmış beceri.</div>
+<div class="b"><b>1. Görme</b>Kamera yeri masaya göre düzeltilir. Nesnenin görüntüdeki sınırını hazır görme modelleri bulur (Grounding DINO + SAM 2); derinlik ve yükseklik stereo görüntü çiftinden gelir.</div><div class="ar">↓</div>
+<div class="b"><b>2. Sahne türünü belirleme ve beceri seçme</b>Kalemlik mi, kumaş mı, tabak mı, düz nesne mi? Her tür için sabit bir beceri çalışır.</div><div class="ar">↓</div>
+<div class="cols"><div><div class="cls">Düz nesne ve tabak</div><div class="b L"><b>L: kenara itip kavrama (öğrenilmiş)</b>Parametreleri, 5717 bölümle eğitilmiş 5'er ağlık iki başarı modeli seçer.
+<div class="st"><div class="s"><b>İtme planı</b>arkadan it ya da üstten bastırıp sürükle; nereden, ne kadar</div><div class="a">→</div><div class="s"><b>İt ve yeniden ölç</b>nesne masa kenarından yeterince taşana kadar</div><div class="a">→</div><div class="s"><b>Kavra ve kaldır</b>taşan kenarı yandan kıstır</div></div>
+<div class="loop">↺ İtme ve ölçme en çok 6 tur sürer. Kaldıramazsa ve nesne hâlâ masadaysa baştan ikinci deneme.</div><div class="res">Sert ince nesne 239/252 · Tabak 50/50</div></div></div>
+<div><div class="cls">Kalemlik</div><div class="b r"><b>B: eksen boyunca çekme</b><div class="list"><div>Kalemin eksenini ölç</div><div>Kolun ulaşabildiği el eğimini seç</div><div>Kavra, eksen boyunca çek</div></div><div class="loop" style="color:#46602a">↺ En çok 3 deneme</div><div class="res">95/100</div></div></div>
+<div><div class="cls">Kumaş</div><div class="b r"><b>G: kumaşı kıstırma</b><div class="list"><div>Kumaşın yerini ölç</div><div>Üstten in, kıstır</div><div>Kaldır</div></div><div class="loop" style="color:#46602a">↺ En çok 3 deneme</div><div class="res">48/50</div></div></div></div>
+<div class="ar">↓</div><div class="b"><b>3. Başarı ölçütü: nesne kaldırılmış halde 2 saniye tutuluyor (parmak açıklığı ve el yüksekliğinden)</b>Güvenlik her adımda etkin: toplam dikey kuvvet 120 N'yi aşarsa durur. Kuvvet oluştuktan sonra çalıştığı için ani temasta tepe bunun üstüne çıkabilir.</div>
+<div class="off"><b>Denendi, sisteme eklenmedi:</b> tur bazlı başarı modeli (uçtan uca 685'e karşı 686 / 720) · tur bazlı kuvvet cezası (684'e karşı 684 / 750) · VLM: qwen3-vl ve Robometer (hatayı önceden göremedi)</div>
+<div class="sub" style="margin:16px 0 0">Ana test, aynı 452 bölüm: yalnızca kamera 432 (%95,6) · simülatör maskesiyle 440 (%97,3) · kamera ve dört bozucuyla 420 (%92,9). Beceri kutularındaki sayılar yalnızca kamera koşulundan. Gerçek robotta denenmedi.</div></html>

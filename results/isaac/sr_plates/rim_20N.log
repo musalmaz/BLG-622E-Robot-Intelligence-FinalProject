@@ -1,0 +1,14 @@
+[sk] skill rim_lift cond nominal offset 0.0 mm perception oracle objects ['SR/dishware_plate_a02', 'SR/dishware_plate_a03'] thick [0] set ['f_table_max=120'] skp []
+[sk] rim_lift nominal SR/dishware_plate_a02  0 mm seed 995000: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 12.7 mm steps=548 15.0s
+[sk] rim_lift nominal SR/dishware_plate_a03  0 mm seed 995000: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 11.8 mm steps=549 15.0s
+[sk] rim_lift nominal SR/dishware_plate_a02  0 mm seed 995001: FAIL fail:approach_unreachable    retries=2 log=[('skill', 'dropped'), ('skill', 'miss'), ('skill', 'approach_unreachable')] perc pos 0.0 mm h +0.0 mm grip 0.0 mm steps=1810 45.8s
+[sk] rim_lift nominal SR/dishware_plate_a03  0 mm seed 995001: FAIL fail:miss                    retries=2 log=[('skill', 'dropped'), ('skill', 'dropped'), ('skill', 'miss')] perc pos 0.0 mm h +0.0 mm grip 0.0 mm steps=1987 50.4s
+[sk] rim_lift nominal SR/dishware_plate_a02  0 mm seed 995002: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 12.6 mm steps=536 14.7s
+[sk] rim_lift nominal SR/dishware_plate_a03  0 mm seed 995002: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 11.6 mm steps=545 15.2s
+[sk] rim_lift nominal SR/dishware_plate_a02  0 mm seed 995003: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.7 mm steps=561 15.1s
+[sk] rim_lift nominal SR/dishware_plate_a03  0 mm seed 995003: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 12.6 mm steps=557 15.5s
+[sk] rim_lift nominal SR/dishware_plate_a02  0 mm seed 995004: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.6 mm steps=538 14.7s
+[sk] rim_lift nominal SR/dishware_plate_a03  0 mm seed 995004: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.4 mm steps=541 14.5s
+[sk] rim_lift nominal SR/dishware_plate_a02  0 mm seed 995005: FAIL fail:approach_unreachable    retries=2 log=[('skill', 'dropped'), ('skill', 'approach_unreachable'), ('skill', 'approach_unreachable')] perc pos 0.0 mm h +0.0 mm grip 12.4 mm steps=1866 45.9s
+[sk] rim_lift nominal SR/dishware_plate_a03  0 mm seed 995005: FAIL fail:dropped_infeasible      retries=2 log=[('skill', 'dropped'), ('skill', 'dropped')] perc pos 0.0 mm h +0.0 mm grip 11.7 mm steps=1422 35.6s
+[sk] SUMMARY rim_lift nominal: 8/12 = 66.7%, this run 12 in 297 s

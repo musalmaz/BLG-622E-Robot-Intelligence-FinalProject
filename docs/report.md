@@ -2,7 +2,7 @@
 
 # Grasping Thin Objects with a Skill Library: Problem, Benchmark and Preliminary Results
 
-Simulated Franka Panda (robosuite / MuJoCo). The skills are named A–E; Section 1.3 explains them.
+Simulated Franka Panda. Sections 1–3: robosuite / MuJoCo. Section 4: Isaac Sim, with a learned skill and a system that uses only cameras and robot sensors. The skills are named A–E; Section 1.3 explains them.
 
 ---
 
@@ -379,7 +379,7 @@ Findings:
 4. **A learned failure monitor equals a rule-based one online.** It is sensitive to the perception it was trained with.
 5. **Preconditions should be measured, not assumed.** Both surprises came from forcing skills: D is infeasible, and short objects are the easiest case for direct pinch.
 
-### 3.7 Limitations and next steps
+### 3.7 Limitations and next steps (MuJoCo part)
 
 - **Limitations:**
   - Simulation only. Thresholds such as h_min are specific to MuJoCo contact and the simulated fingers.
@@ -391,6 +391,118 @@ Findings:
   - A preparation skill that pushes a plate back to the table edge (5 of the remaining plate failures).
   - Tight clutter, and commands that constrain the skill as well as the object.
   - A learned end-to-end baseline (ACT on demonstrations from the system) for edge slide and pen.
-  - Evaluation on the FlatLab benchmark in Isaac Sim, to compare with its published baselines on the same scenes and objects (so far only its success criterion and object assets were reused, in MuJoCo).
+  - A comparison with FlatLab in Isaac Sim: done for its push strategy, re-implemented in our scenes (Section 4.4). Its trained policies could not be compared, because no weights were found.
   - Testing other VLMs: larger local models and models run on a GPU, for both skill selection and object grounding, to see whether the language-grounding results depend on the two small models used here.
-  - Extending the system to thin deformable objects such as paper sheets and clothes, where the object bends during the push and the grasp, so the rigid-object geometry and applicability conditions no longer hold.
+  - Thin deformable objects: cloth was added in Isaac Sim (Section 4); paper sheets remain open.
+
+---
+
+## 4. Isaac Sim: Towards a System That Could Run on a Real Robot
+
+### 4.1 Goal and setting
+
+The second half of the project moved the system to NVIDIA Isaac Sim 6.2 (PhysX) with FlatLab objects. The goal is a system **ready for a real robot and validated in simulation**: every decision uses only the cameras and the robot's own sensors, and simulator truth is used for scoring only. No real robot was available, so nothing here was tested on one.
+
+- **Objects:** FlatLab (books, boards, disks, keyboards, laptops, plates, fabric, ...) and NVIDIA SimReady (pens, mug, plates with a foot ring), both CC-BY-4.0. No objects were created for the project.
+- **Success:** the object is lifted and held for 2 s, as in FlatLab.
+- **Skills:** A, A2, B and C were re-implemented. Three were added: *push rim* (push a plate over the edge, then pinch its rim), *cloth pinch* (G) and a **learned edge skill (L)**.
+- **Skill L:** pushes the object towards the edge (from behind, or pressing on top and dragging), measures again after every push, and pinches the overhanging part. Two success models (ensembles of 5 networks trained on 5,717 simulated episodes) choose the push and grasp parameters by their lower confidence bound.
+
+![Figure 9. The camera-only system in Isaac Sim. The numbers in the skill boxes come from the main test (cameras only).](figures/isaac_system_en.png)
+
+### 4.2 Earlier Isaac results (before the physics correction of 4.3)
+
+| experiment | result |
+|---|---|
+| skill C, 5 conditions × 500 episodes | open loop 72.2 %, closed loop without recovery 93.4 %, with rule monitor 95.2 %, GRU retrained on Isaac data 91.8 %, GRU from MuJoCo 71.4 % |
+| skill C on three FlatLab object pools (750) | rule monitor and recovery 92.1 %, without recovery 87.2 % (p = 0.0002) |
+| hand-written skill library, 4 scene families (400) | 93.8 %; C alone 59.5 % (MuJoCo: 97.8 and 64.7 %) |
+| same episodes with skill L | 96.5 % (p = 0.043 against the hand-written library) |
+
+As in MuJoCo, the largest gain comes from measuring again after the push, and the library extends the coverage. The failure monitor trained in MuJoCo did not transfer.
+
+### 4.3 A physics error found late, and its correction
+
+One solver setting used during development (255 position iterations at 240 Hz) made pushed objects shoot away: the hand moved at 23 mm/s at most, the objects at a median peak of 495 mm/s. The time step was then refined until the object motion changed little:
+
+| setting | object peak speed, median / max (mm/s) |
+|---|---|
+| 255 iterations, 240 Hz (rejected) | 495 / 1702 |
+| **32 iterations, 480 Hz (used below)** | 172 / 393 |
+| 32 iterations, 960 Hz | 144 / 325 |
+| 32 iterations, 1920 Hz | 137 / 241 |
+
+The setting was chosen by object speed and by penetration into the table, not by success rate. All results in 4.4–4.6 were measured afterwards on new placements; results obtained with the rejected setting are not reported.
+
+### 4.4 The learned skill against a rule-based skill and FlatLab's push
+
+84 rigid thin objects × 5 thicknesses, same episodes for all methods. All methods get the object mask from the simulator. FlatLab's push is **our re-implementation** of its published strategy, not its original code. It reads the true object pose after every step; L and the rule-based skill measure with the cameras.
+
+| thickness | L (learned) | rule-based | FlatLab push, 5 cm steps | FlatLab push, 8 mm steps |
+|---|---|---|---|---|
+| 2 mm | 78/84 | 64/84 | 44/84 | 69/84 |
+| 3 mm | 78/84 | 69/84 | 46/84 | 78/84 |
+| 5 mm | 79/84 | 75/84 | 55/84 | 78/84 |
+| 7 mm | 79/84 | 74/84 | 44/84 | 76/84 |
+| 10 mm | 79/84 | 71/84 | 47/84 | 68/84 |
+| **total** | **393/420 (93.6 %)** | 353/420 (84.0 %) | 236/420 (56.2 %) | 369/420 (87.9 %) |
+| p against L (McNemar) | – | 3 × 10⁻⁶ | 5 × 10⁻³⁶ | 0.002 |
+| 22 objects never used to train L | **104/110** | 94/110 (p = 0.03) | 57/110 (p < 10⁻¹²) | 97/110 (p = 0.09) |
+
+- 62 of the 84 objects were used to train L. On the 22 others its success is the same (94.5 %), but the advantage over the 8 mm push is no longer significant there.
+- Against the 8 mm push the difference comes from 2 and 10 mm; at 3–7 mm the two are about equal.
+- FlatLab plates: L 50/50, rule-based 44/50 (p = 0.03).
+
+### 4.5 Main test: cameras and robot sensors only
+
+What replaces the simulator's information:
+
+- **Object outline:** pretrained Grounding DINO and SAM 2.
+- **Camera pose:** corrected against the seen table.
+- **Contact, grasp and success:** joint-torque-based force, finger opening and hand height.
+
+In both camera arms every simulator-only value is hidden from the skills. The last arm adds four kinds of error, drawn anew per episode: camera pose (3 mm and 0.3° standard deviation per axis), image (brightness, colour, blur, noise), scene (light and table top) and robot sensors (force and finger opening).
+
+| scene | simulator masks | cameras only | cameras + all four errors |
+|---|---|---|---|
+| cloth | 50/50 | 48/50 | 46/50 |
+| pen in holder | 100/100 | 95/100 | 96/100 |
+| plate | 50/50 | 50/50 | 49/50 |
+| rigid 2 mm | 78/84 | 78/84 | 72/84 |
+| rigid 5 mm | 80/84 | 80/84 | 77/84 |
+| rigid 10 mm | 82/84 | 81/84 | 80/84 |
+| **total** | **440/452 (97.3 %)** | **432/452 (95.6 %)** | **420/452 (92.9 %)** |
+
+- Cameras against simulator masks: no significant difference (14 against 6 discordant episodes, p = 0.12).
+- All four errors together cost 2.7 points (22 against 10, p = 0.050).
+- On the 22 objects L never saw: 63/66, 63/66 and 60/66.
+- The robot's own judgement of success was right in all 904 camera episodes.
+- **Force:** in 7 of the 1,356 episodes the measured force exceeded 100 N. In the worst one a marker in a mug was classified as a plate, and the arm pressed on it: 230 N measured, with a momentary 1,362 N between robot and table in the simulator. The 120 N stop acts only after the force has built up.
+
+### 4.6 Plates with a real gap under the rim
+
+FlatLab plates have no gap under the rim, so rim lift (A2) succeeded only 2/50 times on them. Two deep SimReady plates have one. With 70 N grip force and simulator-provided plate geometry:
+
+| condition | success |
+|---|---|
+| nominal | 48/50 |
+| first grasp moved by 25 mm, no retry | 33/50 |
+| first grasp moved by 25 mm, measure again and retry | 45/50 (12 against 0 episodes, p = 0.0005) |
+| nominal, plate measured with the stereo cameras (first 20 episodes) | 13/20 (simulator geometry on the same 20: 20/20, p = 0.016) |
+
+- With a real gap the skill works, and the closed loop recovers most of the injected error.
+- With camera measurement most failures happened in the lift or in the measurement after it. This is not ready for a camera-only system.
+- The camera-only system does not use rim lift; it pushes plates over the edge with L. On all six SimReady plates it reached **48/60**: 30/30 on the three smaller ones and 18/30 on the three large ones (24–27 cm). The large plates failed because the push point was out of reach (4), the force stop triggered (6; in 3 of these the plate had been classified as a flat object) or the plate was dropped or not held (2). In one of these episodes the robot wrongly believed it had succeeded.
+
+### 4.7 VLMs for failure prevention
+
+- qwen3-vl (4B), asked between push rounds, did not predict failures (AUC 0.49), and in the closed loop it made no significant difference.
+- Robometer-4B recognised a failure at the end of an episode (AUC 0.88) but gave no early warning.
+- Neither is part of the system.
+
+### 4.8 What is shown and what is not
+
+- **Shown:** in simulation, a system limited to a real robot's sensors handles four families of thin objects at 95.6 %, and at 92.9 % with calibration, image, scene and sensor errors. The robot interface is separate from the simulator; the whole pipeline also ran with the simulator modules blocked, on recorded images and a kinematic arm.
+- **Not shown:** that it works on a real robot. Driver delay, real torque-estimation error, soft contact and cables are not modelled.
+- **Object overlap:** the plate, pen and cloth objects of the main test were also used during development; only the placements are new. Other objects were tested for the rigid family (same success) and for plates (lower: 48/60, Section 4.6).
+- **Before a real trial:** measure the table and the robot base, calibrate the cameras, start at low speed with the robot's own collision stop enabled, and add protection against the misclassification above.

@@ -19,6 +19,7 @@ Bu rapor Faz 0–9'un tamamını özetler. Ayrıntılar, ham tablolar ve her kar
   - **Beceriler:** A doğrudan sıkıştırma, tabağı kenarının altından kaldırma, B kalemlikten eksen boyunca çekme ve C kenara kaydırma.
   - **Seçim:** her beceri için geometrik uygulanabilirlik filtresi ve bir seçici.
   - **Sonuç:** daha önce kullanılmamış tohumlarda kapsamdaki sahnelerde **%97,8**. Yalnız C kullanan Faz 8 sistemi aynı sahnelerde %64,7 (106'ya 0 bölüm, p < 10⁻¹⁹). Kalem, tabak ve kalemlik 120/120.
+- **Isaac Sim (Bölüm 10):** öğrenilmiş kenar becerisi ve yalnızca kamera ile robot algılayıcısı kullanan sistem. Aynı 452 bölümde **%95,6**, dört tür algılayıcı/sahne hatasıyla %92,9. Gerçek robotta denenmedi.
 - **Ana bulgular:**
   1. Başarının asıl kaynağı geri besleme (ölç, it, yeniden ölç) ve geometrik uygulanabilirlik filtresi.
   2. VLM ne strateji seçiminde (Faz 7–8) ne beceri seçiminde (9.7) kurala bir şey katmadı. Filtresiz kullanılınca zarar verdi.
@@ -286,7 +287,117 @@ Ayrıntılar: `docs/faz10_notlar.md`.
 - **Öğrenilmiş uçtan uca karşılaştırma:** sistemin başarılı bölümlerinden gösterim toplayıp ACT eğitmek. En anlamlı dar kapsam: kenara kaydırma ve kalem.
 - **Gerçek robot:** kısa bir doğrulama; h_min ve l_c'nin yeniden ölçülmesi.
 
-## 10. Tekrar üretme
+## 10. Isaac Sim: gerçek robota hazır sistem
+
+### 10.1 Hedef ve düzen
+
+Projenin ikinci yarısında sistem NVIDIA Isaac Sim 6.2'ye (PhysX) ve FlatLab nesnelerine taşındı. Hedef: **gerçek robota hazır, simülasyonda doğrulanmış sistem**. Bütün kararlar yalnızca kameralardan ve robotun kendi algılayıcılarından gelir; simülatörün gerçek değerleri yalnız puanlamada kullanılır. Gerçek robot yoktu, buradaki hiçbir şey gerçek robotta denenmedi.
+
+- **Nesneler:** FlatLab (kitap, levha, disk, klavye, dizüstü, tabak, kumaş, ...) ve NVIDIA SimReady (kalemler, kupa, taban halkalı tabaklar); ikisi de CC-BY-4.0. Proje için yeni nesne oluşturulmadı.
+- **Başarı:** nesne kaldırılıp 2 saniye tutuluyor (FlatLab'deki gibi).
+- **Beceriler:** A, `rim_lift`, B ve C yeniden yazıldı. Üç beceri eklendi: `push_rim` (tabağı kenardan taşırıp kavrama), kumaş kıstırma (G) ve **öğrenilmiş kenar becerisi (L)**.
+- **L becerisi:** nesneyi kenara iter (arkadan ya da üstten bastırıp sürükleyerek), her itişten sonra yeniden ölçer, taşan kısmı kıstırır. İtme ve kavrama parametrelerini, 5717 simülasyon bölümüyle eğitilmiş 5'er ağlık iki başarı modeli alt güven sınırına göre seçer.
+
+![Isaac Sim'deki kameralı sistem. Beceri kutularındaki sayılar ana testten (yalnızca kamera).](figures/isaac_sistem.png)
+
+### 10.2 Önceki Isaac sonuçları (10.3'teki fizik düzeltmesinden önce)
+
+| deney | sonuç |
+|---|---|
+| C becerisi, 5 koşul × 500 bölüm | açık çevrim %72,2; kurtarmasız kapalı çevrim %93,4; kural izleyici %95,2; Isaac verisiyle eğitilmiş GRU %91,8; MuJoCo'dan gelen GRU %71,4 |
+| C becerisi, üç FlatLab havuzu (750) | kural izleyici ve kurtarma %92,1; kurtarmasız %87,2 (p = 0,0002) |
+| elle yazılmış beceri kütüphanesi, 4 sahne ailesi (400) | %93,8; yalnız C %59,5 (MuJoCo: %97,8 ve %64,7) |
+| aynı bölümler, L ile | %96,5 (elle yazılmış kütüphaneye karşı p = 0,043) |
+
+MuJoCo'daki gibi en büyük kazanç itme sonrası yeniden ölçmeden geliyor, kapsamı ise beceri kütüphanesi genişletiyor. MuJoCo'da eğitilen hata izleyicisi Isaac'e aktarılamadı.
+
+### 10.3 Geç bulunan fizik hatası ve düzeltmesi
+
+Geliştirme sırasında kullanılan bir çözücü ayarı (240 Hz'te 255 konum yinelemesi) itilen nesneleri fırlatıyordu: el en çok 23 mm/s giderken nesnelerin tepe hızının ortancası 495 mm/s idi. Zaman adımı, nesne hareketi az değişene kadar inceltildi:
+
+| ayar | nesnenin tepe hızı, ortanca / en çok (mm/s) |
+|---|---|
+| 255 yineleme, 240 Hz (bırakıldı) | 495 / 1702 |
+| **32 yineleme, 480 Hz (aşağıda kullanılan)** | 172 / 393 |
+| 32 yineleme, 960 Hz | 144 / 325 |
+| 32 yineleme, 1920 Hz | 137 / 241 |
+
+Ayar başarı oranına göre değil, nesne hızına ve masaya batmaya göre seçildi. 10.4–10.6'daki bütün sonuçlar bundan sonra, yeni yerleşimlerde ölçüldü; bırakılan ayarla alınan sonuçlar raporlanmıyor.
+
+### 10.4 Öğrenilmiş beceri, kural tabanlı beceri ve FlatLab itmesi
+
+84 sert ince nesne × 5 kalınlık, bütün yöntemlerde aynı bölümler. Nesne maskesi hepsinde simülatörden. FlatLab itmesi, yayımlanan stratejinin **bizim uyarlamamız**, özgün kodu değil. Her adımdan sonra nesnenin gerçek konumunu okuyor; L ve kural tabanlı beceri kamerayla ölçüyor.
+
+| kalınlık | L (öğrenilmiş) | kural tabanlı | FlatLab, 5 cm adım | FlatLab, 8 mm adım |
+|---|---|---|---|---|
+| 2 mm | 78/84 | 64/84 | 44/84 | 69/84 |
+| 3 mm | 78/84 | 69/84 | 46/84 | 78/84 |
+| 5 mm | 79/84 | 75/84 | 55/84 | 78/84 |
+| 7 mm | 79/84 | 74/84 | 44/84 | 76/84 |
+| 10 mm | 79/84 | 71/84 | 47/84 | 68/84 |
+| **toplam** | **393/420 (%93,6)** | 353/420 (%84,0) | 236/420 (%56,2) | 369/420 (%87,9) |
+| L'ye karşı p (McNemar) | – | 3 × 10⁻⁶ | 5 × 10⁻³⁶ | 0,002 |
+| L'nin eğitiminde olmayan 22 nesne | **104/110** | 94/110 (p = 0,03) | 57/110 (p < 10⁻¹²) | 97/110 (p = 0,09) |
+
+- 84 nesnenin 62'si L'nin eğitiminde kullanıldı. Diğer 22 nesnede başarısı aynı (%94,5), ama 8 mm adımlı itmeye üstünlüğü orada artık anlamlı değil.
+- 8 mm adımlı itmeyle fark 2 ve 10 mm'den geliyor; 3–7 mm'de iki yöntem yaklaşık eşit.
+- FlatLab tabakları: L 50/50, kural tabanlı 44/50 (p = 0,03).
+
+### 10.5 Ana test: yalnızca kamera ve robot algılayıcıları
+
+Simülatör bilgisinin yerini alanlar:
+
+- **Nesne sınırı:** hazır eğitilmiş Grounding DINO ve SAM 2.
+- **Kamera yeri:** görülen masaya göre düzeltiliyor.
+- **Temas, kavrama ve başarı kararı:** eklem torkundan gelen kuvvet, parmak açıklığı ve el yüksekliği.
+
+İki kamera koşulunda da yalnız simülatörün bilebileceği değerler becerilerden gizlendi. Son koşula her bölümde yeniden çekilen dört tür hata eklendi: kamera yeri (eksen başına standart sapma 3 mm ve 0,3°), görüntü (parlaklık, renk, bulanıklık, gürültü), sahne (ışık ve masa yüzeyi) ve robot algılayıcıları (kuvvet ve parmak açıklığı).
+
+| sahne | simülatör maskesi | yalnızca kamera | kamera + dört hata |
+|---|---|---|---|
+| kumaş | 50/50 | 48/50 | 46/50 |
+| kalemlikteki kalem | 100/100 | 95/100 | 96/100 |
+| tabak | 50/50 | 50/50 | 49/50 |
+| sert 2 mm | 78/84 | 78/84 | 72/84 |
+| sert 5 mm | 80/84 | 80/84 | 77/84 |
+| sert 10 mm | 82/84 | 81/84 | 80/84 |
+| **toplam** | **440/452 (%97,3)** | **432/452 (%95,6)** | **420/452 (%92,9)** |
+
+- Kamera ile simülatör maskesi arasında anlamlı fark yok (14'e 6 bölüm, p = 0,12).
+- Dört hata birlikte 2,7 puan kaybettiriyor (22'ye 10, p = 0,050).
+- L'nin hiç görmediği 22 nesnede: 63/66, 63/66 ve 60/66.
+- Robotun kendi başarı kararı 904 kameralı bölümün hepsinde doğru.
+- **Kuvvet:** 1356 bölümün 7'sinde ölçülen kuvvet 100 N'yi aştı. En kötüsünde kupadaki keçeli kalem tabak sanıldı ve kol üstüne bastırdı: ölçülen 230 N, simülatörde robot–masa kuvveti anlık 1362 N. 120 N'lik durdurma ancak kuvvet oluştuktan sonra çalışıyor.
+
+### 10.6 Kenarının altında gerçek boşluk olan tabaklar
+
+FlatLab tabaklarının kenarı altında boşluk yok; `rim_lift` bu yüzden orada 2/50'de kaldı. İki derin SimReady tabağında boşluk var. 70 N kavrama ve simülatörden gelen tabak geometrisiyle:
+
+| koşul | başarı |
+|---|---|
+| nominal | 48/50 |
+| ilk kavrama 25 mm kaydırılmış, yeniden deneme yok | 33/50 |
+| ilk kavrama 25 mm kaydırılmış, yeniden ölçüp deneme var | 45/50 (12'ye 0 bölüm, p = 0,0005) |
+| nominal, tabak stereo kamerayla ölçülüyor (ilk 20 bölüm) | 13/20 (aynı 20 bölümde simülatör geometrisiyle: 20/20, p = 0,016) |
+
+- Gerçek boşluk olunca beceri çalışıyor; kapalı çevrim verilen hatanın çoğunu geri alıyor.
+- Kamera ölçümüyle hataların çoğu kaldırmada ya da sonrasındaki yeniden ölçmede çıktı. Kameralı sistem için henüz hazır değil.
+- Kameralı sistem `rim_lift` kullanmıyor, tabağı L ile kenardan taşırıyor. Altı SimReady tabağının hepsinde **48/60**: üç küçük tabakta 30/30, üç büyük tabakta (24–27 cm) 18/30. Büyük tabaklardaki hatalar: itme noktasına kol yetişmedi (4), kuvvet durdurması çalıştı (6; bunların 3'ünde tabak düz nesne sanılmıştı), tabak düştü ya da tutulamadı (2). Bu bölümlerin birinde robot başardığını sandı, ama başarmamıştı.
+
+### 10.7 Hata önleme için VLM
+
+- Turlar arasında sorulan qwen3-vl (4B) hatayı öngörmedi (AUC 0,49), kapalı çevrimde de anlamlı fark yaratmadı.
+- Robometer-4B bölüm sonunda hatayı tanıyor (AUC 0,88), ama önceden uyarmıyor.
+- İkisi de sistemde yok.
+
+### 10.8 Gösterilen ve gösterilmeyen
+
+- **Gösterilen:** simülasyonda, yalnızca gerçek robotta bulunan algılayıcıları kullanan sistem dört ince nesne ailesinde %95,6, kalibrasyon, görüntü, sahne ve algılayıcı hatalarıyla %92,9 başarılı. Robot arayüzü simülatörden ayrı; bütün akış simülatör modülleri engellenmişken, kayıtlı görüntüler ve kinematik kolla da baştan sona çalıştı.
+- **Gösterilmeyen:** gerçek robotta çalıştığı. Sürücü gecikmesi, tork ölçümünün gerçek hatası, yumuşak temas ve kablolar modellenmedi.
+- **Nesne örtüşmesi:** ana testteki tabak, kalem ve kumaş nesneleri geliştirmede de kullanıldı; yalnız yerleşimler yeni. Başka nesnelerle test sert ailede (başarı aynı) ve tabakta (daha düşük: 48/60, Bölüm 10.6) yapıldı.
+- **Gerçek denemeden önce:** masa ve robot tabanı ölçülmeli, kameralar kalibre edilmeli, düşük hızda ve robotun kendi çarpışma durdurması açıkken başlanmalı, yukarıdaki yanlış sınıflandırmaya karşı koruma eklenmeli.
+
+## 11. Tekrar üretme
 
 Ortam: conda `robosuite_env`, komutlar repo kökünden `PYTHONPATH=.` ile. Testler:
 
@@ -309,11 +420,11 @@ PYTHONPATH=. conda run -n robosuite_env python -m pytest -q -p no:cacheprovider 
 - 4 GB GPU nedeniyle aynı anda tek bir render süreci çalışmalı (EGL çakışması).
 - VLM koşularında Ollama'nın gemma3 CPU çalıştırıcısı görüntülü çağrı başına ~300 MB bellek sızdırıyor. Seçici modeli 10 çağrıda bir boşaltıyor (`reload_every`). Uzun koşularda bilgisayar uykuya geçmemeli.
 
-## 11. Canlı izleme
+## 12. Canlı izleme
 
 İki tür izleme var: robotu bir pencerede **canlı izlemek** ve uzun koşuların **ilerlemesini takip etmek**.
 
-### 11.1 Robotu canlı izlemek
+### 12.1 Robotu canlı izlemek
 
 Ekran gerekir (`DISPLAY` ayarlı olmalı). Komutlar repo kökünden `PYTHONPATH=.` ile, `robosuite_env` ortamında çalışır.
 
@@ -364,7 +475,7 @@ Tuşlar: boşluk duraklat, n sonraki bölüm, q / ESC çık.
 - **Ekransız sahne önizlemesi (PNG):** `python tools/preview_skill_scenes.py`
 - **9.7 matrisinin sahne görüntüleri:** `results/faz9/matrix/images/` (repoda tutulmuyor, matris betiği yeniden üretir).
 
-### 11.2 Uzun koşuların ilerlemesini izlemek
+### 12.2 Uzun koşuların ilerlemesini izlemek
 
 Deney betikleri arka planda çalışır. Her bölüm bitince `results/.../*.jsonl` dosyasına bir satır yazılır; konsol çıktısı `run.log`'a gider.
 

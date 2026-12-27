@@ -159,6 +159,8 @@ class StereoRig:
         L = np.asarray(self.ann["left_rgb"].get_data())[..., :3].copy()
         Rr = np.asarray(self.ann["right_rgb"].get_data())[..., :3].copy()
         depth = np.asarray(self.ann["distance_to_image_plane"].get_data()).astype(np.float64)
+        if self.env.SENSORS:                         # rendered depth is not available to the robot (used as a validity mask only)
+            depth = np.ones_like(depth)
         seg = self.ann["instance_id_segmentation"].get_data()
         ids, info = np.asarray(seg["data"]), seg["info"]["idToLabels"]
         obj_ids = [int(i) for i, path in info.items() if str(path).startswith("/World/Thin")]

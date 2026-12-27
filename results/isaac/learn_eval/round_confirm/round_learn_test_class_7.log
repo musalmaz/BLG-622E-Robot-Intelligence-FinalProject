@@ -1,0 +1,52 @@
+[learn] pool ['learn_test_class'] (8 objects) policy data/learn/l3.pt eps 0.0 n 50 done 0
+[learn] Clock/Clock3                  7.0 mm seed 4100000: OK   success                    stage pinch push_ok True over [-22.8, -3.3, 7.2, 13.4, 17.5] src {'push': 'model', 'pinch': 'model'} 12.5s
+[learn] Disk_Case/Disk_Case1          7.0 mm seed 4100001: OK   success                    stage pinch push_ok True over [-22.2, 4.2, 19.3, 22.6] src {'push': 'model', 'pinch': 'model'} 11.3s
+[learn] Disk_Case/Disk_Case2          7.0 mm seed 4100002: OK   success                    stage pinch push_ok True over [-25.8, 3.9, 18.7, 20.7, 23.1] src {'push': 'model', 'pinch': 'model'} 12.2s
+[learn] Disk_Case/Disk_Case1          7.0 mm seed 4100003: OK   success                    stage pinch push_ok True over [-19.2, 5.8, 18.0, 22.3] src {'push': 'model', 'pinch': 'model'} 11.4s
+[learn] Clock/Clock2                  7.0 mm seed 4100004: OK   success                    stage pinch push_ok True over [-31.3, 0.2, 15.6, 20.8, 23.6] src {'push': 'model', 'pinch': 'model'} 12.4s
+[learn] Disk_Case/Disk_Case2          7.0 mm seed 4100005: OK   success                    stage pinch push_ok True over [-23.8, 3.6, 18.6, 27.0] src {'push': 'model', 'pinch': 'model'} 11.6s
+[learn] Disk_Case/Disk_Case1          7.0 mm seed 4100006: OK   success                    stage pinch push_ok True over [-25.3, 5.0, 18.3, 20.9, 23.1] src {'push': 'model', 'pinch': 'model'} 12.8s
+[learn] Disk_Case/Disk_Case4          7.0 mm seed 4100007: OK   success                    stage pinch push_ok True over [-23.1, -6.0, 10.0, 11.0, 18.2, 22.7] src {'push': 'model', 'pinch': 'model'} 13.7s
+[learn] Disk_Case/Disk_Case3          7.0 mm seed 4100008: OK   success                    stage pinch push_ok True over [-24.0, 3.9, 21.0, 26.9, 30.1] src {'push': 'model', 'pinch': 'model'} 12.7s
+[learn] Clock/Clock4                  7.0 mm seed 4100009: OK   success                    stage pinch push_ok True over [-28.8, -3.9, 6.1, 17.0, 22.2] src {'push': 'model', 'pinch': 'model'} 13.1s
+[learn] Clock/Clock4                  7.0 mm seed 4100010: OK   success                    stage pinch push_ok True over [-23.3, 4.9, 15.8, 20.5, 22.5] src {'push': 'model', 'pinch': 'model'} 12.9s
+[learn] Clock/Clock2                  7.0 mm seed 4100011: OK   success                    stage pinch push_ok True over [-26.4, -1.3, 9.4, 14.3, 18.8, 21.6] src {'push': 'model', 'pinch': 'model'} 14.3s
+[learn] Disk_Case/Disk_Case1          7.0 mm seed 4100012: OK   success                    stage pinch push_ok True over [-22.2, -0.6, 12.6, 19.1, 22.7] src {'push': 'model', 'pinch': 'model'} 12.8s
+[learn] Disk_Case/Disk_Case2          7.0 mm seed 4100013: OK   success                    stage pinch push_ok True over [-25.5, 3.0, 15.2, 23.2] src {'push': 'model', 'pinch': 'model'} 11.3s
+[learn] Clock/Clock1                  7.0 mm seed 4100014: OK   success                    stage pinch push_ok True over [-33.8, -0.9, 13.3, 18.7, 21.5] src {'push': 'model', 'pinch': 'model'} 13.0s
+[learn] Clock/Clock4                  7.0 mm seed 4100015: OK   success                    stage pinch push_ok True over [-24.9, 3.7, 17.7, 22.5] src {'push': 'model', 'pinch': 'model'} 11.4s
+[learn] Clock/Clock2                  7.0 mm seed 4100016: OK   success                    stage pinch push_ok True over [-25.8, 4.3, 19.6, 23.0] src {'push': 'model', 'pinch': 'model'} 11.5s
+[learn] Clock/Clock2                  7.0 mm seed 4100017: OK   success                    stage pinch push_ok True over [-24.8, -0.4, 12.1, 19.6, 23.0] src {'push': 'model', 'pinch': 'model'} 12.3s
+[learn] Disk_Case/Disk_Case2          7.0 mm seed 4100018: OK   success                    stage pinch push_ok True over [-33.4, -4.1, 14.8, 23.7] src {'push': 'model', 'pinch': 'model'} 11.6s
+[learn] Disk_Case/Disk_Case1          7.0 mm seed 4100019: OK   success                    stage pinch push_ok True over [-14.4, 2.6, 18.5, 26.9] src {'push': 'model', 'pinch': 'model'} 12.1s
+[learn] Clock/Clock1                  7.0 mm seed 4100020: OK   success                    stage pinch push_ok True over [-31.6, 1.4, 13.5, 23.5] src {'push': 'model', 'pinch': 'model'} 12.2s
+[learn] Disk_Case/Disk_Case2          7.0 mm seed 4100021: OK   success                    stage pinch push_ok True over [-29.2, 0.9, 15.9, 33.9] src {'push': 'model', 'pinch': 'model'} 12.1s
+[learn] Clock/Clock3                  7.0 mm seed 4100022: OK   success                    stage pinch push_ok True over [-30.4, -1.6, 18.4, 22.4] src {'push': 'model', 'pinch': 'model'} 11.6s
+[learn] Clock/Clock1                  7.0 mm seed 4100023: OK   success                    stage pinch push_ok True over [-25.9, 3.2, 13.7, 17.7, 22.0] src {'push': 'model', 'pinch': 'model'} 13.3s
+[learn] Disk_Case/Disk_Case4          7.0 mm seed 4100024: OK   success                    stage pinch push_ok True over [-19.1, 5.9, 20.1, 24.0] src {'push': 'model', 'pinch': 'model'} 11.2s
+[learn] Disk_Case/Disk_Case3          7.0 mm seed 4100025: OK   success                    stage pinch push_ok True over [-22.2, 5.6, 20.5, 27.4] src {'push': 'model', 'pinch': 'model'} 11.7s
+[learn] Disk_Case/Disk_Case1          7.0 mm seed 4100026: OK   success                    stage pinch push_ok True over [-31.4, -3.7, 14.1, 24.4] src {'push': 'model', 'pinch': 'model'} 12.4s
+[learn] Disk_Case/Disk_Case1          7.0 mm seed 4100027: OK   success                    stage pinch push_ok True over [-10.9, 6.7, 22.9] src {'push': 'model', 'pinch': 'model'} 10.6s
+[learn] Clock/Clock1                  7.0 mm seed 4100028: OK   success                    stage pinch push_ok True over [-24.0, 3.0, 15.3, 20.8, 23.9] src {'push': 'model', 'pinch': 'model'} 12.1s
+[learn] Clock/Clock3                  7.0 mm seed 4100029: OK   success                    stage pinch push_ok True over [-25.1, -1.4, 16.4, 20.9, 23.6] src {'push': 'model', 'pinch': 'model'} 12.8s
+[learn] Disk_Case/Disk_Case4          7.0 mm seed 4100030: OK   success                    stage pinch push_ok True over [-23.5, 4.7, 20.1, 23.8] src {'push': 'model', 'pinch': 'model'} 11.5s
+[learn] Disk_Case/Disk_Case1          7.0 mm seed 4100031: OK   success                    stage pinch push_ok True over [-27.1, 2.4, 18.8, 21.9] src {'push': 'model', 'pinch': 'model'} 12.4s
+[learn] Clock/Clock3                  7.0 mm seed 4100032: OK   success                    stage pinch push_ok True over [-27.7, -2.9, 9.9, 12.9, 18.6, 22.0] src {'push': 'model', 'pinch': 'model'} 13.8s
+[learn] Disk_Case/Disk_Case3          7.0 mm seed 4100033: OK   success                    stage pinch push_ok True over [-29.8, -0.0, 11.0, 17.8, 22.0] src {'push': 'model', 'pinch': 'model'} 12.9s
+[learn] Clock/Clock3                  7.0 mm seed 4100034: OK   success                    stage pinch push_ok True over [-28.0, -4.3, 9.9, 16.4, 20.6, 22.7] src {'push': 'model', 'pinch': 'model'} 14.2s
+[learn] Clock/Clock1                  7.0 mm seed 4100035: OK   success                    stage pinch push_ok True over [-23.9, 1.3, 14.2, 17.9, 21.0, 24.6] src {'push': 'model', 'pinch': 'model'} 14.6s
+[learn] Clock/Clock3                  7.0 mm seed 4100036: OK   success                    stage pinch push_ok True over [-20.9, 4.3, 17.0, 20.0, 22.8] src {'push': 'model', 'pinch': 'model'} 12.9s
+[learn] Disk_Case/Disk_Case2          7.0 mm seed 4100037: OK   success                    stage pinch push_ok True over [-9.5, 11.7, 23.1, 21.4] src {'push': 'model', 'pinch': 'model'} 11.2s
+[learn] Clock/Clock1                  7.0 mm seed 4100038: OK   success                    stage pinch push_ok True over [-25.7, 1.8, 17.0, 19.8, 26.0] src {'push': 'model', 'pinch': 'model'} 12.7s
+[learn] Disk_Case/Disk_Case2          7.0 mm seed 4100039: OK   success                    stage pinch push_ok True over [-36.5, 17.5, 24.8] src {'push': 'model', 'pinch': 'model'} 10.5s
+[learn] Clock/Clock2                  7.0 mm seed 4100040: OK   success                    stage pinch push_ok True over [-27.7, 2.8, 15.1, 23.3] src {'push': 'model', 'pinch': 'model'} 11.9s
+[learn] Clock/Clock4                  7.0 mm seed 4100041: OK   success                    stage pinch push_ok True over [-29.8, 2.4, 13.1, 20.6, 21.6] src {'push': 'model', 'pinch': 'model'} 12.8s
+[learn] Clock/Clock2                  7.0 mm seed 4100042: OK   success                    stage pinch push_ok True over [-27.0, -0.3, 11.8, 17.2, 21.5] src {'push': 'model', 'pinch': 'model'} 13.4s
+[learn] Clock/Clock2                  7.0 mm seed 4100043: OK   success                    stage pinch push_ok True over [-25.8, -0.2, 10.8, 17.7, 19.5, 22.5] src {'push': 'model', 'pinch': 'model'} 14.0s
+[learn] Clock/Clock3                  7.0 mm seed 4100044: OK   success                    stage pinch push_ok True over [-32.1, 0.6, 12.9, 18.5, 21.9] src {'push': 'model', 'pinch': 'model'} 12.9s
+[learn] Disk_Case/Disk_Case1          7.0 mm seed 4100045: OK   success                    stage pinch push_ok True over [-16.1, 5.1, 14.3, 20.3, 23.0] src {'push': 'model', 'pinch': 'model'} 13.1s
+[learn] Disk_Case/Disk_Case1          7.0 mm seed 4100046: OK   success                    stage pinch push_ok True over [-15.0, 9.2, 18.6, 22.9] src {'push': 'model', 'pinch': 'model'} 11.7s
+[learn] Clock/Clock1                  7.0 mm seed 4100047: OK   success                    stage pinch push_ok True over [-30.7, 0.9, 14.2, 20.6, 20.8, 24.9] src {'push': 'model', 'pinch': 'model'} 14.2s
+[learn] Clock/Clock4                  7.0 mm seed 4100048: OK   success                    stage pinch push_ok True over [-32.0, -12.5, 3.5, 11.6, 19.4, 21.8] src {'push': 'model', 'pinch': 'model'} 13.3s
+[learn] Disk_Case/Disk_Case3          7.0 mm seed 4100049: OK   success                    stage pinch push_ok True over [-12.6, 10.4, 21.0, 27.5, 30.6] src {'push': 'model', 'pinch': 'model'} 12.6s
+[learn] SUMMARY 50/50 success, push_ok 50, this run 50 in 651 s

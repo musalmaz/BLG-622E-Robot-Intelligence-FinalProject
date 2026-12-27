@@ -1,0 +1,10 @@
+[learn] pool ['learn_test_instance'] (14 objects) policy data/learn/l3.pt eps 0.0 n 8 done 0
+[learn] Keyboard/Keyboard3            2.0 mm seed 4000010: OK   success                    stage pinch push_ok True over [-10.3, 10.2, 18.5, 22.5] src {'push': 'model', 'pinch': 'model'} 11.5s
+[learn] Keyboard/Keyboard3            2.0 mm seed 4000011: OK   success                    stage pinch push_ok True over [-20.2, 7.5, 19.0, 22.6] src {'push': 'model', 'pinch': 'model'} 12.0s
+[learn] Book/Book5                    2.0 mm seed 4000012: OK   success                    stage pinch push_ok True over [-14.3, 9.7, 25.5] src {'push': 'model', 'pinch': 'model'} 9.2s
+[learn] Mouse_Pad/Mouse_Pad4          2.0 mm seed 4000013: FAIL fail:lost                  stage push push_ok False over [-23.9, -8.1, 7.0, 17.1] src {'push': 'model'} 6.1s
+[learn] Plate/Plate6                  2.0 mm seed 4000014: OK   success                    stage pinch push_ok True over [-24.9, 1.4, 13.8, 21.0, 23.4] src {'push': 'model', 'pinch': 'model'} 11.2s
+[learn] Mouse_Pad/Mouse_Pad4          2.0 mm seed 4000015: FAIL fail:lost                  stage push push_ok False over [-37.1, -3.1, 7.0, 12.6, 15.8] src {'push': 'model'} 6.6s
+[learn] Book/Book5                    2.0 mm seed 4000016: OK   success                    stage pinch push_ok True over [-26.0, 0.3, 14.0, 20.7, 23.4] src {'push': 'model', 'pinch': 'model'} 11.5s
+[learn] Pad/Pad6                      2.0 mm seed 4000017: OK   success                    stage pinch push_ok True over [-12.0, 10.6, 23.2] src {'push': 'model', 'pinch': 'model'} 9.7s
+[learn] SUMMARY 6/8 success, push_ok 6, this run 8 in 82 s

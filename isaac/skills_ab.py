@@ -142,6 +142,7 @@ class SkillEnv(ThinEdgeEnv):
         self.air = 0
         self.steps = 0
         self.safety_reason, self.f_table_peak, self.f_other_peak = "", 0.0, 0.0
+        self.grip_air, self._grip_z, self.f_ext_peak, self.f_ext = 0, None, 0.0, 0.0
         self._viol, self.f_spikes = 0, 0
         self.hold_needed = int(round(c.hold_time_s * c.control_hz))
         for _ in range(30):
@@ -449,7 +450,7 @@ def pinch_close(ctx):
 def pinch_lift(ctx):
     cur = ctx.env.tcp()[0].copy()
     ok = yield from C.move(ctx, cur + np.array([0, 0, 0.10]), ctx.R_grasp, 1.0, speed=0.4, tol=0.01, max_steps=200)
-    ok = ok or ctx.env.object_height() > ctx.cfg.lift_height
+    ok = ok or ctx.env.lifted()
     if not ok:
         ctx.info["fail_reason"] = "lift"
     return ok
@@ -458,11 +459,11 @@ def pinch_lift(ctx):
 def hold(ctx):
     pos = ctx.env.tcp()[0].copy()
     for _ in range(ctx.cfg.hold_steps):
-        if ctx.env.success():
+        if ctx.env.believes_success() and not ctx.env.SENSORS:      # sensors: watch the grip over the whole hold
             return True
         ctx.env.step(pos, ctx.R_grasp, 1.0)
         yield
-    if not ctx.env.success():
+    if not ctx.env.believes_success():
         ctx.info["fail_reason"] = "dropped"
         return False
     return True
@@ -551,7 +552,7 @@ def rim_lift(ctx):
     ok = yield from C.move(ctx, cur + np.array([0, 0, 0.03]), ctx.R_grasp, 1.0, speed=0.2, tol=0.008, max_steps=80)
     tgt = cur + np.array([0.04 * u[0], 0.04 * u[1], ctx.cfg.lift_height + ctx.feat.extra["plate_radius"]])
     ok = (yield from C.move(ctx, tgt, ctx.R_grasp, 1.0, speed=0.3, tol=0.01, max_steps=250)) or ok
-    ok = ok or ctx.env.object_height() > ctx.cfg.lift_height
+    ok = ok or ctx.env.lifted()
     if not ok:
         ctx.info["fail_reason"] = "lift"
     return ok
@@ -623,9 +624,10 @@ def push_rim_push(ctx):
         if not ok:
             ctx.info["fail_reason"] = "push_unreachable"
             return False
+        env.tare()
         z, touched = env.tcp()[0][2], False
         for _ in range(120):
-            if env.object_force() > TOUCH_N or env.contact_forces()[0] > TOUCH_N:
+            if env.touching(TOUCH_N):
                 touched = True
                 break
             z = max(z - (SLOW_STEP if z - TIP_BELOW_TCP - tz < 0.012 else DESCEND_STEP), tz + TIP_BELOW_TCP)
@@ -709,7 +711,7 @@ def push_rim_lift(ctx):
     yield from C.move(ctx, out, ctx.R_grasp, 1.0, speed=0.3, tol=0.006, max_steps=60)
     top = out + np.array([0, 0, c.lift_height_eef + ctx.feat.extra["plate_radius"]])
     ok = yield from C.move(ctx, top, ctx.R_grasp, 1.0, speed=0.4, tol=0.01, max_steps=200)
-    ok = ok or ctx.env.object_height() > c.lift_height
+    ok = ok or ctx.env.lifted()
     if not ok:
         ctx.info["fail_reason"] = "lift"
     return ok
@@ -732,7 +734,7 @@ def backoff(ctx):
         env.step(pos, R, -1.0)
         yield
     yield from C.move(ctx, pos + np.array([0.0, 0.0, 0.08]), R, -1.0, speed=0.5, tol=0.01, max_steps=80)
-    if hasattr(env, "home_joints"):                        # cloth: back to the start joint posture (skill_cloth.ClothEnv.home_joints)
+    if hasattr(env, "perceive"):                           # cloth: back to the start joint posture (also the pen scene)
         yield from env.home_joints()
         return
     pos = env.tcp()[0].copy()
@@ -796,7 +798,7 @@ def run_skill_episode(env, rig, skill, seed, asset, perception="sgbm", recovery=
             if reason:
                 break
         if reason is None:
-            result = "success" if env.success() else None
+            result = "success" if env.believes_success() else None
             if result is None:
                 reason = "dropped"
         if result:
@@ -821,6 +823,6 @@ def run_skill_episode(env, rig, skill, seed, asset, perception="sgbm", recovery=
             if on_step:
                 on_step(env)
     ok = bool(env.success())
-    return dict(success=ok, result=result if not (result == "success" and not ok) else "fail:hold", steps=env.steps, seed=seed,
+    return dict(success=ok, believed=result == "success", result=result if not (result == "success" and not ok) else "fail:hold", steps=env.steps, seed=seed,
                 skill=skill, retries=attempt, log=log, feat_err=feat_err, f_table_peak=env.f_table_peak, f_other_peak=env.f_other_peak,
                 **env.obj_info, **{k: v for k, v in ctx.info.items() if isinstance(v, (int, float, str, bool))})

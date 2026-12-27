@@ -24,3 +24,7 @@ results/cloth*/**/*.log
 results/bend/**/*.log
 results/gso/*.log
 results/wall_lean/*.log
+
+# camera images of test episodes
+/results/**/*.jpg
+/results/isaac/vision/worst.png

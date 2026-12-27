@@ -1,0 +1,52 @@
+[sk] skill rim_lift cond perturb_loop offset 25.0 mm perception oracle objects ['SR/dishware_plate_a02', 'SR/dishware_plate_a03'] thick [0] set ['grip_force=70', 'f_table_max=120'] skp []
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996000: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 15.6 mm steps=739 20.1s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996000: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.9 mm steps=742 20.2s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996001: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 0.0 mm h +0.0 mm grip 0.0 mm steps=474 12.3s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996001: OK   success                      retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.0 mm h +0.0 mm grip 13.2 mm steps=1512 39.6s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996002: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.2 mm steps=744 20.4s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996002: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 12.6 mm steps=746 19.8s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996003: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.0 mm h +0.0 mm grip 13.1 mm steps=1346 34.9s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996003: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.0 mm h +0.0 mm grip 13.4 mm steps=1354 34.8s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996004: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 17.1 mm steps=743 20.4s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996004: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 14.4 mm steps=747 20.7s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996005: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 14.8 mm steps=743 20.4s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996005: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.4 mm steps=747 19.9s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996006: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.9 mm steps=733 20.2s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996006: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 14.1 mm steps=736 20.4s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996007: FAIL fail:miss_infeasible         retries=1 log=[('skill', 'miss')] perc pos 0.0 mm h +0.0 mm grip 0.0 mm steps=464 12.1s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996007: FAIL fail:approach_unreachable    retries=2 log=[('skill', 'lift'), ('skill', 'approach_unreachable'), ('skill', 'approach_unreachable')] perc pos 0.0 mm h +0.0 mm grip 7.6 mm steps=2300 57.7s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996008: FAIL fail:grasp_lost_infeasible   retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.0 mm h +0.0 mm grip 10.2 mm steps=468 12.6s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996008: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 9.8 mm steps=738 20.3s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996009: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 16.3 mm steps=744 19.9s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996009: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 14.0 mm steps=747 20.6s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996010: OK   success                      retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.0 mm h +0.0 mm grip 14.9 mm steps=1470 38.3s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996010: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 11.1 mm steps=760 20.1s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996011: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.0 mm h +0.0 mm grip 13.2 mm steps=1327 35.2s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996011: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.0 mm h +0.0 mm grip 12.7 mm steps=1333 34.8s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996012: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 14.5 mm steps=730 19.7s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996012: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 14.7 mm steps=733 20.2s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996013: OK   success                      retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.0 mm h +0.0 mm grip 13.6 mm steps=1468 38.8s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996013: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 12.9 mm steps=743 20.8s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996014: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 15.3 mm steps=741 20.8s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996014: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 12.7 mm steps=743 20.0s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996015: FAIL fail:miss                    retries=2 log=[('skill', 'lift'), ('skill', 'miss'), ('skill', 'miss')] perc pos 0.0 mm h +0.0 mm grip 0.0 mm steps=1953 52.4s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996015: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 9.7 mm steps=754 20.6s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996016: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 14.6 mm steps=733 20.5s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996016: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.6 mm steps=737 19.9s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996017: OK   success                      retries=1 log=[('monitor', 'grasp_lost')] perc pos 0.0 mm h +0.0 mm grip 14.1 mm steps=1516 40.3s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996017: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.9 mm steps=740 19.8s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996018: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 16.5 mm steps=730 20.3s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996018: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.0 mm steps=733 20.2s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996019: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 17.8 mm steps=757 21.4s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996019: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 14.1 mm steps=761 21.2s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996020: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.0 mm h +0.0 mm grip 12.9 mm steps=1321 34.3s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996020: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.0 mm h +0.0 mm grip 12.4 mm steps=1330 34.2s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996021: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 15.8 mm steps=738 20.5s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996021: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 12.5 mm steps=741 19.8s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996022: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.0 mm h +0.0 mm grip 13.1 mm steps=1318 34.2s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996022: OK   success                      retries=1 log=[('skill', 'miss')] perc pos 0.0 mm h +0.0 mm grip 13.5 mm steps=1325 34.4s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996023: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 14.5 mm steps=735 19.8s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996023: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.5 mm steps=740 20.5s
+[sk] rim_lift perturb_loop SR/dishware_plate_a02  0 mm seed 996024: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 16.9 mm steps=743 20.3s
+[sk] rim_lift perturb_loop SR/dishware_plate_a03  0 mm seed 996024: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 14.2 mm steps=747 20.6s
+[sk] SUMMARY rim_lift perturb_loop: 45/50 = 90.0%, this run 50 in 1251 s

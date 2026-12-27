@@ -1,0 +1,8 @@
+[learn] pool ['learn_test_class'] (8 objects) policy data/learn/l3.pt eps 0.0 n 50 done 0
+[learn] Clock/Clock3                  2.0 mm seed 4100000: OK   success                    stage pinch push_ok True over [-23.3, -4.5, 6.4, 14.9, 17.8] src {'push': 'model', 'pinch': 'model'} 16.9s
+[learn] Disk_Case/Disk_Case1          2.0 mm seed 4100001: OK   success                    stage pinch push_ok True over [-23.2, -0.7, 13.6, 19.3, 23.3] src {'push': 'model', 'pinch': 'model'} 16.5s
+[learn] Disk_Case/Disk_Case2          2.0 mm seed 4100002: OK   success                    stage pinch push_ok True over [-26.8, 0.9, 16.7, 20.7, 22.9] src {'push': 'model', 'pinch': 'model'} 16.0s
+[learn] Disk_Case/Disk_Case1          2.0 mm seed 4100003: OK   success                    stage pinch push_ok True over [-20.2, 5.7, 19.1, 22.4] src {'push': 'model', 'pinch': 'model'} 14.1s
+[learn] Clock/Clock2                  2.0 mm seed 4100004: OK   success                    stage pinch push_ok True over [-32.2, -1.7, 10.8, 17.8, 19.9, 22.3] src {'push': 'model', 'pinch': 'model'} 18.6s
+[learn] Disk_Case/Disk_Case2          2.0 mm seed 4100005: OK   success                    stage pinch push_ok True over [-24.8, 2.8, 18.5, 21.6] src {'push': 'model', 'pinch': 'model'} 14.5s
+[learn] Disk_Case/Disk_Case1          2.0 mm seed 4100006: OK   success                    stage pinch push_ok True over [-25.2, 3.0, 15.8, 21.0, 23.5] src {'push': 'model', 'pinch': 'model'} 15.9s

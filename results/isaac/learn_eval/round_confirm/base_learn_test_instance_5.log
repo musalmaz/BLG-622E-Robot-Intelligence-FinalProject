@@ -1,0 +1,52 @@
+[learn] pool ['learn_test_instance'] (14 objects) policy data/learn/l3.pt eps 0.0 n 50 done 0
+[learn] Magazine/Magazine6            5.0 mm seed 4000000: OK   success                    stage pinch push_ok True over [-9.9, 11.7, 24.0, 31.4] src {'push': 'model', 'pinch': 'model'} 11.1s
+[learn] Book/Book5                    5.0 mm seed 4000001: OK   success                    stage pinch push_ok True over [-21.6, 5.6, 19.7, 26.5, 29.5] src {'push': 'model', 'pinch': 'model'} 12.3s
+[learn] Painting/Painting4            5.0 mm seed 4000002: OK   success                    stage pinch push_ok True over [-11.4, 12.7, 20.4, 24.9, 27.9, 29.7] src {'push': 'model', 'pinch': 'model'} 13.5s
+[learn] Photo_Album/Photo_Album4      5.0 mm seed 4000003: OK   success                    stage pinch push_ok True over [-16.5, 0.6, 10.8, 21.7, 28.1, 31.2] src {'push': 'model', 'pinch': 'model'} 14.2s
+[learn] Chessboard/Chessboard4        5.0 mm seed 4000004: OK   success                    stage pinch push_ok True over [-27.5, 3.5, 17.3, 24.4, 28.0, 30.3] src {'push': 'model', 'pinch': 'model'} 14.0s
+[learn] Plate/Plate6                  5.0 mm seed 4000005: OK   success                    stage pinch push_ok True over [-27.4, 2.7, 16.9, 22.9, 26.8, 24.8, 28.0] src {'push': 'model', 'pinch': 'model'} 16.0s
+[learn] Photo_Album/Photo_Album4      5.0 mm seed 4000006: OK   success                    stage pinch push_ok True over [-13.9, 8.6, 21.3, 27.6, 30.3] src {'push': 'model', 'pinch': 'model'} 12.2s
+[learn] Box/Box8                      5.0 mm seed 4000007: OK   success                    stage pinch push_ok True over [-16.2, 9.0, 21.6, 27.6, 23.7, 27.7, 30.3] src {'push': 'model', 'pinch': 'model'} 14.9s
+[learn] Book/Book5                    5.0 mm seed 4000008: OK   success                    stage pinch push_ok True over [-19.7, -0.3, 8.8, 15.9, 20.2, 23.8, 25.6] src {'push': 'model', 'pinch': 'model'} 15.2s
+[learn] Mouse_Pad/Mouse_Pad4          5.0 mm seed 4000009: OK   success                    stage pinch push_ok True over [-17.5, 5.5, 17.4, 21.2, 25.7, 28.2] src {'push': 'model', 'pinch': 'model'} 13.4s
+[learn] Keyboard/Keyboard3            5.0 mm seed 4000010: OK   success                    stage pinch push_ok True over [-10.4, 12.6, 22.5, 35.2] src {'push': 'model', 'pinch': 'model'} 13.6s
+[learn] Keyboard/Keyboard3            5.0 mm seed 4000011: OK   success                    stage pinch push_ok True over [-19.1, 4.4, 19.2, 25.4, 35.8] src {'push': 'model', 'pinch': 'model'} 14.9s
+[learn] Book/Book5                    5.0 mm seed 4000012: OK   success                    stage pinch push_ok True over [-13.3, 9.3, 22.2, 27.6, 31.0] src {'push': 'model', 'pinch': 'model'} 12.8s
+[learn] Mouse_Pad/Mouse_Pad4          5.0 mm seed 4000013: FAIL fail:lost                  stage push push_ok False over [-22.9, -8.9, 7.5, 22.1, 27.1] src {'push': 'model'} 7.3s
+[learn] Plate/Plate6                  5.0 mm seed 4000014: OK   success                    stage pinch push_ok True over [-24.9, 2.9, 17.2, 24.3, 29.8] src {'push': 'model', 'pinch': 'model'} 12.3s
+[learn] Mouse_Pad/Mouse_Pad4          5.0 mm seed 4000015: FAIL fail:lost                  stage push push_ok False over [-36.0, 0.6, 14.3] src {'push': 'model'} 4.7s
+[learn] Book/Book5                    5.0 mm seed 4000016: OK   success                    stage pinch push_ok True over [-25.2, 0.5, 16.0, 22.4, 26.1] src {'push': 'model', 'pinch': 'model'} 12.6s
+[learn] Pad/Pad6                      5.0 mm seed 4000017: OK   success                    stage pinch push_ok True over [-11.0, 10.5, 21.0, 28.0, 32.1] src {'push': 'model', 'pinch': 'model'} 13.5s
+[learn] Photo_Album/Photo_Album4      5.0 mm seed 4000018: OK   success                    stage pinch push_ok True over [-32.2, 2.1, 18.1, 30.6] src {'push': 'model', 'pinch': 'model'} 11.5s
+[learn] Painting/Painting4            5.0 mm seed 4000019: OK   success                    stage pinch push_ok True over [-18.4, 4.0, 11.8, 16.7, 21.1, 23.8, 26.1] src {'push': 'model', 'pinch': 'model'} 15.3s
+[learn] Painting/Painting4            5.0 mm seed 4000020: OK   success                    stage pinch push_ok True over [-20.1, 4.4, 16.1, 23.9, 28.5] src {'push': 'model', 'pinch': 'model'} 12.6s
+[learn] Magazine/Magazine6            5.0 mm seed 4000021: OK   success                    stage pinch push_ok True over [-22.5, 7.9, 20.0, 25.4, 28.5] src {'push': 'model', 'pinch': 'model'} 12.5s
+[learn] Chessboard/Chessboard4        5.0 mm seed 4000022: OK   success                    stage pinch push_ok True over [-27.2, 1.6, 9.8, 15.4, 7.2, 19.8, 26.6] src {'push': 'model', 'pinch': 'model'} 17.9s
+[learn] Photo_Album/Photo_Album4      5.0 mm seed 4000023: OK   success                    stage pinch push_ok True over [-26.3, 3.8, 19.1, 25.3, 28.9] src {'push': 'model', 'pinch': 'model'} 12.7s
+[learn] Cutting_Board/Cutting_Board6  5.0 mm seed 4000024: OK   success                    stage pinch push_ok True over [-23.0, 2.2, 25.0, 29.3] src {'push': 'model', 'pinch': 'model'} 12.4s
+[learn] Magazine/Magazine6            5.0 mm seed 4000025: OK   success                    stage pinch push_ok True over [-23.5, 4.5, 19.0, 26.4, 29.7] src {'push': 'model', 'pinch': 'model'} 12.9s
+[learn] Laptop/Laptop2                5.0 mm seed 4000026: OK   success                    stage pinch push_ok True over [-12.2, 7.8, 19.1, 26.6, 29.8] src {'push': 'model', 'pinch': 'model'} 19.4s
+[learn] Painting/Painting4            5.0 mm seed 4000027: OK   success                    stage pinch push_ok True over [-27.5, 3.0, 14.3, 23.7, 28.4, 30.1] src {'push': 'model', 'pinch': 'model'} 13.4s
+[learn] Plate/Plate6                  5.0 mm seed 4000028: OK   success                    stage pinch push_ok True over [-40.6, -4.2, 14.4, 24.3, 28.5] src {'push': 'model', 'pinch': 'model'} 13.2s
+[learn] Board/Board6                  5.0 mm seed 4000029: OK   success                    stage pinch push_ok True over [-14.0, 12.1, 10.0, 21.3, 27.0, 30.3] src {'push': 'model', 'pinch': 'model'} 13.9s
+[learn] Board/Board6                  5.0 mm seed 4000030: OK   success                    stage pinch push_ok True over [-21.1, 6.4, 21.3, 26.3, 31.3] src {'push': 'model', 'pinch': 'model'} 12.4s
+[learn] Box/Box8                      5.0 mm seed 4000031: OK   success                    stage pinch push_ok True over [-15.7, 5.0, 9.8, 18.3, 24.1, 27.3, 29.9] src {'push': 'model', 'pinch': 'model'} 15.4s
+[learn] Board/Board6                  5.0 mm seed 4000032: OK   success                    stage pinch push_ok True over [-20.8, 1.6, 14.2, 22.9, 26.8, 28.8] src {'push': 'model', 'pinch': 'model'} 13.7s
+[learn] Painting/Painting4            5.0 mm seed 4000033: OK   success                    stage pinch push_ok True over [-29.7, -0.5, 14.9, 23.6, 28.6] src {'push': 'model', 'pinch': 'model'} 12.4s
+[learn] Painting/Painting4            5.0 mm seed 4000034: OK   success                    stage pinch push_ok True over [-29.0, 0.9, 14.9, 23.2, 27.6] src {'push': 'model', 'pinch': 'model'} 13.0s
+[learn] Chessboard/Chessboard4        5.0 mm seed 4000035: OK   success                    stage pinch push_ok True over [-24.7, 3.3, 18.9, 26.8, 29.7] src {'push': 'model', 'pinch': 'model'} 13.2s
+[learn] Plate/Plate6                  5.0 mm seed 4000036: OK   success                    stage pinch push_ok True over [-38.3, -2.7, 14.5, 22.6, 26.2, 28.2] src {'push': 'model', 'pinch': 'model'} 14.2s
+[learn] Pad/Pad6                      5.0 mm seed 4000037: OK   success                    stage pinch push_ok True over [-14.1, 9.5, 20.8, 28.1, 34.2] src {'push': 'model', 'pinch': 'model'} 13.7s
+[learn] Box/Box8                      5.0 mm seed 4000038: OK   success                    stage pinch push_ok True over [-16.3, 6.3, 19.7, 28.5, 32.5] src {'push': 'model', 'pinch': 'model'} 12.5s
+[learn] Plate/Plate6                  5.0 mm seed 4000039: OK   success                    stage pinch push_ok True over [-24.1, 1.0, 16.3, 25.6, 30.5] src {'push': 'model', 'pinch': 'model'} 12.8s
+[learn] Board/Board6                  5.0 mm seed 4000040: OK   success                    stage pinch push_ok True over [-22.0, -1.8, 12.3, 17.2, 23.1, 26.3, 27.1] src {'push': 'model', 'pinch': 'model'} 15.8s
+[learn] Painting/Painting4            5.0 mm seed 4000041: OK   success                    stage pinch push_ok True over [-12.6, 9.4, 20.0, 23.9, 27.2, 29.3] src {'push': 'model', 'pinch': 'model'} 13.6s
+[learn] Disk/Disk3                    5.0 mm seed 4000042: OK   success                    stage pinch push_ok True over [-64.4, -39.5, -16.7, -0.3, 11.0, 18.1, 21.7] src {'push': 'model', 'pinch': 'model'} 16.2s
+[learn] Disk/Disk3                    5.0 mm seed 4000043: FAIL fail:lost                  stage push push_ok False over [-22.5, 1.1, 13.4] src {'push': 'model'} 4.7s
+[learn] Keyboard/Keyboard3            5.0 mm seed 4000044: OK   success                    stage pinch push_ok True over [-19.1, 5.6, 18.0, 26.5, 28.4] src {'push': 'model', 'pinch': 'model'} 14.6s
+[learn] Laptop/Laptop2                5.0 mm seed 4000045: OK   success                    stage pinch push_ok True over [-28.5, -2.7, 19.0, 25.9, 29.6] src {'push': 'model', 'pinch': 'model'} 19.5s
+[learn] Cutting_Board/Cutting_Board6  5.0 mm seed 4000046: OK   success                    stage pinch push_ok True over [-28.0, 1.3, 13.8, 23.5, 28.3] src {'push': 'model', 'pinch': 'model'} 12.8s
+[learn] Box/Box8                      5.0 mm seed 4000047: OK   success                    stage pinch push_ok True over [-23.2, 3.7, 18.7, 26.5, 30.1] src {'push': 'model', 'pinch': 'model'} 12.1s
+[learn] Cutting_Board/Cutting_Board6  5.0 mm seed 4000048: OK   success                    stage pinch push_ok True over [-19.3, -66.9, -19.3, 2.4, 14.9, 20.4, 25.5] src {'push': 'model', 'pinch': 'model'} 16.7s
+[learn] Cutting_Board/Cutting_Board6  5.0 mm seed 4000049: OK   success                    stage pinch push_ok True over [-19.8, 6.0, 20.0, 28.3, 30.9] src {'push': 'model', 'pinch': 'model'} 12.4s
+[learn] SUMMARY 47/50 success, push_ok 47, this run 50 in 697 s

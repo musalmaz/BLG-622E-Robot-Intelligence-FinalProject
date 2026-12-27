@@ -1,0 +1,14 @@
+[sk] skill rim_lift cond nominal offset 0.0 mm perception oracle objects ['SR/dishware_plate_a02', 'SR/dishware_plate_a03'] thick [0] set ['grip_force=70', 'f_table_max=120'] skp []
+[sk] rim_lift nominal SR/dishware_plate_a02  0 mm seed 995000: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.3 mm steps=738 20.3s
+[sk] rim_lift nominal SR/dishware_plate_a03  0 mm seed 995000: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 12.5 mm steps=741 20.2s
+[sk] rim_lift nominal SR/dishware_plate_a02  0 mm seed 995001: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 14.2 mm steps=750 20.0s
+[sk] rim_lift nominal SR/dishware_plate_a03  0 mm seed 995001: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.9 mm steps=753 20.8s
+[sk] rim_lift nominal SR/dishware_plate_a02  0 mm seed 995002: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.8 mm steps=734 19.9s
+[sk] rim_lift nominal SR/dishware_plate_a03  0 mm seed 995002: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 12.3 mm steps=738 20.1s
+[sk] rim_lift nominal SR/dishware_plate_a02  0 mm seed 995003: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 14.6 mm steps=746 19.7s
+[sk] rim_lift nominal SR/dishware_plate_a03  0 mm seed 995003: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.5 mm steps=749 20.4s
+[sk] rim_lift nominal SR/dishware_plate_a02  0 mm seed 995004: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 14.3 mm steps=732 20.1s
+[sk] rim_lift nominal SR/dishware_plate_a03  0 mm seed 995004: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.7 mm steps=736 19.8s
+[sk] rim_lift nominal SR/dishware_plate_a02  0 mm seed 995005: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 13.1 mm steps=737 20.1s
+[sk] rim_lift nominal SR/dishware_plate_a03  0 mm seed 995005: OK   success                      retries=0 log=[] perc pos 0.0 mm h +0.0 mm grip 12.4 mm steps=741 19.6s
+[sk] SUMMARY rim_lift nominal: 12/12 = 100.0%, this run 12 in 241 s

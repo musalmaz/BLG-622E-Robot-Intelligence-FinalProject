@@ -40,6 +40,7 @@ MISS_W = 0.002                      # opening after the close below this: nothin
 
 
 class ClothEnv(S.SkillEnv):
+    GRIP_MIN_W = MISS_W
     LOST_W = MISS_W          # grasp monitor: the opening narrows while a cloth fold is lifted (25 -> 7 mm): lost = fingers shut
     def __init__(self, cfg):
         super().__init__(cfg, "cloth")
@@ -183,30 +184,11 @@ class ClothEnv(S.SkillEnv):
         self.open_target = C.FINGER_OPEN
         self.air, self.steps = 0, 0
         self.safety_reason, self.f_table_peak, self.f_other_peak = "", 0.0, 0.0
+        self.grip_air, self._grip_z, self.f_ext_peak, self.f_ext = 0, None, 0.0, 0.0
         self._viol, self.f_spikes = 0, 0
         self.hold_needed = int(round(c.hold_time_s * c.control_hz))
         for _ in range(60):                                          # the cloth falls 6 mm and settles
             self._physics(self.substeps)
-
-    def home_joints(self, n=60):
-        """Retry posture reset (used by skills_ab.backoff): joint-space ramp back to home_q, then settle. Retrying from the backoff
-        pose, the DLS IK carried the posture of the failed attempt: holding xy at the cloth (y 0.196, 52 cm from the base) the hand
-        slid 4 cm away from the base during the descent and hit the table (130-220 N; 16/50 perturb_loop episodes were safety
-        stops). From home_q the same target is reached as in the nominal runs."""
-        q0 = self.robot.get_dof_positions().numpy()[0].copy()
-        q1 = q0.copy()
-        q1[:7] = self.cfg.home_q
-        q1[7:] = C.FINGER_OPEN
-        for k in range(n + 15):
-            a = min(1.0, (k + 1) / n)
-            a = a * a * (3 - 2 * a)
-            self.robot.set_dof_position_targets((q0 + a * (q1 - q0))[None])
-            self._physics(self.substeps)
-            self.steps += 1
-            if self.cfg.safety:
-                self._check_safety()
-            yield
-        self.q_cmd = q1.copy()
 
     # ---- observation (ground truth: logging, oracle and success only)
     def cloth_points(self):
@@ -242,10 +224,13 @@ class ClothEnv(S.SkillEnv):
     def object_force(self):
         return 0.0
 
+    def object_tilt(self):                       # no rigid pose
+        return 0.0
+
     def vertical_force(self):
         """Upward force on the hand (N) from the joint efforts (as MuJoCo's vertical_force: torques through the Jacobian)."""
         tau = self.robot.get_dof_projected_joint_forces().numpy()[0, :7]
-        J = self.robot.get_jacobian_matrices().numpy()[0, self.hand_index - 1][:, :7]
+        J = self.arm.jacobian()
         return float(np.linalg.lstsq(J.T, tau, rcond=None)[0][2])
 
     # ---- perception (SGBM table plane + the object mask: a 2 mm cloth has no height to measure)
@@ -311,10 +296,11 @@ def cloth_descend(ctx):
     env = ctx.env
     tz = env.cfg.table_z
     free = []
+    env.tare()
     for _ in range(300):
         p = env.tcp()[0]
         f = env.vertical_force()
-        ft = env.contact_forces()[0]
+        ft = abs(env.felt()[2]) if env.SENSORS else env.contact_forces()[0]
         if (len(free) >= 13 and abs(f - np.median(free[5:13])) > TOUCH_N) or ft > S.TOUCH_N:
             ctx.info["touch_src"] = "torque" if ft <= S.TOUCH_N else "table"
             ctx.info["touch_z"] = float(p[2] - S.TIP_BELOW_TCP - tz)

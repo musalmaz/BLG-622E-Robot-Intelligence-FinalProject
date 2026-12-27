@@ -3,6 +3,7 @@
 Kaynak: FlatLab, https://flatlab-web.github.io/ (varlıklar: HuggingFace `Hwsss/FlatLab-Asset`, **CC-BY-4.0, atıf gerekir**). GitHub deposu
 (`Han-Wenshuo/FlatLab`) yalnızca başlık içeriyor; ortam kodu yok. Varlıklar USD/Isaac Sim formatında, robosuite/MuJoCo ortamı doğrudan alınamaz;
 yalnızca mesh ve dokular çevrildi. Sahne görünümü (koyu ahşap masa + kapak dokulu nesneler) kullanıcı tarafından onaylandı.
+**Güncelleme (2026-12-25):** depoda artık kod var (Isaac Sim 4.5, iki kollu); ayrıntı `isaac_kamera_notlar.md`.
 
 ## Ne eklendi
 - `object_style = plain | book | flatlab` (`thinobj/config.py`, `thinobj/env/thin_lift.py`). **Yalnızca kutu şeklinin görünümü değişir**; çarpışma geom'u,

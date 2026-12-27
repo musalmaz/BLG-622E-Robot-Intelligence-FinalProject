@@ -210,3 +210,82 @@ Betik `tools/run_e2e_v3.sh`, çıktılar `results/isaac/e2e_v3/`. Eşleme anahta
   - L hataları: lost 14, dropped 7, robot_table_force 4, push_no_touch 1, push_short 1. isaac: object_lost 33, max_steps 16.
 - Tekrar mekanizması seyrek devreye girdi: 420 bölümün 7'sinde ikinci deneme, 4'ü başarılı.
 - Açık sorun: robot_table_force (toplam 8 bölüm) bastırıp sürükleme eylemlerinden geliyor. l4 verisi bunu cezalandırıyor (güvenlik hatası başarısız etiketli).
+
+## Masa kuvveti hatası: tur bazında kuvvet riski (2026-12-24, olumsuz sonuç)
+Amaç: robot_table_force durmalarını sabit bir kural eklemeden, seçime ceza olarak katıp azaltmak.
+
+**İlk gözleme dayalı ceza işe yaramıyor.** Kuvvet modeli Q_f(o0, a_p) politikanın seçtiği bastırmalarda durmaları AUC 0,54–0,59 ile sıralıyor (l3 politika verisi, eğitimde yok); Q_p'nin kendisi 0,69.
+
+**Risk tur durumuna bağlı** (`over_log`'dan geri çıkarılan turlar, eğitim verisi):
+
+| önceki tur | bastırıp sürükleme | arkadan itme |
+|---|---|---|
+| nesne geri kaydı | 839 turda %14,8 durma | 862 turda %0 |
+| kaymadı | 14055 turda %0,6 | 7094 turda %0,1 |
+
+**Yöntem** (`learn_policy.ForceAware`, `tools/train_force.py`): her ölçümden sonra a_p = argmax LCB Q_p(o0, a) − λ·P(durma | tur durumu, a). Risk modeli l3 politika verisinde (eğitimde yok) AUC 0,86 ve kalibre. λ = 1, test görülmeden sabitlendi.
+
+**Eşli test** (`tools/run_force_eval.sh`, `tools/summarize_force.py`; l3, yeni tohumlar 3000000+, 3100000+, 3200000+; koşul başına 750 bölüm):
+
+| | l3 | l3 + kuvvet riski | yalnız l3 / yalnız yeni | McNemar p |
+|---|---|---|---|---|
+| başarı | 684/750 (%91,2) | 684/750 (%91,2) | 30 / 30 | 1,0 |
+| kuvvet durması | 13 | 7 | 8 / 2 | 0,11 |
+
+- Havuz bazında başarı (l3 / yeni): örnek 225/223, sınıf 237/237, nonflat 222/224 (her biri 250).
+- Kuvvet durması azalırken lost 31'den 36'ya, dropped 12'den 18'e çıktı.
+- Kip değiştirilen 20 bölümde başarı 11, aynı bölümlerde l3 13. Eğitim verisinde kip bölüm boyunca sabitti; geri kayma sonrası arkadan itmenin güvenli görünmesi kip değiştirmeye genellenmedi.
+- Kalan 7 durmanın 5'i Disk3'te (2–3 mm), 4'ü ilk turda; tahmin edilen risk ~%1.
+- En zayıf kategoriler (l3): Disk 25/50, Keyboard 31/45.
+- Karar: uçtan uca sisteme bağlanmadı; son sistem l3.
+- Not: `--match` koşularında `ep/<tohum>.npz` kalınlıklar arasında üstüne yazılıyor; bu gözlem dosyaları eğitim ya da değerlendirmede kullanılmamalı (satırlar etkilenmez).
+
+## Tur bazlı başarı modeli: RoundQ (2026-12-25, olumlu sonuç)
+
+- Her yeniden ölçümden sonra itme parametreleri `Q_r(tur durumu, a)` ile yeniden seçilir (`learn_policy.RoundQ`, eğitim `tools/train_round.py`, 1600 keşif bölümü). Parametre yalnızca kazancın alt sınırı pozitifse değişir. İlk tur l3 ile aynı.
+- İlk test (750 eşli bölüm, ForceAware ile aynı seed'ler): 684 → 717 (%91,2 → %95,6), p = 2,7e-5.
+- **Doğrulama (750 yeni eşli bölüm, seed 4000000/4100000/4200000): 692 → 711 (%92,3 → %94,8), p = 0,020.** Raporda bu sayı kullanılacak. Havuzların hiçbiri tek başına anlamlı değil (sınıf 238→241, örnek 229→236, düz olmayan 225→234).
+- Nesne kaybı 33 → 22. Masa kuvveti durması değişmedi (8 → 8): bu yöntem kuvvet hatasını çözmüyor.
+
+## El, yeniden ölçümü bozuyor mu? (2026-12-25, hayır)
+
+- Şüphe: yeniden ölçümde el nesnenin kenarını kapatıyor ve taşma eksik ölçülüyor. Kaba hesap (ortanca −4,2 mm) yanlıştı.
+- Doğrudan ölçüm (simülasyondaki gerçek pozla, 681 tur): hata ortancası −0,1 mm, 5 mm'den büyük hata %1,2 (el yerinde) ve %1,0 (el çekilmiş).
+- El çekilerek ölçme (`--clear`): 259/272, aynı bölümlerde RoundQ 258/272. Fark yok; koşu bu yüzden 272 bölümde durduruldu. Sisteme eklenmedi.
+
+## VLM ile turlar arası hata tahmini (2026-12-25, çevrimdışı)
+
+- Model: qwen3-vl:4b (ollama, yerel). Düşünmesiz evet/hayır olasılığı, simülasyonla aynı anda: ilk soru 0,28 s, aynı görüntüye ek soru 0,04 s; beş soru tur başına 0,42 s. Düşünerek yanıt ortanca 1,9 s, p95 9,6 s.
+- 1178 kayıtlı tur (278'i 81 başarısız bölümden), AUC: sayısal RoundQ 0,826 [0,776, 0,869]; VLM "başarısız olur mu" 0,490, "düştü mü" 0,444; en iyi VLM sorusu (çift seed'lerde seçildi, tek seed'lerde ölçüldü) 0,703 [0,606, 0,792].
+- Sayısal + VLM: 0,840, sayısal tek başına 0,822; fark +0,018 [−0,004, 0,038].
+- Düşünme modu: başarılı bölümlerin 80/80'ine "başarısız olacak", 73/80'ine "masada değil" dedi. Kullanılamaz.
+- El çekilmiş net görüntüler VLM'i düzeltmedi (278 tur, yalnızca 10 başarısız bölüm).
+
+### VLM kapalı çevrimde (300 yeni eşli bölüm, 2–3 mm, 3 havuz)
+- Alarm (`isaac/vlm_alarm.py`): kayıtlı turlarda öğrenilen lojistik skor, eşik kayıtlarda %5 yanlış alarm. Alarmda itme planı değişir; tepki iki koşulda aynı, fark yalnızca alarmı kimin verdiği.
+- Başarı: alarm yok (RoundQ) 274, sayısal alarm 275, sayısal + VLM alarmı 278. VLM / sayısal p = 0,65; VLM / alarm yok p = 0,50. Masa kuvveti durması 9 / 11 / 10.
+- Alarm sayısı: sayısal 45 (26 bölüm), VLM'li 20 (14 bölüm). VLM'in eklediği süre tur başına 0,43 s (p95 0,49).
+- Karar: VLM sisteme eklenmedi. Test küçük bir katkıyı dışlayamaz; sonuç bu 4B model ve bu sorular için geçerli.
+
+### RoundQ uçtan uca (e2e v4, `tools/run_e2e_v4.sh`, v3 ile aynı bölümler)
+| aile | v3 (l3) | v4 (l3 + RoundQ) | yalnız v4 / yalnız v3 | p |
+|---|---|---|---|---|
+| flat (250) | 244 | 241 | 6 / 9 | 0,61 |
+| plate (50) | 48 | 46 | 2 / 4 | 0,69 |
+| rigid_all (420) | 393 | 399 | 16 / 10 | 0,33 |
+| toplam (720) | 685 | 686 | 24 / 23 | 1,0 |
+
+- Doğrulamadaki +2,5 puan uçtan uca görülmedi. Uçtan uca havuzların çoğu eğitimde görülen nesneler ve l3 orada zaten %95 dolayında.
+- Masa kuvveti durması toplam 8 → 8. 8 durmanın 3'ü ilk turda (RoundQ devreye girmeden) oldu.
+- Karar: son sistem v3 (l3) kaldı; `--round-q` isteğe bağlı.
+
+### Robometer-4B, turlar arası kareler (2026-12-25, çevrimdışı)
+- Robot videolarından ilerleme/başarı tahmini için eğitilmiş model (Qwen3-VL-4B tabanlı; `tools/robometer_model.py`, `~/musa_work/robometer`). Tur başına bir kare, 241 bölüm (81 başarısız), 956 tur.
+- AUC: sayısal RoundQ 0,825; Robometer düşük ilerleme 0,579, düşük başarı olasılığı 0,555. Birleşim 0,805, sayısal tek başına 0,814: katkı yok. Ekran kartında bölüm başına 0,28 s.
+
+### Robometer-4B, tam bölüm videosu (2026-12-25)
+- 116 bölüm (round_confirm'de l3 ile başarısız 58 + rastgele başarılı 58; yeniden koşuda 32 başarısız, 84 başarılı). 2 s'de bir kare, ortanca 21 kare, video başına 0,92 s. `tools/robometer_video.py`.
+- Bölüm sonunda başarısızlığı ayırt etme: AUC 0,875 [0,773, 0,960] (başarı olasılığı), 0,893 [0,796, 0,967] (ilerleme). p > 0,5 eşiğinde başarıların %71'ine, başarısızların %16'sına "başarılı" diyor.
+- Bölüm sürerken: 10. saniyede AUC 0,546 (ilerleme) ve 0,391 (başarı olasılığı), 15. saniyede 0,620 ve 0,510. Güven aralıkları rastgele düzeyi içeriyor ya da onun altında: önceden uyarı yok.
+- Doğru ayırdığı lost ve safety hatalarını sistem zaten kendisi algılıyor. Kaldırmadan sonra düşürmede (n = 3) başarı olasılığı ortancası 0,72: yanlış.
+- Karar: kapalı çevrime eklenmedi.

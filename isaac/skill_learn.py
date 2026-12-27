@@ -19,6 +19,7 @@ G, HALF = 32, 0.08                 # height map: G x G cells over +-HALF m aroun
 N_P, N_G = 6, 4
 PUSH_ROUNDS = 6                    # press-drag slips (smoke: 4 rounds left Box3 / Clock2 short with steady progress)
 OVER_TOL = 0.004
+PRESS_MAX_N = 40.0                 # N, total vertical force limit of the press-drag (0 = off), isaac/run_e2e.py --press-max
 MIN_OVER_PINCH = 0.003             # pinch only if this much is measured past the edge
 
 
@@ -66,7 +67,7 @@ def observe(rig, rng=None):
         out[src] = dict(maps=maps, ctr=ctr, t_hat=t_hat, ext=ext, over=over, fp=fp,
                         scal=np.array([env.edge_y - ctr[1], ctr[0], t_hat, h_out if np.isfinite(h_out) else 0.0, ext[0], ext[1],
                                        float(good.mean()), over], np.float32))
-    out["h_out"], out["n_out"] = h_out, n_out
+    out["h_out"], out["n_out"], out["rgb"] = h_out, n_out, L
     return out
 
 
@@ -88,11 +89,26 @@ def pinch_params(a, f):
 
 
 # ------------------------------------------------------------------------------------------------ primitive
+def pose2d(env):
+    s = env.object_state()
+    return np.array([s.pos[0], s.pos[1], s.yaw])
+
+
+def ref_over(ctx):
+    """Evaluation only: overhang (mm) of the first, unoccluded footprint carried along with the simulated object pose."""
+    p, q, fp = ctx.pose0, pose2d(ctx.env), ctx.fp0
+    c, s = np.cos(q[2] - p[2]), np.sin(q[2] - p[2])
+    y = q[1] + s * (fp[:, 0] - p[0]) + c * (fp[:, 1] - p[1])
+    return round(1000 * float(np.percentile(y, 99.5) - ctx.env.edge_y), 1)
+
+
 class LCtx(C.Ctx):
     def __init__(self, env, rig, rng):
         super().__init__(env)
         self.rig, self.rng = rig, rng
         self.obs, self.R_pinch = None, None
+        self.start = env.tcp()[0].copy()
+        self.pose0 = pose2d(env)
 
 
 def _up_to(ctx, z):
@@ -100,20 +116,35 @@ def _up_to(ctx, z):
     return (yield from C.move(ctx, np.array([cur[0], cur[1], max(cur[2], z)]), C.cur_R(ctx), 1.0, tol=0.01, max_steps=150))
 
 
-def push(ctx, a):
+def push(ctx, a, replan=None, clear=False):
     """Rounds of measure -> push the missing overhang. back: tips at h_tip behind the back face, move toward the edge until contact,
-    then the missing overhang. press: tips descend on the top at the press point until contact, press deeper, drag."""
+    then the missing overhang. press: tips descend on the top at the press point until contact, press deeper, drag.
+    replan(k, over, over_prev) (mm) -> a: parameters re-chosen after every re-measurement (learn_policy.ForceAware).
+    clear: the hand leaves the object (start pose) before every re-measurement; it hides the overhanging edge otherwise."""
     env, c = ctx.env, ctx.cfg
     tz = c.table_z
     for k in range(PUSH_ROUNDS + 1):
         if k:
+            if clear:
+                near = observe(ctx.rig, ctx.rng)
+                yield from C.move(ctx, ctx.start, C.cur_R(ctx), 1.0, tol=0.01, max_steps=150)
             ctx.obs = observe(ctx.rig, ctx.rng)
+            z, tilt = env.object_state().pos[2] - tz, tilt_deg(env)
+            ctx.info.setdefault("round_true", []).append([ref_over(ctx), round(1000 * float(z), 1), round(tilt, 1)])
+            if clear:
+                ctx.info.setdefault("over_near", []).append(round(1000 * near["sgbm"]["over"], 1) if near else None)
+                if ctx.obs and near:
+                    ctx.obs["rgb_near"] = near["rgb"]
             if ctx.obs is None:
                 ctx.info["fail_reason"] = "lost"
                 return False
         f = ctx.obs["sgbm"]
+        log = ctx.info.setdefault("over_log", [])
+        log.append(round(1000 * f["over"], 1))
+        if replan and k:
+            a = np.asarray(replan(k, log[-1], log[-2], ctx.obs), float)
+        ctx.info.setdefault("a_rounds", []).append(a.round(4).tolist())
         p = push_params(a, f)
-        ctx.info.setdefault("over_log", []).append(round(1000 * f["over"], 1))
         if f["over"] >= p["goal"] - OVER_TOL:
             return True
         if k == PUSH_ROUNDS:
@@ -126,7 +157,7 @@ def push(ctx, a):
         if p["mode"] == "back":
             yb = float(f["fp"][:, 1].min())
             z = tz + TIP_BELOW_TCP + p["h_tip"]
-            ok = ok and (yield from C.move(ctx, np.array([cx + p["dx"], yb - 0.02, transit]), R, 1.0, tol=0.006, max_steps=300))
+            ok = ok and (yield from C.move(ctx, np.array([cx + p["dx"], yb - 0.02, transit]), R, 1.0, tol=0.006, max_steps=300, trim=True))
             ok = ok and (yield from C.move_safe(ctx, np.array([cx + p["dx"], yb - 0.02, z]), R, 1.0, tol=0.006))
             if not ok:
                 ctx.info["fail_reason"] = "push_unreachable"
@@ -144,13 +175,16 @@ def push(ctx, a):
             yield from C.move(ctx, np.array([cx + p["dx"], y - 0.01, z]), R, 1.0, speed=0.5, tol=0.01, max_steps=40)
         else:
             px, py = cx + p["dx"], cy + p["u"]
-            ok = ok and (yield from C.move(ctx, np.array([px, py, transit]), R, 1.0, tol=0.006, max_steps=300))
+            ok = ok and (yield from C.move(ctx, np.array([px, py, transit]), R, 1.0, tol=0.006, max_steps=150, trim=True))
+            # the descent goes down to the contact anyway: a hand hanging a little low over the press point is not a failure
+            ok = ok or float(np.linalg.norm(env.tcp()[0][:2] - [px, py])) < 0.010
             if not ok:
                 ctx.info["fail_reason"] = "push_unreachable"
                 return False
+            env.tare()
             z, touched = env.tcp()[0][2], False
             for _ in range(160):
-                if env.object_force() > TOUCH_N or env.contact_forces()[0] > TOUCH_N:
+                if env.touching(TOUCH_N):
                     touched = True
                     break
                 z = max(z - (SLOW_STEP if z - TIP_BELOW_TCP - tz < 0.012 else DESCEND_STEP), tz + TIP_BELOW_TCP - 0.004)
@@ -159,14 +193,29 @@ def push(ctx, a):
             if not touched:
                 ctx.info["fail_reason"] = "push_no_touch"
                 return False
-            zp = env.tcp()[0][2] - p["press"]
+            zp, dz = env.tcp()[0][2] - p["press"], 0.0
             y, y_end = env.tcp()[0][1], py + need + 0.004
+
+            def relief(dz):
+                """Force control: lift while the total vertical force is too high, come back down after"""
+                if not PRESS_MAX_N:
+                    return 0.0
+                over = env.f_ext - PRESS_MAX_N
+                return min(dz + 0.001 + 5e-5 * over, 0.02) if over > 0 else max(dz - 0.0005, 0.0)
+            if PRESS_MAX_N:                              # press gradually: the full depth at once gave 75-110 N before the drag
+                dz = p["press"]
+                while dz > 0 and env.f_ext < 0.6 * PRESS_MAX_N:
+                    dz = max(dz - 0.0005, 0.0)
+                    env.step(np.array([px, y, zp + dz]), R, 1.0, speed=0.3)
+                    yield
             for _ in range(5):
-                env.step(np.array([px, y, zp]), R, 1.0, speed=0.3)
+                dz = relief(dz)
+                env.step(np.array([px, y, zp + dz]), R, 1.0, speed=0.3)
                 yield
             while y < y_end:
-                y = min(y + 0.002, y_end)
-                env.step(np.array([px, y, zp]), R, 1.0, speed=c.push_speed)
+                y, dz = min(y + 0.002, y_end), relief(dz)
+                ctx.info["press_relief"] = max(ctx.info.get("press_relief", 0.0), dz)
+                env.step(np.array([px, y, zp + dz]), R, 1.0, speed=c.push_speed)
                 ctx.info["push_steps"] = ctx.info.get("push_steps", 0) + 1
                 yield
         yield from _up_to(ctx, transit)
@@ -187,11 +236,11 @@ def pinch(ctx, a):
     transit, top = tz + c.transit_dz + f["t_hat"], tz + c.rot_dz
     out, rot = np.array([xs, env.edge_y + 0.10, transit]), np.array([xs, env.edge_y + 0.10, top])
     ok = yield from _up_to(ctx, transit)
-    ok = ok and (yield from C.move(ctx, out, R_DOWN, -1.0, tol=0.01, max_steps=300))
-    ok = ok and (yield from C.move(ctx, rot, R_DOWN, -1.0, tol=0.01, max_steps=300))
-    ok = ok and (yield from C.move(ctx, rot, env.yawed(R_MID, rot[:2]), -1.0, tol=0.01, max_steps=300))
-    ok = ok and (yield from C.move(ctx, rot, Rp, -1.0, tol=0.01, max_steps=300))
-    ok = ok and (yield from C.move(ctx, np.array([xs, env.edge_y + 0.07, zc]), Rp, -1.0, tol=0.004, max_steps=300))
+    ok = ok and (yield from C.move(ctx, out, R_DOWN, -1.0, tol=0.01, max_steps=300, trim=True))
+    ok = ok and (yield from C.move(ctx, rot, R_DOWN, -1.0, tol=0.01, max_steps=300, trim=True))
+    ok = ok and (yield from C.move(ctx, rot, env.yawed(R_MID, rot[:2]), -1.0, tol=0.01, max_steps=300, trim=True))
+    ok = ok and (yield from C.move(ctx, rot, Rp, -1.0, tol=0.01, max_steps=300, trim=True))
+    ok = ok and (yield from C.move(ctx, np.array([xs, env.edge_y + 0.07, zc]), Rp, -1.0, tol=0.004, max_steps=300, trim=True))
     if not ok:
         ctx.info["fail_reason"] = "align_unreachable"
         return False
@@ -208,7 +257,7 @@ def pinch(ctx, a):
     out = pos + np.array([0, 0.02, 0])
     yield from C.move(ctx, out, Rp, 1.0, speed=0.3, tol=0.006, max_steps=60)
     ok = yield from C.move(ctx, out + np.array([0, 0, c.lift_height_eef + 0.05]), Rp, 1.0, speed=0.4, tol=0.01, max_steps=200)
-    if not (ok or env.object_height() > c.lift_height):
+    if not (ok or env.lifted()):
         ctx.info["fail_reason"] = "lift"
         return False
     ctx.R_grasp = Rp
@@ -216,18 +265,19 @@ def pinch(ctx, a):
 
 
 def tilt_deg(env):
-    q = env.objp.get_world_poses()[1].numpy()[0]
-    return float(np.degrees(np.arccos(np.clip(C.quat_to_R(q)[2, 2], -1, 1))))
+    """True tilt, logged only (cloth taken for a rigid object: no rigid pose)"""
+    return env.object_tilt()
 
 
-def run_episode(env, rig, seed, a_push_fn, a_pinch_fn, max_steps=2400, on_step=None, record=None):
+def run_episode(env, rig, seed, a_push_fn, a_pinch_fn, max_steps=2400, on_step=None, record=None, replan=None, clear=False):
     """One episode (scene already reset). a_push_fn(obs0) -> a_p, a_pinch_fn(obs1) -> a_g (policy or random). record: dict that gets
     the observations and parameters for the dataset. Returns the result row."""
     ctx = LCtx(env, rig, np.random.default_rng(seed + 3))
     row = dict(seed=seed, **env.obj_info)
     ctx.obs = obs0 = observe(rig, ctx.rng)
     if obs0 is None:
-        return dict(row, success=False, result="fail:perception", stage="obs0")
+        return dict(row, success=False, believed=False, result="fail:perception", stage="obs0")
+    ctx.fp0 = obs0["sgbm"]["fp"]
     a_p = np.asarray(a_push_fn(obs0), float)
     row["a_push"] = a_p.round(4).tolist()
     if record is not None:
@@ -246,11 +296,13 @@ def run_episode(env, rig, seed, a_push_fn, a_pinch_fn, max_steps=2400, on_step=N
         except StopIteration as e:
             return None if e.value else f"fail:{ctx.info.pop('fail_reason', phase)}"
 
-    res = drive(push(ctx, a_p), "push")
+    res = drive(push(ctx, a_p, replan, clear), "push")
     t = env.object_state()
     row.update(over_true=float(t.pos[1] - env.edge_y), tilt_push=tilt_deg(env), z_push=float(t.pos[2] - env.cfg.table_z),
                over_log=ctx.info.get("over_log"), push_steps=ctx.info.get("push_steps", 0),
-               push_capped=bool(ctx.info.get("push_capped")), data_v=1)
+               push_capped=bool(ctx.info.get("push_capped")), data_v=1,
+               a_rounds=ctx.info.get("a_rounds"), round_true=ctx.info.get("round_true"), over_near=ctx.info.get("over_near"),
+               f_push_peak=env.f_table_peak, press_relief=ctx.info.get("press_relief"))
     on_table = row["z_push"] > -0.02 and row["tilt_push"] < 30
     row["push_ok"] = bool(res is None and on_table)
     obs1 = ctx.obs if res is None else None
@@ -275,6 +327,6 @@ def run_episode(env, rig, seed, a_push_fn, a_pinch_fn, max_steps=2400, on_step=N
         finally:
             env.cfg.safety = True
     ok = bool(env.success())
-    row.update(success=ok, result="success" if ok else (res or "fail:hold"), steps=env.steps, f_table_peak=env.f_table_peak,
+    row.update(success=ok, believed=res is None, result="success" if ok else (res or "fail:hold"), steps=env.steps, f_table_peak=env.f_table_peak,
                f_other_peak=env.f_other_peak)
     return row

@@ -12,12 +12,18 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
-from isaacsim.core.api import World
-from isaacsim.core.api.materials import PhysicsMaterial
-from isaacsim.core.api.objects import DynamicCuboid, DynamicCylinder, FixedCuboid
-from isaacsim.core.experimental.prims import Articulation, RigidPrim, XformPrim
-from isaacsim.core.utils.stage import add_reference_to_stage
-from isaacsim.storage.native import get_assets_root_path
+
+from robot_cell import FINGER_OPEN, TCP_OFFSET, Arm, ObjectState, RobotCell, quat_to_R, rot_error, rotz  # noqa: F401
+
+try:                                                  # without Isaac Sim (real robot): the skills below only, no ThinEdgeEnv
+    from isaacsim.core.api import World
+    from isaacsim.core.api.materials import PhysicsMaterial
+    from isaacsim.core.api.objects import DynamicCuboid, DynamicCylinder, FixedCuboid
+    from isaacsim.core.experimental.prims import Articulation, RigidPrim, XformPrim
+    from isaacsim.core.utils.stage import add_reference_to_stage
+    from isaacsim.storage.native import get_assets_root_path
+except ImportError:
+    World = None
 
 # Hand frame orientations (columns = hand x, y, z in world). The Isaac panda_hand frame matches robosuite's Panda eef frame:
 # z = approach, fingers close along y.
@@ -25,8 +31,6 @@ R_DOWN = np.stack([[0, -1, 0], [-1, 0, 0], [0, 0, -1]], axis=1).astype(float)   
 R_MID = np.stack([[-1, 0, 0], [0, 1, 0], [0, 0, -1]], axis=1).astype(float)     # hand down, fingers close along world y
 R_PINCH = np.stack([[-1, 0, 0], [0, 0, -1], [0, -1, 0]], axis=1).astype(float)  # hand faces -y, fingers close vertically
 
-TCP_OFFSET = 0.1034   # hand origin -> TCP along hand z (m); the finger tips end 9 mm further (measured: 0.1123)
-FINGER_OPEN = 0.04
 
 
 @dataclass
@@ -74,7 +78,7 @@ class Cfg:
     hold_time_s: float = 2.0
     # control (thinobj/config.py ControlCfg defaults)
     control_hz: int = 20
-    physics_hz: int = 240
+    physics_hz: int = 480
     kp: float = 10.0            # position gain (1/s); twist = clip(kp * error, speed * v_max)
     v_max: float = 0.5          # m/s at speed = 1
     kr: float = 4.0             # orientation gain (1/s)
@@ -92,7 +96,9 @@ class Cfg:
     push_height: float = 0.0099
     push_tilt_deg: float = 15.0      # Isaac deviation (MuJoCo: 0). 2 mm disk, 25 seeds: 0 deg 12/25 ok, 8 launched by the rounded finger corner; 15 deg 23/25, 0 launched. Hand pitched about world x during the push; > 0: hand ahead of the finger tips (front face pushes down)
     obj_max_depen_vel: float = 0.0   # object PhysxRigidBodyAPI maxDepenetrationVelocity (m/s); 0 = PhysX default
-    obj_pos_iters: int = 0           # object solver position iterations; 0 = PhysX default (Isaac Lab objects: 16)
+    obj_pos_iters: int = 32          # object solver position iterations (0 = PhysX default 4). With 4 at 240 Hz a pressed 5-30 g, 2 mm object sank 2-5 mm into the
+                                     # table. 255 at 240 Hz (used 2026-12-25/26, "v5 physics") stopped that but launched the pushed object: 495 mm/s
+                                     # median, hand 23 mm/s. 32 with 480 / 960 / 1920 Hz: 172 / 144 / 137 mm/s, no sinking (docs/isaac_kamera_notlar.md)
     overhang_mode: str = "feedback"   # feedback: min(overhang_grip, centre-to-tip - overhang_max_com) (configs/final.yaml, grip_20) | fixed
     overhang_grip: float = 0.020
     overhang_target: float = 0.014     # fixed mode
@@ -114,89 +120,40 @@ class Cfg:
                                 # the table at the push start gave one-step spikes (42 N for one control step, then < 20 N)
 
 
-# ------------------------------------------------------------------------------------------------ math
-def quat_to_R(q):
-    w, x, y, z = q
-    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
-                     [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
-                     [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]])
-
-
-def rotz(a):
-    c, s = np.cos(a), np.sin(a)
-    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
-
-
-def rot_error(R_goal, R_cur):
-    """Axis-angle vector of R_goal @ R_cur.T (world frame)."""
-    Re = R_goal @ R_cur.T
-    ang = np.arccos(np.clip((np.trace(Re) - 1) / 2, -1, 1))
-    if ang < 1e-6:
-        return np.zeros(3)
-    v = np.array([Re[2, 1] - Re[1, 2], Re[0, 2] - Re[2, 0], Re[1, 0] - Re[0, 1]])
-    if np.pi - ang < 1e-3:                          # near 180 deg: axis from the symmetric part
-        A = (Re + np.eye(3)) / 2
-        axis = A[:, int(np.argmax(np.diag(A)))]
-        return ang * axis / np.linalg.norm(axis)
-    return ang * v / (2 * np.sin(ang))
-
-
-# ------------------------------------------------------------------------------------------------ object state
-@dataclass
-class ObjectState:
-    """Same interface as thinobj/perception/state.py."""
-    pos: np.ndarray
-    yaw: float
-    thickness: float
-    size: tuple                 # box: (half_x, half_y); disk: (radius,)
-    edge_y: float
-    table_z: float
-    shape: str = "box"
-    extra: dict = field(default_factory=dict)
-
-    def upper_y(self, x):
-        if self.shape == "disk":
-            r, dx = self.size[0], x - self.pos[0]
-            return None if abs(dx) > r else float(self.pos[1] + np.sqrt(r * r - dx * dx))
-        hx, hy = self.size
-        c, s = np.cos(self.yaw), np.sin(self.yaw)
-        pts = np.array([[sx * hx, sy * hy] for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1))])
-        pts = pts @ np.array([[c, s], [-s, c]]) + self.pos[:2]
-        best = None
-        for i in range(4):
-            (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % 4]
-            if x0 == x1 or not (min(x0, x1) - 1e-12 <= x <= max(x0, x1) + 1e-12):
-                continue
-            y = y0 + (y1 - y0) * (x - x0) / (x1 - x0)
-            best = y if best is None else max(best, y)
-        return best
-
-    def back_at(self, x):
-        """Distance from the centre to the back face along the line at x (where a pusher at x makes contact)."""
-        u = self.upper_y(2 * self.pos[0] - x)          # point symmetry: lower_y(x) = 2*cy - upper_y(2*cx - x)
-        return self.back_extent() if u is None else float(u - self.pos[1])
-
-    def back_extent(self):
-        if self.shape == "disk":
-            return float(self.size[0])
-        hx, hy = self.size
-        return float(hx * abs(np.sin(self.yaw)) + hy * abs(np.cos(self.yaw)))
-
-    def best_pinch(self, half_window=0.006, n=200):
-        ext = max(self.size) * 1.5
-        xs = np.linspace(self.pos[0] - ext, self.pos[0] + ext, n)
-        depth = np.full(n, -1.0)
-        for i, x in enumerate(xs):
-            vals = [self.upper_y(x + dx) for dx in np.linspace(-half_window, half_window, 5)]
-            if all(v is not None for v in vals):
-                depth[i] = min(vals) - self.edge_y
-        i = int(np.argmax(depth))
-        return float(xs[i]), float(depth[i])
-
-
 # ------------------------------------------------------------------------------------------------ environment
-class ThinEdgeEnv:
+class IsaacArm(Arm):
+    def __init__(self, env):
+        self.env = env
+
+    def joints(self):
+        return self.env.robot.get_dof_positions().numpy()[0]
+
+    def hand_pose(self):
+        p, q = (a.numpy()[0] for a in self.env.hand.get_world_poses())
+        return p, quat_to_R(q)
+
+    def jacobian(self):
+        return self.env.robot.get_jacobian_matrices().numpy()[0, self.env.hand_index - 1][:, :7]
+
+    def command(self, q):
+        self.env.robot.set_dof_position_targets(np.asarray(q)[None])
+
+    def grip_effort(self, newton):
+        mx = self.env.robot.get_dof_max_efforts().numpy().copy()
+        mx[0, 7:] = newton
+        self.env.robot.set_dof_max_efforts(mx)
+
+    def wait(self):
+        self.env._physics(self.env.substeps)
+
+    def external_force(self):
+        f = self.env.contacts.get_net_contact_forces(dt=1.0 / self.env.cfg.physics_hz)
+        return np.zeros(3) if f is None else np.asarray(f).sum(0)
+
+
+class ThinEdgeEnv(RobotCell):
     def __init__(self, cfg: Cfg):
+        self.arm = IsaacArm(self)
         self.cfg = c = cfg
         self.edge_y = c.table_size[1] / 2
         self.substeps = c.physics_hz // c.control_hz
@@ -308,6 +265,7 @@ class ThinEdgeEnv:
         self.air = 0
         self.steps = 0
         self.safety_reason, self.f_table_peak, self.f_other_peak = "", 0.0, 0.0
+        self.grip_air, self._grip_z, self.f_ext_peak, self.f_ext = 0, None, 0.0, 0.0
         self._viol, self.f_spikes = 0, 0
         self.hold_needed = int(round(c.hold_time_s * c.control_hz))
         for _ in range(10):                                   # settle the object
@@ -406,15 +364,6 @@ class ThinEdgeEnv:
             self.world.render()
 
     # ---------------------------------------------------------------- observation
-    def tcp(self):
-        p, q = (a.numpy()[0] for a in self.hand.get_world_poses())
-        R = quat_to_R(q)
-        return p + R[:, 2] * TCP_OFFSET, R, p
-
-    def gripper_width(self):
-        q = self.robot.get_dof_positions().numpy()[0]
-        return float(q[7] + q[8])
-
     def object_state(self) -> ObjectState:
         p, q = (a.numpy()[0] for a in self.objp.get_world_poses())
         R = quat_to_R(q)
@@ -426,63 +375,15 @@ class ThinEdgeEnv:
         p = self.objp.get_world_poses()[0].numpy()[0]
         return float(p[2] - self.obj_info["thickness"] / 2 - self.cfg.table_z)
 
+    def object_tilt(self):
+        q = self.objp.get_world_poses()[1].numpy()[0]
+        return float(np.degrees(np.arccos(np.clip(quat_to_R(q)[2, 2], -1, 1))))
+
     def success(self):
         return self.air >= self.hold_needed
 
-    # ---------------------------------------------------------------- control
-    def step(self, pos, R, grip, speed=1.0):
-        """One 20 Hz control step towards TCP pose (pos, R); grip > 0 closes. Returns (|ep|, |er|) before the step."""
-        c = self.cfg
-        tcp, Rc, hand_p = self.tcp()
-        ep = np.asarray(pos) - tcp
-        er = rot_error(R, Rc)
-        # the equivalent robosuite OSC action of thinobj/control/arm.py (kp 10, kr 3, rot_speed 0.25, base frame): an input of
-        # the learned monitor (I4). Not used for control here
-        Rb_T = rotz(np.deg2rad(c.robot_yaw_deg)).T
-        self.last_act = np.concatenate([Rb_T @ np.clip(10.0 * ep, -speed, speed),
-                                        Rb_T @ np.clip(3.0 * er, -0.25, 0.25), [float(grip)]])
-        v = c.kp * ep
-        nv = np.linalg.norm(v)
-        vmax = speed * c.v_max
-        if nv > vmax:
-            v *= vmax / nv
-        w = c.kr * er
-        nw = np.linalg.norm(w)
-        if nw > c.w_max:
-            w *= c.w_max / nw
-        J = self.robot.get_jacobian_matrices().numpy()[0, self.hand_index - 1][:, :7]     # hand origin, world frame
-        r = tcp - hand_p
-        Jv = J[:3] + np.cross(J[3:].T, r).T                 # v_tcp = v_hand + w x r, per joint column
-        Jt = np.vstack([Jv, J[3:]])
-        lam = c.ik_damping
-        Jpinv = Jt.T @ np.linalg.inv(Jt @ Jt.T + lam * lam * np.eye(6))
-        dq = Jpinv @ np.concatenate([v, w])
-        q = self.robot.get_dof_positions().numpy()
-        if c.k_null > 0:                         # optional pull of the redundant motion towards the home posture (off by default:
-            dq += (np.eye(7) - Jpinv @ Jt) @ (c.k_null * (np.asarray(c.home_q) - q[0, :7]))   # it broke the reorientation in align)
-        tgt = q.copy()
-        if c.integrate:
-            # integrated joint command (integral action, no gravity sag), kept within q_lead of the measured joints.
-            # Tried on 5 mm, 30 seeds: 5/30 (faster tracking overshot the push to 17-24 mm and broke insert/close); off by default.
-            self.q_cmd[:7] = np.clip(self.q_cmd[:7] + dq * self.dt, q[0, :7] - c.q_lead, q[0, :7] + c.q_lead)
-            tgt[0, :7] = self.q_cmd[:7]
-        else:
-            # offset from the measured joints (no integral action: the hand sags 1-4 mm under gravity; tolerances allow for it)
-            tgt[0, :7] += dq * self.dt
-        tgt[0, 7:] = 0.0 if grip > 0 else getattr(self, "open_target", FINGER_OPEN)     # partial opening: rim lift (skills_ab.py)
-        eff = c.grip_force * float(np.clip(grip, 0.05, 1.0)) if grip > 0 else c.grip_force
-        if eff != getattr(self, "_grip_eff", c.grip_force):
-            mx = self.robot.get_dof_max_efforts().numpy().copy()
-            mx[0, 7:] = eff
-            self.robot.set_dof_max_efforts(mx)
-        self._grip_eff = eff
-        self.robot.set_dof_position_targets(tgt)
-        self._physics(self.substeps)
-        self.steps += 1
-        self.air = self.air + 1 if self.object_height() > c.lift_height else 0
-        if c.safety:
-            self._check_safety()
-        return float(np.linalg.norm(ep)), float(np.linalg.norm(er))
+    def _score(self):
+        self.air = self.air + 1 if self.object_height() > self.cfg.lift_height else 0
 
     def contact_forces(self):
         """(robot-table, largest robot-other) contact force magnitudes (N); other = not table, not the object."""
@@ -501,18 +402,11 @@ class ThinEdgeEnv:
     def _check_safety(self):
         f_table, f_other = self.contact_forces()
         self.f_table_peak, self.f_other_peak = max(self.f_table_peak, f_table), max(self.f_other_peak, f_other)
-        why = ("robot_table_force" if f_table > self.cfg.f_table_max else
+        why = ("total_force" if self.SENSORS and self.f_ext > self.F_EXT_MAX else "" if self.SENSORS else
+               "robot_table_force" if f_table > self.cfg.f_table_max else
                "robot_contact_force" if f_other > self.cfg.f_link_max else "")
-        self._viol = self._viol + 1 if why else 0
-        if why:
-            self.f_spikes = getattr(self, "f_spikes", 0) + (self._viol == 1)
-        if not self.safety_reason and why and self._viol >= self.cfg.safety_persist:
-            self.safety_reason = why
+        self._stop_if(why)
 
-    def yawed(self, R, target_xy):
-        d = np.asarray(target_xy, float) - self.base_xy
-        psi = np.arctan2(d[0], -d[1])
-        return rotz(psi) @ R
 
 
 # ------------------------------------------------------------------------------------------------ primitives (generators)
@@ -526,15 +420,25 @@ class Ctx:
         return self.env.object_state()
 
 
-def move(ctx, pos, R, grip, speed=1.0, tol=None, max_steps=200):
-    c = ctx.cfg
-    for _ in range(max_steps):
-        p = pos() if callable(pos) else pos
-        en, rn = ctx.env.step(p, R, grip, speed)
-        if en < (tol or c.pos_tol) and rn < c.rot_tol:
-            return True
-        yield
-    return False
+def move(ctx, pos, R, grip, speed=1.0, tol=None, max_steps=200, trim=False):
+    """trim (free space only): once the hand has stopped short of the target, integrate the joint command until it arrives. The normal command
+    is an offset from the measured joints: the stretched arm stops 7-17 mm low, outside the tolerance (push_unreachable, plates of
+    e2e_vision/test_v3). A real Franka compensates gravity itself."""
+    c, env, last, was = ctx.cfg, ctx.env, [], ctx.cfg.integrate
+    try:
+        for _ in range(max_steps):
+            p = pos() if callable(pos) else pos
+            en, rn = env.step(p, R, grip, speed)
+            if en < (tol or c.pos_tol) and rn < c.rot_tol:
+                return True
+            last.append(en)
+            if trim and not c.integrate and len(last) > 12 and abs(last[-13] - en) < 0.001 and en < 0.03:
+                env.q_cmd[:7] = env.joints()[:7]
+                c.integrate = True
+            yield
+        return False
+    finally:
+        c.integrate = was
 
 
 def cur_R(ctx):

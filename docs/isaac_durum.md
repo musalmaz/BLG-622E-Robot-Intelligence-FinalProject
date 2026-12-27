@@ -1,4 +1,4 @@
-# Isaac Sim: durum ve yol haritası (2026-12-21)
+# Isaac Sim: durum ve yol haritası (güncelleme 2026-12-27)
 
 İlk plan `docs/isaac_yol_haritasi.md`'de; ayrıntılar aşama notlarında. Bu dosya ne yapıldığını ve sırada ne olduğunu özetler.
 
@@ -27,6 +27,11 @@ Ortak kurallar:
 | Uçtan uca beceri seçimi (400 bölüm, 4 aile) | **son sistem %93,8, yalnız C %59,5** (MuJoCo %97,8 / %64,7); sınıflandırma 400/400 | `isaac_e2e_notlar.md` |
 | Öğrenilen kenar becerisi L (itme + kavrama parametreleri, Q topluluğu + LCB, 3 politika turu) | düz olmayan havuz l3 233/250, kural 211/250 (p = 0,0016); görülmemiş nesne l3 184/200, kural 180/200 (p = 0,58); l4 ≈ l3 (doygun) | `isaac_nonflat_notlar.md` |
 | Uçtan uca, L ile (`learned` sırası, e2e v3, aynı 400 bölüm) | **386/400 (%96,5)**, önceki 375/400 (p = 0,043); 84 katı nesne × 5 kalınlık: 393/420, önceki sıra 366/420 (p = 0,0007) | `isaac_nonflat_notlar.md` |
+| Fizik ayarı düzeltmesi (480 Hz, 32 yineleme) | 240 Hz / 255 yineleme itilen nesneyi fırlatıyordu; v5'ten sonraki eski oranlar geçersiz | `isaac_kamera_notlar.md` |
+| L – kural – FlatLab itmesi (düzeltilmiş fizik, sert 420 bölüm) | **L 393**, kural 353, FlatLab 5 cm 236, FlatLab 8 mm 369 (p = 3e-6 / 5e-36 / 0,002); tabak L 50/50, kural 44/50 | aynı |
+| **Yalnız kamera ve robot algılayıcısı, ana test (452 bölüm)** | simülatör maskesi 440, **kamera 432**, dört bozucuyla 420 | aynı |
+| `rim_lift`, gerçek boşluklu 2 SimReady tabağı (düzeltilmiş fizik, 70 N) | nominal 48/50, sapma açık 33/50, kapalı 45/50; stereo ölçümle 13/20 | `isaac_beceriler_notlar.md` |
+| Kameralı sistem, 6 SimReady tabağı (geliştirmede kullanılmadı) | 48/60: küçük tabaklar 30/30, 24–27 cm olanlar 18/30 | aynı |
 
 Ana bulgular:
 - I5: C görülmemiş örnek ve sınıflarda da %90'ın üstünde. Kurtarma burada anlamlı kazanç veriyor (+4,9 puan), en çok görülmemiş sınıfta (+8,4).
@@ -45,19 +50,22 @@ Ana bulgular:
 3. **L'nin kalan hataları (ertelendi, 2026-12-21):**
    - robot_table_force: bastırıp sürüklemede masaya fazla kuvvet (uçtan uçta 8 bölüm; test havuzunda l3 5, l4 4). Öneri: kuvveti sabit bir kural yerine ödülde ceza olarak modele katmak (ör. etiket = başarı − λ·kuvvet aşımı, ya da ayrı bir güvenlik Q'su ve LCB'de kısıt).
    - Zayıf kategoriler: Laptop (l4 5/10, kural 10/10), Keyboard (3/5).
+   - **Güncelleme (2026-12-25):** tur bazlı kuvvet cezası (ForceAware) başarıyı değiştirmedi (684 / 684, 750 bölüm). Tur bazlı başarı modeli (RoundQ) görülmemiş/düz olmayan havuzlarda 692 → 711 / 750 (p = 0,020), ama uçtan uca kazanç yok (685 / 686, 720 bölüm); son sistem l3 (e2e v3) olarak kaldı. Masa kuvveti hatası hâlâ açık. Turlar arası VLM (qwen3-vl:4b) hatayı öngörmedi, kapalı çevrimde anlamlı fark yok. Ayrıntı: `isaac_nonflat_notlar.md`.
 4. **Kalan beceri hataları (ertelendi; isteğe bağlı, kısa):**
+   - **Güncelleme (2026-12-25):** B'de ulaşılamayan yaklaşma çözüldü (kolun ulaştığı el eğimi seçiliyor; hata veren 4 bölümün 4'ü başarı, 50 yeni bölümde 45/45). Robometer-4B denendi: bölüm sonunda hatayı ayırıyor (AUC 0,88), önceden uyarmıyor; eklenmedi.
    - B: marker'da ağız üstü boyun düşük okunması (2/50) ve 53–56° eğik kalemler.
    - A2': yeniden ölçüm hatası (kapalı çevrimde 9/50).
    - C: `object_lost` (kural koşusunda 19/500) ve seen_flat'ta 10 mm'deki düşüş.
-5. **SimReady tabaklarla `rim_lift` (ertelendi; isteğe bağlı).**
+5. ~~SimReady tabaklarla `rim_lift`~~: tamamlandı (2026-12-27). Açık: kamera ölçümüyle 13/20.
    - Gerekenler: kaldırma ve kavrama ayarı, tek renkli tabak için siluet stereo algı, sonra 3 koşul × 50 bölüm.
    - Getirisi: A2'nin FlatLab'de ölçülemeyen asıl sorusunu (dudak altından kavrama) Isaac'te yanıtlar.
-6. **Rapor.** Isaac sonuçlarını `docs/report.md` (İngilizce) ve `docs/rapor.md` (Türkçe) içine yeni bölüm olarak ekle, PDF'i yeniden üret.
+   - **Yeni hedef (kullanıcı kararı, 2026-12-25):** gerçek robota hazır, simülasyonda doğrulanmış sistem. Robot arayüzü, dayanıklılık testi ve düzeltilmiş fizikle ana test tamamlandı (2026-12-27); gerçek robotta denenmedi. Açık: yanlış sınıflandırmada kuvvet tepesi (1 bölüm, 230 N). Ayrıntı: `isaac_kamera_notlar.md`.
+6. ~~Rapor~~: Isaac bölümü iki rapora eklendi, PDF üretildi (2026-12-27). Isaac sonuçlarını `docs/report.md` (İngilizce) ve `docs/rapor.md` (Türkçe) içine yeni bölüm olarak ekle, PDF'i yeniden üret.
    İçerik: simülatörler arası karşılaştırma tablosu, I4 koşulları ve beceri tabloları, SimReady/FlatLab atıfları (CC-BY-4.0).
 7. **Kapsam dışı / bekleyen:**
    - D (duvara yaslama): MuJoCo'da da kapsam dışıydı.
    - Faz 10 dil komutlu sahneler: Isaac'e taşınmadı.
-   - FlatLab benchmark karşılaştırması: FlatLab'in sahne/baseline kodu yayımlanmadıkça yapılamaz; yayımlanıp yayımlanmadığına yeniden bakılmalı.
+   - FlatLab benchmark karşılaştırması: ağırlık ve hazır değerlendirme betiği yok; itme stratejisinin uyarlamasıyla kendi sahnemizde karşılaştırıldı (`isaac_kamera_notlar.md`).
    - Isaac Lab paralel ortamları: gerek görülmedi; tek ortamla 500 bölüm ~2–3 saat.
 
 ## Açık kararlar (kullanıcıya)

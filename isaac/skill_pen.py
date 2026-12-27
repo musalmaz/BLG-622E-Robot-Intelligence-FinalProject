@@ -17,8 +17,11 @@ Must be imported after SimulationApp has started.
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 
+import pen_reach
 import skill_c as C
 import skills_ab as S
 from sr_assets import neutralise as _neutralise, sr_path as _sr_path
@@ -41,24 +44,24 @@ TOP_CAM = dict(pos=(0.0, 0.10, 1.35), target=(0.0, 0.21, 0.80))      # MuJoCo st
 TIP_REACH = S.TIP_BELOW_TCP         # fingertips beyond the TCP along the approach (Isaac: 9 mm; MuJoCo grip point: 12.5 mm)
 RIM_CLEAR = 0.012                   # MuJoCo 5 mm. Isaac: the open fingers spread 40 mm to the sides over the rim; at 5 mm they
                                     # landed on it (opening 37 mm after the close, grasp_lost)
-DEPTH_MAX, DEPTH_MIN = 0.05, 0.004  # MuJoCo 0.10: the long pencils lean 55 deg; 8 cm down the axis the fingers pushed the pencil
+DEPTH_MAX, DEPTH_MIN = 0.035, 0.004 # palm 45 mm above the TCP: at 0.05 the pen's tip hit the palm (100-120 N, e2e_vision/test_v5).
+                                    # MuJoCo 0.10: the long pencils lean 55 deg; 8 cm down the axis the fingers pushed the pencil
                                     # over (axis turned 16 deg before the close)
 PITCH_MAX = 30.0                    # deg, approach tilt cap (the closing axis stays across the lean plane, so any pitch in that
                                     # plane closes across the pen): along a 54 deg axis leaning away from the robot the hand
                                     # pointing back at the base was not reachable at the full axis tilt nor at 45 deg (stall y 0.14)
+PITCHES = (PITCH_MAX,) if os.environ.get("PEN_FIXED_PITCH") else (PITCH_MAX, 15.0, 0.0)    # PEN_FIXED_PITCH=1: old behaviour; deg, tried in this order; the first one the arm can reach is used (pen_reach.py, no simulator state)
+REACH_MARGIN = 0.010                # m, the reach check aims this far beyond the target, away from the base. Long pencils leaning 53-56 deg
+                                    # away from the robot stopped 7-23 mm short at 30 deg, three identical attempts (e2e v3: 4/50)
 EXPOSED_MIN = TIP_REACH + RIM_CLEAR + DEPTH_MIN
+TOUCH_N, TOUCH_BACK = 15.0, 0.004   # N, m: contact while going down the pen
 W_MAX = 2 * C.FINGER_OPEN
 MISS_W = 0.003
 PULL_MARGIN = 0.05
 
 
 class PenEnv(S.SkillEnv):
-    # retry posture reset as the cloth scene (skills_ab.backoff): from the backoff pose 8 cm above the pen the arm stood between the
-    # overhead cameras and the mug (re-measure failed after an unreachable approach)
-    from skill_cloth import ClothEnv as _CE
-    home_joints = _CE.home_joints
-    del _CE
-
+    GRIP_MIN_W = MISS_W
     def __init__(self, cfg):
         cfg.robot_base = HIGH_BASE
         cfg.finger_stiffness = cfg.finger_stiffness or 2e4          # MuJoCo pen_holder: gripper_kp 20000
@@ -210,6 +213,9 @@ class PenEnv(S.SkillEnv):
         a = Rm[:, ax_i]
         return W, (a if a[2] > 0 else -a), p
 
+    def pen_z(self):
+        return float(self._pen_world()[2][2])
+
     def object_state(self) -> ObjectState:
         W, a, p = self._pen_world()
         tip = W[np.argmax(W @ a)]
@@ -253,10 +259,10 @@ class PenEnv(S.SkillEnv):
     def perceive(self, rig, rng) -> ObjectState:
         import cv2
         s = rig.s
-        rseg = self._right_seg(rig)
+        rseg = PenEnv._right_seg(self, rig)
         rig.capture()
-        penL, holL = self._masks(rig.ann["instance_id_segmentation"].get_data())
-        penR, holR = self._masks(rseg.get_data())
+        penL, holL = PenEnv._masks(rig.ann["instance_id_segmentation"].get_data())
+        penR, holR = PenEnv._masks(rseg.get_data())
         if holL.sum() < 200 or holR.sum() < 200:
             raise PerceptionError(f"holder mask too small: {int(holL.sum())} / {int(holR.sum())}")
         if penL.sum() < 40 or penR.sum() < 40:
@@ -331,7 +337,10 @@ class PenEnv(S.SkillEnv):
         hts = np.sort(np.array(hts))
         if len(hts) < 10:
             raise PerceptionError("too few holder edge points")
-        top = hts[hts > np.percentile(hts, 97) - 0.006]
+        # the highest 6 mm band that holds a fair share of the points (a few wrong mask pixels made the rim 126-226 mm high)
+        n_in = np.array([((hts <= h) & (hts > h - 0.006)).sum() for h in hts])
+        h_top = hts[np.nonzero(n_in >= max(0.5 * n_in.max(), 5))[0][-1]] if n_in.max() >= 5 else hts[-1]
+        top = hts[(hts <= h_top) & (hts > h_top - 0.006)]
         z_rim = tz + float(np.median(top))
         X, best = rim_fit(z_rim, 300)
         if best is None or best[1].sum() < 0.2 * len(X):
@@ -418,6 +427,7 @@ class PenEnv(S.SkillEnv):
             depth_tip = float(-((tip - pL) @ Rc)[2])
             r_px = 0.5 * w_px                                    # the silhouette width is the diameter in px at this depth
             tip = axis_point(end - sgn * e * r_px * abs(float(d @ vdir)))
+        tip, d = PenEnv._refine(tip, d, w_px, (penL, penR), (pL, pR), (hx, hy, z_rim, Rh), line2d, proj, Rc, f, tz)
         depth_tip = float(-((tip - pL) @ Rc)[2])
         diam = float(np.clip(w_px * depth_tip / f, 0.002, 0.03))
         hz = z_rim
@@ -428,6 +438,61 @@ class PenEnv(S.SkillEnv):
                            size=(0.0, diam / 2), edge_y=self.edge_y, table_z=tz, shape="pen_holder",
                            extra=dict(axis=d, top=tip, holder=holder, h_e=float(tip[2] - hz), W=diam,
                                       tilt_deg=float(np.degrees(np.arccos(np.clip(d[2], -1, 1))))))
+
+    @staticmethod
+    def _refine(tip, d, w_px, masks, cams, mug, line2d, proj, Rc, f, tz):
+        """Least squares on the axis ends T (top) and B (bottom): both ends of the silhouette in both images, with what holds for a pen
+        leaning in a mug: it touches the rim and its lower end stands on the floor. With the two images alone the axis is ill-conditioned
+        when the pen lies along the image rows (thick marker: tip 10-20 mm too low, also with the simulator's masks)."""
+        from scipy.optimize import least_squares
+        hx, hy, z_rim, Rh = mug
+        zf = tz + 0.004                                          # inner floor of the mug
+        r = 0.5 * w_px * float(-((tip - cams[0]) @ Rc)[2]) / f
+        obs = []
+        for m, p in zip(masks, cams):
+            c0, e, sp, _ = line2d(m)
+            a, b = proj(np.stack([tip, tip - 0.05 * d]), p)
+            e = e if e @ (a - b) > 0 else -e
+            sp = (line2d(m)[3] - c0) @ e
+            obs.append((p, e, np.array([-e[1], e[0]]), c0 + e * np.percentile(sp, 99.5), c0 + e * np.percentile(sp, 0.5)))
+
+        def res(x):
+            T, B = x[:3], x[3:]
+            a = (T - B) / max(np.linalg.norm(T - B), 1e-6)
+            out = []
+            for p, e, n, uT, uB in obs:
+                P = proj(np.stack([T, B]), p)
+                for q, X, u, s in ((P[0], T, uT, 1.0), (P[1], B, uB, -1.0)):
+                    v = X - p
+                    over = s * r * abs(float(a @ v)) / np.linalg.norm(v) * f / float(-(v @ Rc)[2])      # the end face overhangs the axis end
+                    out += [float((q + over * e - u) @ e) / (1.0 if s > 0 else 3.0), float((q - u) @ n) / 0.3]    # lower end: may be hidden by the wall
+            t = (z_rim - B[2]) / max(a[2], 0.1)
+            for _ in range(2):
+                c = B + t * a                                    # axis point nearest to the rim: one radius inside / above it
+                g = np.array([np.hypot(c[0] - hx, c[1] - hy) - (Rh - 0.004), c[2] - z_rim])
+                h = np.array([np.array([a[0], a[1]]) @ (c[:2] - [hx, hy]) / max(np.hypot(c[0] - hx, c[1] - hy), 1e-6), a[2]])
+                t -= float(g @ h) / max(float(h @ h), 1e-6)
+            c = B + t * a
+            out.append((np.hypot(np.hypot(c[0] - hx, c[1] - hy) - (Rh - 0.004), c[2] - z_rim) - r) / 0.01)
+            out.append((B[2] - zf - r * np.sqrt(max(1 - a[2] ** 2, 0.0))) / 0.02)
+            return np.array(out)
+        B0 = tip - d * (tip[2] - zf) / max(d[2], 0.2)
+        # the start decides which side of the rim it finds: also from the tip's own disparity
+        best = None
+        starts = [np.concatenate([tip, B0])]
+        for zt in (0.03, 0.06):
+            v = (tip - cams[0]) / np.linalg.norm(tip - cams[0])
+            T = cams[0] + v * (z_rim + zt - cams[0][2]) / v[2]
+            starts.append(np.concatenate([T, [hx - 0.5 * (T[0] - hx), hy - 0.5 * (T[1] - hy), zf]]))
+        for x0 in starts:
+            o = least_squares(res, x0, loss="soft_l1", x_scale=0.01)
+            if best is None or o.cost < best.cost:
+                best = o
+        T, B = best.x[:3], best.x[3:]
+        a = (T - B) / np.linalg.norm(T - B)
+        if a[2] < 0.1:
+            return tip, d
+        return T, a
 
 
 def _circle3(a, b, c):
@@ -467,7 +532,7 @@ def applicable(s):
     return [k for k, v in m.items() if v < 0]
 
 
-def _frame(s, R_ref):
+def _frame(s, R_ref, pitch_max=PITCH_MAX):
     a = np.asarray(s.extra["axis"], float)
     a = a / np.linalg.norm(a)
     c = np.cross(a, [0.0, 0.0, 1.0])
@@ -475,7 +540,7 @@ def _frame(s, R_ref):
         c = np.array([1.0, 0.0, 0.0])
     c = c / np.linalg.norm(c)
     tilt = np.arccos(np.clip(a[2], -1, 1))
-    pm = np.deg2rad(PITCH_MAX)
+    pm = np.deg2rad(pitch_max)
     if tilt > pm:                                # rotate the approach about the closing axis towards vertical (stays in the lean plane)
         h = a - np.array([0, 0, a[2]])
         h = h / max(np.linalg.norm(h), 1e-9)
@@ -492,11 +557,23 @@ def _frame(s, R_ref):
     return a, best[1]
 
 
+def _reachable_frame(ctx, s, tip):
+    """Pen axis and hand frame at the steepest pitch of PITCHES whose approach the arm reaches by its kinematics."""
+    q = ctx.env.joints()[:7].astype(float)
+    for pm in PITCHES:
+        a, R = _frame(s, C.R_DOWN, pm)
+        pre = tip + a * (TIP_REACH + 0.01)
+        r = pen_reach.approach(pre, tip - a * DEPTH_MIN, R, q, far=REACH_MARGIN)
+        if r["ok"]:
+            return a, R, pm
+    return (*_frame(s, C.R_DOWN), PITCH_MAX)
+
+
 def approach_axis(ctx):
     s = ctx.feat
-    a, R = _frame(s, C.R_DOWN)
-    ctx.R_grasp, ctx.pen_axis = R, a
     tip = np.asarray(s.extra["top"], float)
+    a, R, ctx.info["pitch_max"] = _reachable_frame(ctx, s, tip)
+    ctx.R_grasp, ctx.pen_axis = R, a
     # fingertips (TIP_REACH beyond the TCP along the hand z) stay RIM_CLEAR above the rim, in height: the hand may be pitched less
     # than the pen (PITCH_MAX)
     cos_p = float(-R[:, 2] @ np.array([0, 0, 1.0]))
@@ -518,7 +595,19 @@ def approach_axis(ctx):
 
 
 def descend_axis(ctx):
-    ok = yield from C.move(ctx, ctx.axis_grip, ctx.R_grasp, -1.0, speed=0.3, tol=0.004, max_steps=200)
+    env, g, ok = ctx.env, C.move(ctx, ctx.axis_grip, ctx.R_grasp, -1.0, speed=0.3, tol=0.004, max_steps=200), False
+    while True:
+        try:
+            next(g)
+        except StopIteration as e:
+            ok = e.value
+            break
+        yield
+        if env.f_ext > TOUCH_N:                         # the palm or a finger is on the pen or the mug: back off a little, close there
+            ctx.info["descend_touch"] = env.f_ext
+            up = env.tcp()[0] + ctx.pen_axis * TOUCH_BACK
+            yield from C.move(ctx, up, ctx.R_grasp, -1.0, speed=0.3, tol=0.002, max_steps=30)
+            break
     ctx.info["descend_ok"] = bool(ok)
     return True
 
@@ -552,15 +641,19 @@ def extract(ctx):
     pull = H / max(a[2], 0.3) + PULL_MARGIN
     env = ctx.env
     cur = env.tcp()[0].copy()
-    z0 = env._pen_world()[2][2]
+    z0 = env.pen_z()
     ok = yield from C.move(ctx, cur + a * pull, ctx.R_grasp, 1.0, speed=0.25, tol=0.01, max_steps=300)
-    ctx.info["pull_rise"] = float(env._pen_world()[2][2] - z0)
     ctx.info["pull_reached"] = bool(ok)
-    if ctx.info["pull_rise"] < 0.02:
+    # the arm can run out of reach along a pen leaning away (stalled after 18 mm without any force, reported as "jammed"): the height still
+    # missing is lifted straight up
+    now = env.tcp()[0].copy()
+    yield from C.move(ctx, np.array([now[0], now[1], cur[2] + a[2] * pull + 0.05]), ctx.R_grasp, 1.0, speed=0.3, tol=0.01, max_steps=200, trim=True)
+    ctx.info["pull_rise"] = float(env.pen_z() - z0)
+    # sensors: the hand has risen and still holds something, so the pen came along; else the true rise decides
+    failed = (env.tcp()[0][2] - cur[2] < 0.02 or env.gripper_width() <= MISS_W) if env.SENSORS else ctx.info["pull_rise"] < 0.02
+    if failed:
         ctx.info["fail_reason"] = "jammed" if env.gripper_width() > MISS_W else "slipped"
         return False
-    cur = env.tcp()[0].copy()
-    yield from C.move(ctx, cur + np.array([0.0, 0.0, 0.05]), ctx.R_grasp, 1.0, speed=0.3, tol=0.01, max_steps=120)
     return True
 
 

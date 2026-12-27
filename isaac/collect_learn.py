@@ -17,13 +17,27 @@ p.add_argument("--seed0", type=int, default=1000000)
 p.add_argument("--thick", type=float, nargs=2, default=[2.0, 12.0], help="thickness range (mm), uniform")
 p.add_argument("--policy", default="random", help="random | path of a model from tools/train_learn.py")
 p.add_argument("--eps", type=float, default=0.0, help="with a model: probability of an exploration-mixture decision")
+p.add_argument("--force", default="", help="with a model: table-force risk model (tools/train_force.py), push parameters re-chosen per round")
+p.add_argument("--lam", type=float, default=1.0, help="weight of the force risk")
+p.add_argument("--round-q", default="", help="with a model: round-level success model (tools/train_round.py)")
+p.add_argument("--save-rgb", action="store_true", help="left camera image of every push round: <out>/rgb/<seed>_<thickness>_<round>.jpg")
+p.add_argument("--alarm", default="", choices=["", "numeric", "vlm"], help="with --round-q: failure alarm per round (isaac/vlm_alarm.py)")
+p.add_argument("--clear", action="store_true", help="the hand leaves the object before every re-measurement")
+p.add_argument("--round-eps", type=float, default=0.0, help="data: probability of new exploration push parameters at each later round")
 p.add_argument("--out", required=True)
 p.add_argument("--video", default="", help="mp4 path, {obj} {t} {seed} replaced")
 p.add_argument("--max-videos", type=int, default=3)
 p.add_argument("--match", nargs="*", default=[], help="pools: episodes as isaac/run_closed_loop.py (pool x --thick-list x n seeds, "
                "object and pose from env.reset(seed) on the pool) for paired comparisons")
+p.add_argument("--plan", default="", help="json list of [pool, thickness, seed] replacing --match x --thick-list x --n (pools still in --match)")
 p.add_argument("--thick-list", type=float, nargs="*", default=[2, 3, 5, 7, 10])
 a = p.parse_args()
+if bool(a.force) + bool(a.round_q) + (a.round_eps > 0) > 1:
+    p.error("--force, --round-q and --round-eps exclude each other")
+if (a.force or a.round_q) and (a.policy == "random" or a.eps > 0):
+    p.error("--force / --round-q need a model policy and --eps 0")
+if a.alarm and not a.round_q:
+    p.error("--alarm needs --round-q")
 os.environ.setdefault("OMNI_KIT_ACCEPT_EULA", "YES")
 from isaacsim import SimulationApp  # noqa: E402
 
@@ -52,6 +66,10 @@ policy = None
 if a.policy != "random":
     import learn_policy
     policy = learn_policy.Policy(a.policy)
+fa = learn_policy.ForceAware(policy, a.force, a.lam) if a.force else learn_policy.RoundQ(policy, a.round_q) if a.round_q else None
+if a.alarm:
+    from vlm_alarm import AlarmQ
+    fa = AlarmQ(policy, a.round_q, "data/learn/vlm_alarm.json", a.alarm == "vlm")
 
 on_step, writer = None, {}
 if a.video:
@@ -85,7 +103,9 @@ done = set()
 if os.path.exists(path):
     done = {(r.get("pool"), r["thickness_mm"] if a.match else None, r["seed"]) for r in map(json.loads, filter(str.strip, open(path)))}
 print(f"[learn] pool {a.match or a.pool} ({len(objects)} objects) policy {a.policy} eps {a.eps} n {a.n} done {len(done)}", flush=True)
-if a.match:
+if a.plan:
+    plan = [tuple(x) for x in json.load(open(a.plan))]
+elif a.match:
     plan = [(q, float(t), a.seed0 + i) for q in a.match for t in a.thick_list for i in range(a.n)]
 else:
     plan = [(a.pool, None, a.seed0 + i) for i in range(a.n)]
@@ -115,7 +135,7 @@ for pool, t_fix, seed in plan:
     def fp(o):
         if policy and rng.random() >= a.eps:
             src["push"] = "model"
-            return policy.push(o, rng)
+            return fa.start(o, rng) if fa else policy.push(o, rng)
         src["push"] = "explore"
         return explore(rng, PRIOR_P, L.N_P)
 
@@ -126,9 +146,35 @@ for pool, t_fix, seed in plan:
         src["pinch"] = "explore"
         return explore(rng, PRIOR_G, L.N_G)
 
-    record = {}
+    record, cur = {}, {}
+
+    def save_rgb(k, o):
+        if a.save_rgb:
+            from PIL import Image
+            os.makedirs(os.path.join(a.out, "rgb"), exist_ok=True)
+            Image.fromarray(np.asarray(o["rgb"])[..., :3].astype(np.uint8)).save(
+                os.path.join(a.out, "rgb", f"{seed}_{env.cfg.thickness_mm:.1f}_{k}.jpg"), quality=92)
+            if "rgb_near" in o:
+                Image.fromarray(np.asarray(o["rgb_near"])[..., :3].astype(np.uint8)).save(
+                    os.path.join(a.out, "rgb", f"{seed}_{env.cfg.thickness_mm:.1f}_{k}_near.jpg"), quality=92)
+
+    def fp_keep(o):
+        cur["a"] = fp(o)
+        save_rgb(0, o)
+        return cur["a"]
+
+    def round_explore(k, over, over_prev, obs):
+        if rng.random() < a.round_eps:
+            cur["a"] = explore(rng, PRIOR_P, L.N_P)
+        return cur["a"]
+
+    def replan(k, over, over_prev, obs):
+        save_rgb(k, obs)
+        return fa.choose(k, over, over_prev, obs) if fa else round_explore(k, over, over_prev, obs)
+
     try:
-        r = L.run_episode(env, rig, seed, fp, fg, on_step=on_step if rec else None, record=record)
+        r = L.run_episode(env, rig, seed, fp_keep, fg, on_step=on_step if rec else None, record=record,
+                          replan=replan, clear=a.clear)
     except Exception as e:                      # scored as failure; the data row keeps the error
         import traceback
         traceback.print_exc()

@@ -1,0 +1,7 @@
+[learn] pool ['learn_test_instance'] (14 objects) policy data/learn/l3.pt eps 0.0 n 5 done 0
+[learn] Magazine/Magazine6           10.0 mm seed 4000000: OK   success                    stage pinch push_ok True over [-8.9, 11.0, 22.2] src {'push': 'model', 'pinch': 'model'} 10.1s
+[learn] Book/Book5                   10.0 mm seed 4000001: OK   success                    stage pinch push_ok True over [-21.5, 6.1, 19.2, 21.5] src {'push': 'model', 'pinch': 'model'} 12.0s
+[learn] Painting/Painting4           10.0 mm seed 4000002: OK   success                    stage pinch push_ok True over [-10.3, 15.1, 24.6] src {'push': 'model', 'pinch': 'model'} 10.5s
+[learn] Photo_Album/Photo_Album4     10.0 mm seed 4000003: OK   success                    stage pinch push_ok True over [-16.3, 0.1, 15.7, 24.2] src {'push': 'model', 'pinch': 'model'} 13.1s
+[learn] Chessboard/Chessboard4       10.0 mm seed 4000004: OK   success                    stage pinch push_ok True over [-26.6, -1.5, 9.5, 18.2, 26.0] src {'push': 'model', 'pinch': 'model'} 14.9s
+[learn] SUMMARY 5/5 success, push_ok 5, this run 5 in 63 s

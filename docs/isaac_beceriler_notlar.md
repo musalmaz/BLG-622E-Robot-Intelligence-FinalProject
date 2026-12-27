@@ -276,3 +276,26 @@ Oracle algıyla, tohum 940000+ (`results/isaac/skills/explore_sr_plates/`):
 - Klip: `results/isaac/clips/skills/explore_sr_plates/rim_lift_oracle_70N_plate_a02_940000.mp4`.
 
 Sonuç: gerçek dudak boşluğu olan tabakla kenar kaldırma Isaac'te geometrik olarak mümkün. Güvenilir hale getirmek için kaldırma ve kavrama ayarı gerekiyor; ayrıca SimReady tabakları için algı (tek renkli yüzey: siluet stereo) kurulmalı. Bu adımlar yapılmadı.
+
+### B: ulaşılamayan yaklaşma (2026-12-25, düzeltme yazıldı, simülasyonda henüz denenmedi)
+- Neden: robottan uzağa 53–56° yatan uzun kalemlerde el 30° eğikken kolun boyu yetmiyor. Üç deneme de aynı planı yineliyordu (e2e v3'te 4/50).
+- Doğrulama (`isaac/pen_reach.py`, simülatörsüz: aynı kontrolcü, Panda kinematiği, 100 kayıtlı bölüm): 87 başarının 87'si ulaşılır, 5 ulaşamama hatasının 4'ü ulaşılamaz çıktı (hedefe 7–23 mm kala). 10 mm payla 5'i de yakalanıyor, başarılarda yanlış alarm yok.
+- Düzeltme (`skill_pen._reachable_frame`): 30°, 15°, 0° içinden kolun 10 mm payla ulaştığı ilk eğim seçilir (en çok 0,05 s). Kayıtlı bölümlerde seçim yalnızca 5 ulaşamama ve 1 jammed bölümünde değişiyor (15°).
+- Simülasyon testi: `tools/run_pen_fix.sh video` (eski/yeni klipler) ve `test` (yeni tohumlar 960000+). Eski davranış: `PEN_FIXED_PITCH=1`.
+- Düzeltmenin kapsamadığı hatalar: miss, grasp_lost, marker'da düşük okunan h_e.
+- Simülasyon sonucu (2026-12-25): e2e v3'te hata veren 5 tohum, 25 bölüm: 19 → 23; 4 ulaşamama hatasının 4'ü ilk denemede başarı, bozulan yok (tohumlar hatalı oldukları için seçildi). 50 yeni eşli bölüm (960000+): 45/50 ve 45/50, fark yok; bu tohumlarda ulaşamama hatası hiç oluşmadı. Kalan hatalar: 3 uygulanamaz (2'si marker), 2 miss.
+- Klipler: `results/isaac/clips/pen_fix/karsilastirma_*.mp4`, `kalan_hatalar.mp4`.
+
+## A2 yeniden: SimReady tabaklarıyla `rim_lift`, düzeltilmiş fizik (2026-12-27)
+Yukarıdaki keşfin 2/8'i 240 Hz fizikle alınmıştı. 480 Hz / 32 yinelemede ön deneme (tohum 995000+): 20 N 8/12, 70 N 12/12. Test: 70 N, tohum 996000+, plate_a02 ve plate_a03 × 25, `tools/run_sr_plates.sh`, `results/isaac/sr_plates/test`.
+
+| koşul | başarı |
+|---|---|
+| nominal | 48/50 |
+| ilk kavrama 25 mm kaydırılmış, yeniden deneme yok | 33/50 |
+| ilk kavrama 25 mm kaydırılmış, yeniden ölçüp deneme var | 45/50 (12'ye 0 bölüm, p = 0,0005) |
+| nominal, tabak stereo kamerayla ölçülüyor (ilk 20 bölüm) | 13/20 (aynı 20 bölümde simülatör geometrisiyle: 20/20, p = 0,016) |
+
+- Gerçek boşluk olunca beceri çalışıyor; kapalı çevrim verilen hatanın çoğunu geri alıyor.
+- Kamera ölçümüyle hataların çoğu kaldırmada ya da sonrasındaki yeniden ölçmede çıktı. Kameralı sistem için henüz hazır değil.
+- Kameralı sistem `rim_lift` kullanmıyor, tabağı L ile kenardan taşırıyor. Altı SimReady tabağının hepsinde **48/60**: üç küçük tabakta 30/30, üç büyük tabakta (24–27 cm) 18/30. Büyük tabaklardaki hatalar: itme noktasına kol yetişmedi (4), kuvvet durdurması çalıştı (6; bunların 3'ünde tabak düz nesne sanılmıştı), tabak düştü ya da tutulamadı (2). Bu bölümlerin birinde robot başardığını sandı, ama başarmamıştı.

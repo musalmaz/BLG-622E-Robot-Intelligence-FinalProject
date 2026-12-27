@@ -1,0 +1,34 @@
+[noise] lights [('/World/defaultGroundPlane/SphereLight', 100000.0), ('/World/PercDome', 500.0)]
+[e2e] family cloth force None objects ['Fabric/Fabric1', 'Fabric/Fabric2', 'Fabric/Fabric3', 'Fabric/Fabric4', 'Scarf/Scarf1'] thick [0]
+[e2e] cloth Fabric/Fabric1               0 mm seed 994000: OK   class flat       -> edge_learned   success                      not applicable: {'direct_pinch': ['h_e', 'width'], 'rim_lift': ['no_lip'], 'push_rim': ['no_lip'], 'axial_extract': ['no_lip'], 'cloth_pinch': ['not_cloth']} 371.5s
+[e2e] cloth Fabric/Fabric2               0 mm seed 994001: OK   class flat       -> edge_learned   success                      not applicable: {'perception': 'only 4450/12467 object pixels are valid'} 68.9s
+[e2e] cloth Fabric/Fabric3               0 mm seed 994002: FAIL class flat       -> edge_learned   fail:miss                    not applicable: {'direct_pinch': ['h_e', 'width'], 'rim_lift': ['no_lip'], 'push_rim': ['no_lip'], 'axial_extract': ['no_lip'], 'cloth_pinch': ['not_cloth']} 213.6s
+[e2e] cloth Fabric/Fabric4               0 mm seed 994003: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 70.8s
+[e2e] cloth Scarf/Scarf1                 0 mm seed 994004: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 70.5s
+[e2e] cloth Fabric/Fabric1               0 mm seed 994005: OK   class flat       -> edge_learned   success                      not applicable: {'direct_pinch': ['h_e', 'width'], 'rim_lift': ['no_lip'], 'push_rim': ['no_lip'], 'axial_extract': ['no_lip'], 'cloth_pinch': ['not_cloth']} 268.8s
+[e2e] cloth Fabric/Fabric2               0 mm seed 994006: OK   class flat       -> edge_learned   success                      not applicable: {'direct_pinch': ['h_e', 'width'], 'rim_lift': ['no_lip'], 'push_rim': ['no_lip'], 'axial_extract': ['no_lip'], 'cloth_pinch': ['not_cloth']} 180.5s
+[e2e] cloth Fabric/Fabric3               0 mm seed 994007: FAIL class flat       -> edge_learned   fail:dropped                 not applicable: {'perception': 'only 5758/11647 object pixels are valid'} 215.8s
+[e2e] cloth Fabric/Fabric4               0 mm seed 994008: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 63.4s
+[e2e] cloth Scarf/Scarf1                 0 mm seed 994009: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 62.2s
+[e2e] cloth Fabric/Fabric1               0 mm seed 994010: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 61.8s
+[e2e] cloth Fabric/Fabric2               0 mm seed 994011: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 62.6s
+[e2e] cloth Fabric/Fabric3               0 mm seed 994012: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 61.2s
+[e2e] cloth Fabric/Fabric4               0 mm seed 994013: OK   class flat       -> edge_learned   success                      not applicable: {'perception': 'only 3449/16391 object pixels are valid'} 356.1s
+[e2e] cloth Scarf/Scarf1                 0 mm seed 994014: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 64.2s
+[e2e] cloth Fabric/Fabric1               0 mm seed 994015: OK   class flat       -> edge_learned   success                      not applicable: {'perception': 'only 6763/13664 object pixels are valid'} 64.1s
+[e2e] cloth Fabric/Fabric2               0 mm seed 994016: OK   class flat       -> edge_learned   success                      not applicable: {'direct_pinch': ['h_e', 'width'], 'rim_lift': ['no_lip'], 'push_rim': ['no_lip'], 'axial_extract': ['no_lip'], 'cloth_pinch': ['not_cloth']} 64.8s
+[e2e] cloth Fabric/Fabric3               0 mm seed 994017: OK   class flat       -> edge_learned   success                      not applicable: {'direct_pinch': ['h_e', 'width'], 'rim_lift': ['no_lip'], 'push_rim': ['no_lip'], 'axial_extract': ['no_lip'], 'cloth_pinch': ['not_cloth']} 66.1s
+[e2e] cloth Fabric/Fabric4               0 mm seed 994018: OK   class flat       -> edge_learned   success                      not applicable: {'perception': 'only 7136/18264 object pixels are valid'} 289.9s
+[e2e] cloth Scarf/Scarf1                 0 mm seed 994019: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 64.5s
+Timeout (0:06:40)!
+  File "/home/cahid/musa_work/BLG-622E-Robot-Intelligence-FinalProject/isaac/skill_c.py", line 360 in _physics
+  File "/home/cahid/musa_work/BLG-622E-Robot-Intelligence-FinalProject/isaac/skill_c.py", line 147 in wait
+  File "/home/cahid/musa_work/BLG-622E-Robot-Intelligence-FinalProject/isaac/robot_cell.py", line 305 in step
+  File "/home/cahid/musa_work/BLG-622E-Robot-Intelligence-FinalProject/isaac/skill_learn.py", line 191 in push
+  File "/home/cahid/musa_work/BLG-622E-Robot-Intelligence-FinalProject/isaac/skill_learn.py", line 289 in drive
+  File "/home/cahid/musa_work/BLG-622E-Robot-Intelligence-FinalProject/isaac/skill_learn.py", line 299 in run_episode
+  File "/home/cahid/musa_work/BLG-622E-Robot-Intelligence-FinalProject/isaac/e2e.py", line 230 in run_learned
+  File "/home/cahid/musa_work/BLG-622E-Robot-Intelligence-FinalProject/isaac/e2e.py", line 278 in <lambda>
+  File "/home/cahid/musa_work/BLG-622E-Robot-Intelligence-FinalProject/isaac/e2e.py", line 283 in run_material
+  File "/home/cahid/musa_work/BLG-622E-Robot-Intelligence-FinalProject/isaac/e2e.py", line 324 in run_e2e_episode
+  File "/home/cahid/musa_work/BLG-622E-Robot-Intelligence-FinalProject/isaac/run_e2e.py", line 184 in <module>
