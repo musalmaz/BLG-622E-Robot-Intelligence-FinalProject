@@ -39,6 +39,15 @@ SPEC_CCD = 0.0
 MISS_W = 0.002                      # opening after the close below this: nothing between the fingers
 
 
+def grid_faces(rows, cols):
+    f = []
+    for i in range(rows - 1):
+        for j in range(cols - 1):
+            a = i * cols + j
+            f += [a, a + 1, a + cols + 1, a + cols]
+    return f
+
+
 class ClothEnv(S.SkillEnv):
     GRIP_MIN_W = MISS_W
     LOST_W = MISS_W          # grasp monitor: the opening narrows while a cloth fold is lifted (25 -> 7 mm): lost = fingers shut
@@ -85,13 +94,9 @@ class ClothEnv(S.SkillEnv):
             self._grids[asset] = (G, UV, str(mat[0]) if mat else None)
         return self._grids[asset]
 
-    def reset(self, seed, asset=None):
-        import omni.usd
-        from omni.physx.scripts import deformableUtils, physicsUtils
-        from pxr import Gf, PhysxSchema, Sdf, UsdGeom, UsdShade
+    def _cloth(self, asset, rng):
+        """What lies on the table this episode: sheet mesh (m, centred, flat), texture coordinates, pose and mass"""
         c = self.cfg
-        self.rng = rng = np.random.default_rng(seed)
-        asset = asset or c.object_pool[int(rng.integers(len(c.object_pool)))]
         G, UV, mat_path = self._grid(asset)
         L = rng.uniform(*CLOTH_LONG)
         ext = G.reshape(-1, 3).max(0) - G.reshape(-1, 3).min(0)
@@ -101,6 +106,20 @@ class ClothEnv(S.SkillEnv):
         x = rng.uniform(*c.x_range)
         y = self.edge_y - rng.uniform(0.08, 0.11)                  # centre 8-11 cm inside the edge. 12-16 cm: at y 0.14 the stretched arm
                                                                    # stopped 12 mm under the approach height (approach_unreachable 5/5)
+        V = (G - G.reshape(-1, 3).mean(0)).reshape(-1, 3) * s
+        V[:, 2] = 0.0
+        faces = grid_faces(*G.shape[:2])
+        return dict(V=V, counts=[4] * (len(faces) // 4), faces=faces, uv=UV.reshape(-1, 2), mat=mat_path, size=ext[:2] * s, x=x, y=y, yaw=yaw, mass=mass)
+
+    def reset(self, seed, asset=None):
+        import omni.usd
+        from omni.physx.scripts import deformableUtils, physicsUtils
+        from pxr import Gf, PhysxSchema, Sdf, UsdGeom, UsdShade
+        c = self.cfg
+        self.rng = rng = np.random.default_rng(seed)
+        asset = asset or c.object_pool[int(rng.integers(len(c.object_pool)))]
+        d = self._cloth(asset, rng)
+        x, y, yaw, mass, mat_path = d["x"], d["y"], d["yaw"], d["mass"], d["mat"]
         stage = omni.usd.get_context().get_stage()
         if self.obj is not None or stage.GetPrimAtPath("/World/Thin").IsValid():
             self.world.stop()
@@ -108,19 +127,11 @@ class ClothEnv(S.SkillEnv):
         root = "/World/Thin"
         xf = UsdGeom.Xform.Define(stage, root)
         skin = UsdGeom.Mesh.Define(stage, root + "/mesh")
-        V = (G - G.reshape(-1, 3).mean(0)).reshape(-1, 3) * s
-        V[:, 2] = 0.0
-        m2 = G.shape[0]
-        faces = []
-        for i in range(m2 - 1):
-            for j in range(m2 - 1):
-                a = i * m2 + j
-                faces += [a, a + 1, a + m2 + 1, a + m2]
-        skin.CreatePointsAttr([Gf.Vec3f(*map(float, v)) for v in V])
-        skin.CreateFaceVertexCountsAttr([4] * ((m2 - 1) ** 2))
-        skin.CreateFaceVertexIndicesAttr(faces)
-        pv = UsdGeom.PrimvarsAPI(skin.GetPrim()).CreatePrimvar("st", Sdf.ValueTypeNames.TexCoord2fArray, UsdGeom.Tokens.vertex)
-        pv.Set([Gf.Vec2f(*map(float, u)) for u in UV.reshape(-1, 2)])
+        skin.CreatePointsAttr([Gf.Vec3f(*map(float, v)) for v in d["V"]])
+        skin.CreateFaceVertexCountsAttr(d["counts"])
+        skin.CreateFaceVertexIndicesAttr(d["faces"])
+        pv = UsdGeom.PrimvarsAPI(skin.GetPrim()).CreatePrimvar("st", Sdf.ValueTypeNames.TexCoord2fArray, d.get("interp", "vertex"))
+        pv.Set([Gf.Vec2f(*map(float, u)) for u in d["uv"]])
         if mat_path:                                                # the FlatLab material, referenced from the asset
             mp = f"/World/ClothMaterials/{asset.replace('/', '_')}"
             if not stage.GetPrimAtPath(mp).IsValid():
@@ -151,7 +162,7 @@ class ClothEnv(S.SkillEnv):
         self.cloth_mesh = UsdGeom.Mesh(sim)
         self.cloth_xf = UsdGeom.Xformable(prim)
         self.obj = prim
-        L2 = np.sort(ext[:2] * s)
+        L2 = np.sort(d["size"])
         self.obj_info = dict(asset=asset, shape="cloth", thickness=CLOTH_THICK, half=(float(L2[1] / 2), float(L2[0] / 2)),
                              mass=float(mass), friction=CLOTH_FRICTION, x=float(x), y=float(y), yaw=float(yaw))
         if c.safety and self.contacts is None:

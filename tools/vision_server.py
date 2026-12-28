@@ -11,22 +11,24 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
+import vlm_locate
 from vision_front import Front, Material
 
 p = argparse.ArgumentParser()
 p.add_argument("--port", type=int, default=18765)
 p.add_argument("--vlm-device", default="cpu")
+p.add_argument("--locate-gpu", action="store_true", help="the VLM that locates the object (X-Locate: vlm) on the GPU")
 a = p.parse_args()
 F, M = Front(), Material(a.vlm_device)
 lock, vlock = threading.Lock(), threading.Lock()
 SES = collections.OrderedDict()                     # (episode id, camera) -> video session of the tracked object
 
 
-def segment(rgb, mode, key, table=None):
+def segment(rgb, mode, key, table=None, locate=False):
     if key and key in SES:
         m, s = F.track(rgb, SES[key])
         return dict(cls="object", word="tracked", score=s, obj=m, fix=None)
-    o = F(rgb, mode, table)
+    o = F(rgb, mode, table, (lambda im: vlm_locate.ask(im, gpu=a.locate_gpu)) if locate else None)
     if key and o["cls"] == "object" and o["obj"].sum() > 50:
         SES[key] = F.start(rgb, o["obj"])
         while len(SES) > 8:                         # 3 simulators x 2 cameras, and a spare episode
@@ -42,7 +44,7 @@ class H(BaseHTTPRequestHandler):
             im, rest = np.frombuffer(raw[:h * w * 3], np.uint8).reshape(h, w, 3).copy(), np.frombuffer(raw[h * w * 3:], np.uint8)
             table = np.unpackbits(rest)[:h * w].reshape(h, w).astype(bool) if len(rest) else None
             with lock:
-                o = segment(im, self.headers.get("X-Mode", ""), self.headers.get("X-Track", ""), table)
+                o = segment(im, self.headers.get("X-Mode", ""), self.headers.get("X-Track", ""), table, self.headers.get("X-Locate", "") == "vlm")
             ids = np.zeros((h, w), np.uint8)
             if o["fix"] is not None:
                 ids[o["fix"]] = 2

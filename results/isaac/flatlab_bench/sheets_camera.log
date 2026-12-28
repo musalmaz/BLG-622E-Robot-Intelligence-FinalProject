@@ -1,0 +1,38 @@
+[e2e] family flatlab force None objects ['Scarf/Scarf2', 'Scarf/Scarf3', 'Scarf/Scarf4', 'Towel/Towel1', 'Towel/Towel2', 'Towel/Towel3', 'Towel/Towel4'] thick [0]
+[e2e] flatlab Scarf/Scarf2                 0 mm seed 997000: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 9.5s
+[e2e] flatlab Scarf/Scarf3                 0 mm seed 997001: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 14.0s
+[e2e] flatlab Scarf/Scarf4                 0 mm seed 997002: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 10.9s
+[e2e] flatlab Towel/Towel1                 0 mm seed 997003: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 9.1s
+[e2e] flatlab Towel/Towel2                 0 mm seed 997004: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 4.9s
+[e2e] flatlab Towel/Towel3                 0 mm seed 997005: FAIL class cloth      -> None           infeasible                   not applicable: {'perception': 'cloth mask empty'} 6.7s
+[e2e] flatlab Towel/Towel4                 0 mm seed 997006: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['not_pen_holder'], 'edge_slide': ['cloth_not_flat']} 76.4s
+[e2e] flatlab Scarf/Scarf2                 0 mm seed 997007: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 9.2s
+[e2e] flatlab Scarf/Scarf3                 0 mm seed 997008: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 9.1s
+[e2e] flatlab Scarf/Scarf4                 0 mm seed 997009: FAIL class flat       -> edge_learned   fail:approach_unreachable    not applicable: {'perception': 'only 106/293 object pixels are valid'} 554.7s
+[e2e] flatlab Towel/Towel1                 0 mm seed 997010: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 9.0s
+[e2e] flatlab Towel/Towel2                 0 mm seed 997011: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 4.4s
+[e2e] flatlab Towel/Towel3                 0 mm seed 997012: FAIL class cloth      -> None           infeasible                   not applicable: {'perception': 'cloth mask empty'} 8.6s
+[e2e] flatlab Towel/Towel4                 0 mm seed 997013: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 5.6s
+[e2e] flatlab Scarf/Scarf2                 0 mm seed 997014: FAIL class cloth      -> cloth_pinch    fail:push_unreachable        not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['not_pen_holder'], 'edge_slide': ['cloth_not_flat']} 592.9s
+[e2e] flatlab Scarf/Scarf3                 0 mm seed 997015: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 12.3s
+[e2e] flatlab Scarf/Scarf4                 0 mm seed 997016: FAIL class flat       -> edge_learned   fail:approach_unreachable    not applicable: {'perception': 'only 118/573 object pixels are valid'} 336.8s
+[e2e] flatlab Towel/Towel1                 0 mm seed 997017: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 4.2s
+[e2e] flatlab Towel/Towel2                 0 mm seed 997018: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 4.7s
+[e2e] flatlab Towel/Towel3                 0 mm seed 997019: FAIL class flat       -> edge_learned   fail:perception              not applicable: {'perception': 'object mask empty/too small: 0 px'} 25.2s
+[e2e] flatlab Towel/Towel4                 0 mm seed 997020: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 6.1s
+[e2e] flatlab Scarf/Scarf2                 0 mm seed 997021: FAIL class cloth      -> cloth_pinch    fail:push_unreachable        not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['not_pen_holder'], 'edge_slide': ['cloth_not_flat']} 381.2s
+[e2e] flatlab Scarf/Scarf3                 0 mm seed 997022: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 6.7s
+[e2e] flatlab Scarf/Scarf4                 0 mm seed 997023: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 13.7s
+[e2e] flatlab Towel/Towel1                 0 mm seed 997024: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 10.1s
+[e2e] flatlab Towel/Towel2                 0 mm seed 997025: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 4.5s
+[e2e] flatlab Towel/Towel3                 0 mm seed 997026: FAIL class cloth      -> None           infeasible                   not applicable: {'perception': 'cloth mask empty'} 8.7s
+[e2e] flatlab Towel/Towel4                 0 mm seed 997027: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['not_pen_holder'], 'edge_slide': ['cloth_not_flat']} 384.0s
+[e2e] flatlab Scarf/Scarf2                 0 mm seed 997028: FAIL class flat       -> edge_learned   fail:approach_unreachable    not applicable: {'perception': 'only 130/520 object pixels are valid'} 504.0s
+[e2e] flatlab Scarf/Scarf3                 0 mm seed 997029: FAIL class cloth      -> cloth_pinch    fail:grasp_lost              not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['not_pen_holder'], 'edge_slide': ['cloth_not_flat']} 234.9s
+[e2e] flatlab Scarf/Scarf4                 0 mm seed 997030: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 6.7s
+[e2e] flatlab Towel/Towel1                 0 mm seed 997031: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 4.3s
+[e2e] flatlab Towel/Towel2                 0 mm seed 997032: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 4.3s
+[e2e] flatlab Towel/Towel3                 0 mm seed 997033: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 4.6s
+[e2e] flatlab Towel/Towel4                 0 mm seed 997034: FAIL class none       -> None           fail:perception              not applicable: {'perception': 'class none'} 4.7s
+[e2e] SUMMARY flatlab force None: 2/35 = 5.7%, this run 35 in 3287 s
+[e2e] BLIND: answered 'unknown' to {'run_e2e_episode: success': 26, 'run_skill_episode: object_state': 8, 'run_skill_episode: success': 9, 'pose2d: object_state': 11, 'run_episode: object_state': 10, 'tilt_deg: object_tilt': 11, 'run_episode: success': 10, 'push: object_state': 1}

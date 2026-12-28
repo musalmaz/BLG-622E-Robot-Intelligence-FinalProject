@@ -18,7 +18,7 @@ import os
 import time
 
 p = argparse.ArgumentParser()
-p.add_argument("--family", required=True, choices=["flat", "plate", "pen", "cloth"])
+p.add_argument("--family", required=True, choices=["flat", "plate", "pen", "cloth", "flatlab"], help="flatlab: isaac/flatlab_bench.py")
 p.add_argument("--n", type=int, default=10)
 p.add_argument("--seed0", type=int, default=930000)
 p.add_argument("--spread", action="store_true", help="another seed (placement) for every object, not one per round of all objects")
@@ -34,6 +34,7 @@ p.add_argument("--noise", default="", help="comma list of isaac/real_noise.py KI
 p.add_argument("--f-table-max", type=float, default=0, help="N, safety stop on the robot-table force (0 = Cfg: 40)")
 p.add_argument("--pos-iters", type=int, default=None, help="PhysX position iterations of the object (0 = PhysX default 4)")
 p.add_argument("--physics-hz", type=int, default=None, help="default Cfg: 480; --pos-iters 0 --physics-hz 240: the physics before v5, 255 and 240: v5")
+p.add_argument("--locate", default="", choices=["", "vlm"], help="--vision: the object is found by a VLM (tools/vlm_locate.py), not the detector")
 p.add_argument("--blind", action="store_true", help="--vision: the skills get 'unknown' for everything only the simulator knows (robot_cell.RobotCell)")
 p.add_argument("--press-max", type=float, default=40.0, help="L: force limit (N) of the press-drag, 0 = off")
 p.add_argument("--objects", nargs="*", default=None, help="these objects instead of the family's (plate: e.g. SR/dishware_plate_a02)")
@@ -70,6 +71,12 @@ elif a.family == "pen":
     cfg = Cfg(object_pool=tuple(objects), **phys)
     env = skill_pen.PenEnv(cfg)
     thick = [0]
+elif a.family == "flatlab":
+    import flatlab_bench  # noqa: E402
+    objects = a.objects or list(flatlab_bench.BENCH_OBJECTS)
+    cfg = Cfg(object_pool=tuple(objects), **phys)
+    env = flatlab_bench.BenchEnv(cfg)
+    thick = [0]
 else:
     import skill_cloth  # noqa: E402
     objects = list(skill_cloth.CLOTH_OBJECTS)
@@ -99,6 +106,7 @@ if a.noise:
     noise = real_noise.Noise(env, rig, a.noise.split(","))
 if a.vision:
     import vision_client
+    vision_client.LOCATE = a.locate
     vision_client.attach(rig)
     e2e.VISION = env.SENSORS = True
 real_success = env.success
@@ -149,7 +157,7 @@ if a.video:
         if img is not None and getattr(img, "size", 0):
             writer["p"].stdin.write(np.ascontiguousarray(img[..., :3]).tobytes())
 
-TRUE_CLASS = {"flat": "flat", "plate": "plate", "pen": "pen_holder", "cloth": "cloth"}[a.family]
+TRUE_CLASS = {"flat": "flat", "plate": "plate", "pen": "pen_holder", "cloth": "cloth", "flatlab": "cloth"}[a.family]
 print(f"[e2e] family {a.family} force {a.force} objects {objects} thick {thick}", flush=True)
 os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
 path = a.out + ".jsonl"

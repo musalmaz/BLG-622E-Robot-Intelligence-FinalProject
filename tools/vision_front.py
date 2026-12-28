@@ -20,8 +20,16 @@ MUG_MIN = 0.2
 PEN_IN_MIN = 0.2                    # smallest share of the pen inside the box of the mug (a line of the floor behind it: 0.12)
 PEN_BAR = 0.6                       # a pen's mask fills its rotated box at least so far (else it is bent: pen + line of the floor, pen + handle)
 ON_TABLE = 0.3                      # smallest share of a detection's box on the table top
-AMAX = 0.12                         # largest object share of the image: larger boxes are the table / floor
+AMAX = 0.12                         # share of the image: a larger box may be the table / floor, its mask decides (_large_ok)
+RIM_MAX = 0.5                       # the table's mask covers more of the table top's border than this, also around an object; a cloth as long as the table less
 
+
+
+def _rim(m, table, w=5):
+    """Share of the table top's border (w px wide) covered by the mask"""
+    t = np.pad(table.astype(np.uint8), 1)                # the border of the image counts as border of the table
+    b = table & ~cv2.erode(t, np.ones((2 * w + 1, 2 * w + 1), np.uint8))[1:-1, 1:-1].astype(bool)
+    return float((m & b).sum() / max(b.sum(), 1))
 
 
 def _in(a, b):
@@ -72,17 +80,24 @@ class Front:
         self.v = Sam2VideoModel.from_pretrained(f"{ROOT}/sam2").to(device).eval()
 
     @torch.inference_mode()
-    def detect(self, rgb, thr=0.15):
-        """-> [(score, word, box xyxy)] without robot / table and oversized boxes, best first"""
+    def detect(self, rgb, thr=0.15, table=None):
+        """-> [(score, word, box xyxy)] without robot / table, best first. Boxes over AMAX: only with the table top known, and if the mask in them
+        lies on it and is not the table (before: none, so cloths over ~25 cm were never found, results/isaac/flatlab_bench)"""
         im = Image.fromarray(rgb)
         x = self.gp(images=im, text=". ".join(WORDS) + ".", return_tensors="pt").to(self.d)
         r = self.gp.post_process_grounded_object_detection(self.g(**x), x["input_ids"], threshold=thr, text_threshold=thr, target_sizes=[im.size[::-1]])[0]
         out = []
         for s, l, b in zip(r["scores"].tolist(), r.get("text_labels", r["labels"]), r["boxes"].tolist()):
             w = next((w for w in WORDS if w in l), None)
-            if w and w not in OTHER and (b[2] - b[0]) * (b[3] - b[1]) < AMAX * rgb.shape[0] * rgb.shape[1]:
+            if w and w not in OTHER and ((b[2] - b[0]) * (b[3] - b[1]) < AMAX * rgb.shape[0] * rgb.shape[1] or self._large_ok(rgb, b, table)):
                 out.append((s, w, b))
         return sorted(out, key=lambda t: -t[0])
+
+    def _large_ok(self, rgb, b, table):
+        if table is None:
+            return False
+        m = self.mask(rgb, b)
+        return bool(m.sum() > 50 and (m & table).sum() > 0.5 * m.sum() and _rim(m, table) < RIM_MAX)
 
     def second_look(self, rgb, table, thr=0.1):
         """Nothing found on the table: only the table top, the rest painted in its median colour (the robot hand took all the attention;
@@ -91,7 +106,7 @@ class Front:
         x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
         im = rgb.copy()
         im[~table] = np.median(rgb[table], 0)
-        return [(s, w, [b[0] + x0, b[1] + y0, b[2] + x0, b[3] + y0]) for s, w, b in self.detect(np.ascontiguousarray(im[y0:y1, x0:x1]), thr)]
+        return [(s, w, [b[0] + x0, b[1] + y0, b[2] + x0, b[3] + y0]) for s, w, b in self.detect(np.ascontiguousarray(im[y0:y1, x0:x1]), thr, table[y0:y1, x0:x1])]
 
     @torch.inference_mode()
     def mask(self, rgb, box, neg=None):
@@ -111,6 +126,23 @@ class Front:
         v = [_box_iou(m, box) * (_bar(m) if pen else 1.0) for m in c]
         k = int(np.argmax(v))
         return c[k] if v[k] > v[0] + 0.05 else c[0]
+
+    @torch.inference_mode()
+    def object_mask(self, rgb, box, table=None):
+        """Mask in a box known to hold the object (VLM). SAM's usual mask was the table under or around a large cloth: then the alternative (also with
+        points around the middle of the box) that covers the middle of the box, is not the table and fills the box best"""
+        m = self.mask(rgb, box)
+        cx, cy, w, h = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, box[2] - box[0], box[3] - box[1]
+        mid = np.s_[int(cy - h / 10):int(cy + h / 10) + 1, int(cx - w / 10):int(cx + w / 10) + 1]
+        if table is None or _rim(m, table) < RIM_MAX and _box_iou(m, box) > 0.7 and m[mid].mean() > 0.5:
+            return m
+        c, P = [m], [[cx + i * w, cy + j * h] for i, j in ((0, 0), (-0.2, 0), (0.2, 0), (0, -0.2), (0, 0.2))]
+        bx = dict(input_boxes=[[list(map(float, box))]])
+        for kw in (bx, *(dict(input_points=[[q]], input_labels=[[[1] * len(q)]], **k) for q in ([P[0]], P) for k in (bx, {}))):
+            x = self.sp(images=Image.fromarray(rgb), return_tensors="pt", **kw).to(self.d)
+            c += list(self.sp.post_process_masks(self.s(**x, multimask_output=True).pred_masks.cpu(), x["original_sizes"].cpu())[0][0].numpy().astype(bool))
+        c = [q for q in map(_largest, c) if q.sum() > 50]
+        return max(c, key=lambda q: _box_iou(q, box) - (_rim(q, table) >= RIM_MAX) - (q[mid].mean() < 0.5), default=m)
 
     @torch.inference_mode()
     def pen_in(self, rgb, mug):
@@ -179,11 +211,12 @@ class Front:
         s = float(ses.output_dict_per_obj[0]["non_cond_frame_outputs"][o.frame_idx]["object_score_logits"])
         return (m if s > 0 else np.zeros_like(m)), s
 
-    def __call__(self, rgb, mode="", table=None):
+    def __call__(self, rgb, mode="", table=None, locate=None):
         """-> dict(cls: pen_holder | object | none, word, score, obj, fix); plate / flat: rim height (e2e), cloth: Material.is_cloth.
         mode: class already known (first image of the episode), '' = decide. table: mask of the table top in the image, from the calibration:
-        detections beside it are not the object (robot hand taken for a mug, its finger pad for a pen: white plate on a light table)"""
-        D = self.detect(rgb)
+        detections beside it are not the object (robot hand taken for a mug, its finger pad for a pen: white plate on a light table).
+        locate: rgb -> (box, name, ...) from a VLM (tools/vlm_locate.py) in place of the detector's best box; the mug and its pen stay with the detector"""
+        D = self.detect(rgb, table=table)
         if table is not None:
             D = [d for d in D if table[max(int(d[2][1]), 0):int(d[2][3]) + 1, max(int(d[2][0]), 0):int(d[2][2]) + 1].mean() > ON_TABLE] or self.second_look(rgb, table)
         none = np.zeros(rgb.shape[:2], bool)
@@ -200,6 +233,11 @@ class Front:
         # pens stand in a mug in these scenes; "pen" alone was a board's handle. A "mug" with nothing in it is another object (hub of a CD,
         # white plate): used only if nothing else is found
         D = [d for d in D if d[1] not in PEN + HOLDER] or ([mug] if mug else [])
+        if locate:
+            b, w = locate(rgb)[:2]
+            m = self.object_mask(rgb, b, table) if b else none
+            if m.sum() > 50 and (table is None or (m & table).sum() > 0.5 * m.sum() and _rim(m, table) < RIM_MAX):
+                return dict(cls="object", word="vlm: " + w, score=1.0, obj=m, fix=None)      # else: the detector
         if not D:
             return dict(cls="none", word=None, score=0.0, obj=none, fix=None)
         s, w, b = D[0]

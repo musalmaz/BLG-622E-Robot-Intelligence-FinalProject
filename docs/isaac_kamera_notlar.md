@@ -176,3 +176,62 @@ Kamera koşullarında beceriler kör kipte (simülatör gerçeği yalnız puanla
   - En kötüsü 994294: kalın markör + kupa "tabak" sınıflandı, L kalemliğe uygulandı. Algılanan toplam kuvvet 230 N, simülatörün masa kuvveti anlık 1362 N. Durdurma kuvvet oluştuktan sonra çalışıyor.
   - Test verisi olduğu için buna bakarak ayar yapılmadı. Gerçek robotta düşük hız ve robotun kendi çarpışma durdurması gerekir.
 - Koşu notu: kumaş 480 Hz'te bölüm başına 400 s'yi aşabiliyor; ilk koşuda süre sınırı iki kamera kolunu 20. bölümde kesti. Kalan 30'ar bölüm aynı tohumlarla, sınır 1500 s yapılarak tamamlandı; bozuculu kolun ilk yeniden başlatması sahne kurulurken çöktü ve hiçbir bölüm üretmeden tekrarlandı.
+
+## FlatLab protokolü, hiç kullanılmamış 15 nesne (2026-12-27, `isaac/flatlab_bench.py`, `tools/run_flatlab_bench.sh`, `tools/summarize_flatlab_bench.py`)
+FlatLab'in 104 nesnesinden 89'u bizim test veya eğitimlerimizde vardı ve çıkarıldı (kullanıcı kararı). Kalan 15 nesne: Scarf2–4, Towel1–4, Shorts1–4, Skirt1–4; hepsi kumaş, 15 × 5 = 75 bölüm.
+
+- **FlatLab'den:** nesne boyutu (asset × 0,8), yaw ±10°, nesne başına 5 deneme, ölçüt "kumaşın en yüksek noktası kaldırılmış elin en alçak noktasının üstünde". FlatLab'in 5 denemesi de simülasyonda (ayrıca Baxter ile gerçek test).
+- **Bizden:** tek kol (onlarda iki), masa, PhysX yüzey kumaşı (onlarda parçacık), ölçütün 2 s sürmesi. "Sıkı ölçüt": kumaşın en az %30'u kalkmış, açıklık < 15 mm.
+
+| | kamera, ilk sonuç | kamera, düzeltilmiş (v2) | simülatör maskesi + kumaş bilgisi | FlatLab'in yayımladığı |
+|---|---|---|---|---|
+| Atkı | 0/15 | 11/15 | 15/15 | 14/20 |
+| Havlu | 2/20 | 18/20 | 16/20 | 16/20 |
+| Şort | 4/20 | 20/20 | 18/20 | 18/20 |
+| Etek | 0/20 | 18/20 | 19/20 | 13/20 |
+| **Toplam** | **6/75** | **67/75** | **68/75** | 61/80 |
+| Sıkı ölçüt | 5/75 | 49/75 | 43/75 | – |
+
+- **Dokunulmamış test sonucu 6/75'tir.** v2, bu testin hataları görüldükten sonra yapılan düzeltmeyle aynı 75 bölümün tekrarıdır. Düzeltme test nesneleriyle ayarlanmadı (Fabric1–4 ve Scarf1 ile geliştirildi), ama gerekli olduğu bu testten öğrenildi.
+- İlk → v2: 61 bölüm düzeldi, 0 bozuldu (McNemar p = 9e-19). v2 – simülatör: 5'e 6 (p = 1).
+- FlatLab sütunu yalnız yaklaşık karşılaştırma içindir: nesne listesi (Scarf1 dahil), robot, sahne ve kumaş fiziği farklı.
+- **Neden:** görüntünün %12'sinden büyük kutular masa sayılıp atılıyordu (`AMAX`); 25 cm'den büyük kumaşlar bulunamıyordu.
+- **Düzeltme:** büyük kutu, içindeki maske masa üstünün kenar şeridinin yarısından fazlasını kaplıyorsa masadır (`_large_ok`). Geliştirme görüntülerinde IoU > 0,8: 12/30 → 28/30; eski 144 görüntüde değişiklik yok; geliştirme kumaşlarıyla uçtan uca 15/15.
+- **v2'nin 8 hatası:** 4'ü atkıda, 1'i Towel4'te yanlış yere düşen maske; 3'ü doğru maskeyle (Skirt1 iki, Towel1 bir).
+- İlk maske 75 bölümün 12'sinde yanlış (IoU < 0,8); bunların 7'sinde robot yine de kaldırdı. Yani başarı oranı görmenin doğruluğunu olduğundan iyi gösteriyor.
+- Bir bölümde kuvvet 188 N (Scarf2, kumaş tabak sanıldı). Bir bölümde sistem yanlışlıkla "başardım" dedi (Skirt1: kumaş elde, ama en yüksek noktası parmak ucunun 5 mm altında).
+- Değişiklikten sonra eski sahneler, uçtan uca kamerayla (yeni yerleşimler, tohum 995000+): küçük kumaş 15/15, düz nesne 49/50.
+- **Açık:** masayı boydan boya kaplayan atkı masayı ikiye bölüyor, kalan masa parçası nesne sanılabiliyor.
+
+## Nesneyi VLM ile bulma (2026-12-27/28, `tools/vlm_locate.py`, `--locate vlm`, `tools/run_vlm_locate.sh`)
+VLM (`qwen3-vl:4b`, yerel ollama) nesnenin kutusunu veriyor, maskeyi yine SAM 2 çıkarıyor. Adı kullanılmıyor: atkıya "table" veya "wooden block" dediği oluyor. Kalem ve kupa algılayıcıda (Grounding DINO) kalıyor. Bölüm başında kamera başına bir soru; GPU'da ~0,5 s, CPU'da ~30 s.
+
+- **Kayıtlı görüntüler:** VLM kutusu 219/219 doğru (IoU > 0,8). Kalan hata SAM 2'de: kutu masayı da çevreliyorsa kumaş yerine masa parçasını seçebiliyor. `object_mask` böyle durumda kutunun ortasını kapsayan ve masa olmayan öneriyi alıyor.
+- **1. tur** (tohum 998000+, 35 atkı/havlu bölümü): algılayıcı 29/35, VLM 30/35 (6'ya 5, p = 1). Üç havlu tabak sanıldı; sağ kameranın maskesi yanlıştı, stereo yükseklik yanlış çıktı.
+- **Düzeltmeler (1. turdan sonra):** SAM 2'ye kutunun içinden noktalar da veriliyor; yükseklik hesabı görüntü kenarında kesilen satırları atlıyor (iki kolu da etkiler).
+- **2. tur** (yeni tohumlar 999000+):
+
+| | algılayıcı | VLM |
+|---|---|---|
+| Atkı | 10/15 | 14/15 |
+| Havlu | 18/20 | 18/20 |
+| **Toplam** | **28/35** | **32/35** |
+| Sıkı ölçüt | 23/35 | 28/35 |
+| İlk maske doğru (sol) | 31/35 | 33/35 |
+| Kumaş olduğu anlaşıldı | 28/35 | 33/35 |
+
+  Yalnız VLM 6, yalnız algılayıcı 2 bölüm (p = 0,29): fark kesin değil. Algılayıcının 7 hatasının 5'i Scarf2. Nesneler iki turda da aynı, yerleşimler farklı. 100 N üstü kuvvet yok.
+
+- **Eski sahneler** (tohum 1001000+, kol başına aynı 154 bölüm, `tools/run_vlm_regress.sh`): VLM bozmuyor, iyileştirmiyor da.
+
+| | algılayıcı | VLM |
+|---|---|---|
+| Küçük kumaş | 25/25 | 25/25 |
+| Tabak | 25/25 | 25/25 |
+| Kalem ve kupa | 19/20 | 19/20 |
+| Düz nesne, 84 nesne, 5 mm | 79/84 | 78/84 |
+| **Toplam** | **148/154** | **147/154** |
+
+  Yalnız VLM 2, yalnız algılayıcı 3 bölüm (p = 1). Pad5'te iki kolda da yüksek kuvvet (115 ve 201 N), maske ve sınıf doğruyken: itmeden geliyor, açık sorun.
+- **Karar bekliyor:** varsayılan hâlâ algılayıcı; `--locate vlm` seçenek.
+- FlatLab protokolü tablosu, 1. turdan sonraki iki düzeltmeden önce ölçüldü.

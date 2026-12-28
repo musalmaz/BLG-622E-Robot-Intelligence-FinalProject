@@ -88,6 +88,8 @@ def outline_height(rig, mL, mR):
                 continue
             if abs(int(ext[v - 2][side]) - int(ext[v + 2][side])) > 4 or abs(int(ext[v - 2][2 + side]) - int(ext[v + 2][2 + side])) > 4:
                 continue
+            if {int(e4[side]), int(e4[2 + side])} & {0, s.width - 1}:      # cut off by the image border: not the object's outline
+                continue
             disp = float(e4[side]) - float(e4[2 + side])
             if disp < 5:
                 continue

@@ -1,4 +1,4 @@
-# Isaac Sim: durum ve yol haritası (güncelleme 2026-12-27)
+# Isaac Sim: durum ve yol haritası (güncelleme 2026-12-28)
 
 İlk plan `docs/isaac_yol_haritasi.md`'de; ayrıntılar aşama notlarında. Bu dosya ne yapıldığını ve sırada ne olduğunu özetler.
 
@@ -32,6 +32,8 @@ Ortak kurallar:
 | **Yalnız kamera ve robot algılayıcısı, ana test (452 bölüm)** | simülatör maskesi 440, **kamera 432**, dört bozucuyla 420 | aynı |
 | `rim_lift`, gerçek boşluklu 2 SimReady tabağı (düzeltilmiş fizik, 70 N) | nominal 48/50, sapma açık 33/50, kapalı 45/50; stereo ölçümle 13/20 | `isaac_beceriler_notlar.md` |
 | Kameralı sistem, 6 SimReady tabağı (geliştirmede kullanılmadı) | 48/60: küçük tabaklar 30/30, 24–27 cm olanlar 18/30 | aynı |
+| FlatLab protokolü, kullanılmamış 15 büyük kumaş (75 bölüm) | kameralı ilk sonuç **6/75**; görme düzeltmesinden sonra aynı bölümler 67/75; simülatör maskesiyle 68/75 | `isaac_kamera_notlar.md` |
+| Nesneyi VLM ile bulma (`qwen3-vl:4b`, `--locate vlm`) | uzun atkı ve havlu, 35 yeni yerleşim: VLM 32, algılayıcı 28 (p = 0,29); eski sahneler 147 ve 148/154 | `isaac_kamera_notlar.md` |
 
 Ana bulgular:
 - I5: C görülmemiş örnek ve sınıflarda da %90'ın üstünde. Kurtarma burada anlamlı kazanç veriyor (+4,9 puan), en çok görülmemiş sınıfta (+8,4).
@@ -65,7 +67,7 @@ Ana bulgular:
 7. **Kapsam dışı / bekleyen:**
    - D (duvara yaslama): MuJoCo'da da kapsam dışıydı.
    - Faz 10 dil komutlu sahneler: Isaac'e taşınmadı.
-   - FlatLab benchmark karşılaştırması: ağırlık ve hazır değerlendirme betiği yok; itme stratejisinin uyarlamasıyla kendi sahnemizde karşılaştırıldı (`isaac_kamera_notlar.md`).
+   - FlatLab benchmark karşılaştırması: ağırlık ve hazır değerlendirme betiği yok. İtme stratejisi kendi sahnemizde karşılaştırıldı; protokolü kullanılmamış 15 kumaşta uygulandı (`isaac_kamera_notlar.md`). Kalan 89 nesne FlatLab boyutunda denenmedi.
    - Isaac Lab paralel ortamları: gerek görülmedi; tek ortamla 500 bölüm ~2–3 saat.
 
 ## Açık kararlar (kullanıcıya)
