@@ -375,7 +375,7 @@ Findings:
 
 1. **Feedback beats planning.** The largest gains come from re-measuring after the push (+9.2 points) and from a measured push target (+8–13), not from choosing strategies (≤ 5 % headroom).
 2. **The skill library is what extends coverage.** Same success as the edge-slide system on flat objects; pens, plates and pen holders go from 16/120 to 120/120. This comes from the skills and the geometric applicability filter, not from the selector.
-3. **VLMs help with language, not with skill choice.** For skill selection small local VLMs only equal the rule, and only with the applicability filter. When a command must be grounded to one of several objects, they raise end-to-end success from 55 % (fixed vocabulary) to 82–85 %; on basic commands a fixed vocabulary is as good.
+3. **VLMs help with language, not with skill choice.** For skill selection small local VLMs only equal the rule, and only with the applicability filter. When a command must be grounded to one of several objects, they raise end-to-end success from 55 % (fixed vocabulary) to 82–85 %; on basic commands a fixed vocabulary is as good. Section 4.8 repeats the question in Isaac Sim with a newer model and real camera masks: again on a par with the rule.
 4. **A learned failure monitor equals a rule-based one online.** It is sensitive to the perception it was trained with.
 5. **Preconditions should be measured, not assumed.** Both surprises came from forcing skills: D is infeasible, and short objects are the easiest case for direct pinch.
 
@@ -391,8 +391,8 @@ Findings:
   - A preparation skill that pushes a plate back to the table edge (5 of the remaining plate failures).
   - Tight clutter, and commands that constrain the skill as well as the object.
   - A learned end-to-end baseline (ACT on demonstrations from the system) for edge slide and pen.
-  - A comparison with FlatLab in Isaac Sim: done for its push strategy, re-implemented in our scenes (Section 4.4). Its trained policies could not be compared, because no weights were found.
-  - Testing other VLMs: larger local models and models run on a GPU, for both skill selection and object grounding, to see whether the language-grounding results depend on the two small models used here.
+  - A comparison with FlatLab in Isaac Sim: done for its push strategy, re-implemented in our scenes (Section 4.4). Its trained policies could not be compared, because no weights were found. Its evaluation protocol was applied to 15 unused cloth objects (Section 4.7).
+  - Testing other VLMs: larger local models and models run on a GPU, for both skill selection and object grounding, to see whether the language-grounding results depend on the two small models used here. Skill choice was tested again with qwen3-vl 4B on a GPU (Section 4.8); language grounding was not.
   - Thin deformable objects: cloth was added in Isaac Sim (Section 4); paper sheets remain open.
 
 ---
@@ -408,7 +408,7 @@ The second half of the project moved the system to NVIDIA Isaac Sim 6.2 (PhysX) 
 - **Skills:** A, A2, B and C were re-implemented. Three were added: *push rim* (push a plate over the edge, then pinch its rim), *cloth pinch* (G) and a **learned edge skill (L)**.
 - **Skill L:** pushes the object towards the edge (from behind, or pressing on top and dragging), measures again after every push, and pinches the overhanging part. Two success models (ensembles of 5 networks trained on 5,717 simulated episodes) choose the push and grasp parameters by their lower confidence bound.
 
-![Figure 9. The camera-only system in Isaac Sim. The numbers in the skill boxes come from the main test (cameras only).](figures/isaac_system_en.png)
+![Figure 9. The camera-only system in Isaac Sim. The numbers in the skill boxes come from the main test (4.5), run with the earlier vision (Grounding DINO) and selection rule; the VLM version shown here is evaluated in 4.8.](figures/isaac_system_en.png)
 
 ### 4.2 Earlier Isaac results (before the physics correction of 4.3)
 
@@ -432,7 +432,7 @@ One solver setting used during development (255 position iterations at 240 Hz) m
 | 32 iterations, 960 Hz | 144 / 325 |
 | 32 iterations, 1920 Hz | 137 / 241 |
 
-The setting was chosen by object speed and by penetration into the table, not by success rate. All results in 4.4–4.6 were measured afterwards on new placements; results obtained with the rejected setting are not reported.
+The setting was chosen by object speed and by penetration into the table, not by success rate. All results in 4.4–4.8 were measured afterwards on new placements; results obtained with the rejected setting are not reported.
 
 ### 4.4 The learned skill against a rule-based skill and FlatLab's push
 
@@ -457,7 +457,7 @@ The setting was chosen by object speed and by penetration into the table, not by
 
 What replaces the simulator's information:
 
-- **Object outline:** pretrained Grounding DINO and SAM 2.
+- **Object outline:** pretrained Grounding DINO and SAM 2. The skill is chosen by a rule on the measured scene. Section 4.8 replaces Grounding DINO and the rule with a VLM.
 - **Camera pose:** corrected against the seen table.
 - **Contact, grasp and success:** joint-torque-based force, finger opening and hand height.
 
@@ -494,15 +494,72 @@ FlatLab plates have no gap under the rim, so rim lift (A2) succeeded only 2/50 t
 - With camera measurement most failures happened in the lift or in the measurement after it. This is not ready for a camera-only system.
 - The camera-only system does not use rim lift; it pushes plates over the edge with L. On all six SimReady plates it reached **48/60**: 30/30 on the three smaller ones and 18/30 on the three large ones (24–27 cm). The large plates failed because the push point was out of reach (4), the force stop triggered (6; in 3 of these the plate had been classified as a flat object) or the plate was dropped or not held (2). In one of these episodes the robot wrongly believed it had succeeded.
 
-### 4.7 VLMs for failure prevention
+### 4.7 FlatLab's protocol on unused objects
+
+FlatLab has 104 objects; 89 had appeared in our training or tests and were excluded. The 15 left are all large cloths (scarves, towels, shorts, skirts). From FlatLab we took the object size, the yaw range (±10°), 5 trials per object and the success criterion (highest cloth point above the lowest point of the raised hand). One arm, the table and the cloth physics are ours; the criterion must also hold for 2 s.
+
+| | cameras, first run | cameras, after the vision fix | simulator masks | published by FlatLab |
+|---|---|---|---|---|
+| scarf | 0/15 | 11/15 | 15/15 | 14/20 |
+| towel | 2/20 | 18/20 | 16/20 | 16/20 |
+| shorts | 4/20 | 20/20 | 18/20 | 18/20 |
+| skirt | 0/20 | 18/20 | 19/20 | 13/20 |
+| **total** | **6/75** | **67/75** | **68/75** | 61/80 |
+| stricter criterion | 5/75 | 49/75 | 43/75 | – |
+
+- **The untouched test result is 6/75.** Large boxes were discarded as "table", so cloths over about 25 cm were not found. The fix was developed on other cloths, but the need for it was learned from this test, and the second run repeats the same 75 episodes.
+- **The stricter criterion** (at least 30 % of the cloth lifted, fingers nearly closed) shows that many successes are partial lifts.
+- **The FlatLab column is only a rough reference.** It uses two arms, another scene and another cloth model, and its scarf row includes a fourth scarf that we had already used. For towel, shorts and skirt the objects are the same: 56/60 after the fix, 47/60 published. This does not show that our system is better.
+- **Force and self-judgement:** in one episode of the second run the force reached 188 N (a scarf taken for a plate), and in one the robot wrongly believed it had succeeded.
+
+### 4.8 A VLM that finds the object and chooses the skill
+
+Grounding DINO needs a fixed word list, and the rule needs hand-set thresholds. Both were replaced by a local VLM (qwen3-vl 4B, 3.3 GB):
+
+1. The VLM lists everything on the table with a name and a box. SAM 2 turns the boxes into masks. Grounding DINO remains as a reserve.
+2. The VLM is asked what the object is, on an enlarged crop, and its answer gives the skill. Measurements only rule out what is impossible, such as cloth pinch on an object higher than 4 mm.
+
+**On saved images:**
+
+| | Grounding DINO / rule | VLM |
+|---|---|---|
+| object masks right in both cameras (358 scenes) | 334 | **345** (p = 0.003) |
+| first skill right (268 held-out images) | 250 | 257 |
+| – of which cloth | 26/30 | 21/30 |
+
+- 30 of the 358 scenes had been used to correct the VLM flow. Without them the masks differ in 9 scenes, 8 in favour of the VLM (p = 0.04).
+- For skill choice there is no consistent difference: on the development images the rule was ahead. Half of the 268 images are artificially disturbed copies of the other half.
+- Asking "which skill?" directly failed on cloth (at best 21 of 50 development images). Asking "what is this object?" worked best.
+- Passing the VLM's names to Grounding DINO was worse (first box right in 88 of 94) than the VLM's own boxes (94 of 94).
+
+**End to end, cameras only, same 164 new placements:**
+
+| scene | Grounding DINO + rule | VLM + VLM |
+|---|---|---|
+| plate | 15/15 | 15/15 |
+| pen in holder | 20/20 | 19/20 |
+| small cloth | 12/15 | 15/15 |
+| rigid 5 mm (84 objects) | 78/84 | 78/84 |
+| large cloth (the 15 objects of 4.7, twice) | 26/30 | 28/30 |
+| **total** | **151/164 (92.1 %)** | **155/164 (94.5 %)** |
+
+- **No significant difference** (8 against 4 discordant episodes, p = 0.39). No loss was measured with the VLM, but it is not shown to be better either. It is now the default because it needs no fixed word list.
+- The three small cloths gained had been classified as flat objects by the rule.
+- On large cloth the stricter criterion of 4.7 gives 20/30 and 19/30.
+- Two disks and two keyboards failed in both systems although their masks were right: there the skill is the limit, not the vision.
+- The robot's own judgement of success was right in all 328 episodes.
+- Vision takes about 1.2 s per episode instead of 0.6 s, once at the start.
+
+### 4.9 VLMs for failure prevention
 
 - qwen3-vl (4B), asked between push rounds, did not predict failures (AUC 0.49), and in the closed loop it made no significant difference.
 - Robometer-4B recognised a failure at the end of an episode (AUC 0.88) but gave no early warning.
-- Neither is part of the system.
+- Neither is used for this purpose in the system.
 
-### 4.8 What is shown and what is not
+### 4.10 What is shown and what is not
 
-- **Shown:** in simulation, a system limited to a real robot's sensors handles four families of thin objects at 95.6 %, and at 92.9 % with calibration, image, scene and sensor errors. The robot interface is separate from the simulator; the whole pipeline also ran with the simulator modules blocked, on recorded images and a kinematic arm.
-- **Not shown:** that it works on a real robot. Driver delay, real torque-estimation error, soft contact and cables are not modelled.
+- **Shown:** in simulation, a system limited to a real robot's sensors handles four families of thin objects at 95.6 %, and at 92.9 % with calibration, image, scene and sensor errors. With the VLM in place of the fixed word list and the rule, success stays at the same level (4.8). The robot interface is separate from the simulator; the whole pipeline also ran with the simulator modules blocked, on recorded images and a kinematic arm.
+- **Not shown:** that it works on a real robot. Driver delay, real torque-estimation error, soft contact and cables are not modelled. The VLM version was not tested with the four added errors in the full simulation, only on artificially disturbed images.
 - **Object overlap:** the plate, pen and cloth objects of the main test were also used during development; only the placements are new. Other objects were tested for the rigid family (same success) and for plates (lower: 48/60, Section 4.6).
+- **Scope:** the system assumes one object on the table (or a pen in its holder). Cluttered tables are not supported.
 - **Before a real trial:** measure the table and the robot base, calibrate the cameras, start at low speed with the robot's own collision stop enabled, and add protection against the misclassification above.

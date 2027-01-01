@@ -1,0 +1,4 @@
+[e2e] family cloth force None objects ['Fabric/Fabric1', 'Fabric/Fabric2', 'Fabric/Fabric3', 'Fabric/Fabric4', 'Scarf/Scarf1'] thick [0]
+2027-01-01T11:58:32Z [0ms] [Warning] [carb.crashreporter-breakpad.plugin] [crash] A crash has occurred.  If a debugger should be attached, please set the '/crashreporter/debuggerAttachTimeoutMs' setting to a timeout in milliseconds.  This can be used to allow the crash reporter to wait for up to that long for a debugger to attach before processing or sending the crash report.
+2027-01-01T11:58:32Z [250ms] [Warning] [carb.crashreporter-breakpad.plugin] [crash]   'PythonTracebackStatus' = ''py-spy' successfully wrote info to '/home/cahid/musa_work/isaacsim_env/lib/python3.12/site-packages/isaacsim/kit/data/Kit/Isaac-Sim Python/6.2/341a983d-8551-4214-fe964da9-4e51ed03.py.txt''
+            Access Timeout Recovery                    : N/A

@@ -252,9 +252,9 @@ VLM (`qwen3-vl:4b`, yerel ollama) nesnenin kutusunu veriyor, maskeyi yine SAM 2 
 
 - VLM+md – kural: 10'a 3 (p = 0,09); geliştirme görüntülerinde ters yönde, 7'ye 15 (p = 0,13). İkisi birlikte fark yok.
 - Kalemde algılayıcının kupayı kaçırdığı tek sahnede VLM doğru seçti, ölçüm denetimi bozdu.
-- **Eksik:** büyük kumaş ve simülatörün kendi bozucuları. Ekran kartı sürücüsü güncellendi, makine yeniden başlatılana kadar Isaac Sim boş görüntü veriyor.
+- **Eksik:** büyük kumaş ve simülatörün kendi bozucuları. Görüntü alımı sürücü uyuşmazlığı yüzünden kesildi (çözümü aşağıda).
 - **Karar (kullanıcı, 2027-01-01): seçici VLM.** `run_e2e.py --vision` artık varsayılan olarak `--select vlm` (q5; yükseklik > 4 mm ise kumaş elenir, kupa ölçüldüyse B, VLM "kalem" deyip kupa bulunamazsa itme yok). Eski kural `--select rule`; eski test betikleri ona sabitlendi.
-- Sistem kodundan geçen aynı 268 görüntü: 257 doğru (düz 166/168, kumaş 21/30, tabak 30/30, kalem 40/40). Uçtan uca kavrama başarısı henüz ölçülmedi.
+- Sistem kodundan geçen aynı 268 görüntü: 257 doğru (düz 166/168, kumaş 21/30, tabak 30/30, kalem 40/40). Uçtan uca sonuç aşağıda.
 
 ## Sahneyi VLM ile sayma (2027-01-01, `--locate scene`, `tools/vlm_scene_eval.py`, `results/isaac/vision_select/scene`)
 VLM masadaki her şeyi ad ve kutuyla sayıyor (kupa ve kalem dahil), maskeler SAM 2'den; kullanılabilir kutu yoksa DINO, VLM'in adları + sabit listeyle arıyor. Amaç: sabit kelime listesine bağlı kalmamak.
@@ -276,3 +276,24 @@ VLM masadaki her şeyi ad ve kutuyla sayıyor (kupa ve kalem dahil), maskeler SA
 - Kalem hatalarının çoğu ikisinde ortak: ince maskenin IoU'su 0,74–0,80.
 - Süre iki kamera için ~1,2 s (bugünkü ~0,6 s), bölüm başında bir kez.
 - **Sürücü uyuşmazlığı** (kütüphane 580.196.11, çekirdek modülü 580.196.07): yeniden başlatmadan `~/musa_work/nvidia_580.196.07/run.sh <komut>` ile Isaac Sim görüntü veriyor.
+
+## Uçtan uca: VLM sistemi ve eski sistem (2027-01-01, `tools/run_vlm_system.sh`, `tools/summarize_vlm_system.py`, `results/isaac/vlm_system`)
+Eski = DINO + kural, yeni = VLM sahne + VLM seçici (varsayılan). İkisi de yalnız kamera, aynı 164 yeni yerleşim (tohum 1004000+).
+
+| | eski | yeni |
+|---|---|---|
+| tabak | 15/15 | 15/15 |
+| kalem ve kupa | 20/20 | 19/20 |
+| küçük kumaş | 12/15 | 15/15 |
+| düz, 5 mm, 84 nesne | 78/84 | 78/84 |
+| büyük kumaş, 15 nesne x 2 | 26/30 | 28/30 |
+| toplam | 151/164 | 155/164 |
+| ilk maske doğru (IoU > 0,8) | 157 | 161 |
+| nesne türü doğru | 155 | 159 |
+| toplam dış kuvvet > 100 N | 1 (Pad5) | 0 |
+
+- **Anlamlı fark yok:** yalnız yeni 8, yalnız eski 4 (p = 0,39). Büyük kumaşta sıkı ölçüt 20'ye 19. Yanlış başarı inancı ikisinde de 0.
+- Küçük kumaştaki 3 kazanç: kural kumaşa düz deyip itmeyi seçti, itme noktasına ulaşılamadı; VLM kumaş dedi.
+- Yeni sistemin kaybettikleri: kalem (kupa maskesi çok küçük, hiç denemedi), Book5 (kaydı), Scarf2 (kavrama koptu), Towel3 (hizaya ulaşılamadı).
+- Disk2, Disk3, Keyboard2, Keyboard5 ikisinde de başarısız, maskeler doğru: sorun beceride.
+- Yeni sistemin küçük kumaş grubu ilk çalıştırmada sahne kurulurken çöktü (sonuç yazılmadan), aynı tohumlarla ana testten sonra yeniden çalıştırıldı. Çökmenin nedeni bilinmiyor.

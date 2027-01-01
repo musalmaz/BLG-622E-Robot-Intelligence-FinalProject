@@ -19,10 +19,10 @@ Bu rapor Faz 0–9'un tamamını özetler. Ayrıntılar, ham tablolar ve her kar
   - **Beceriler:** A doğrudan sıkıştırma, tabağı kenarının altından kaldırma, B kalemlikten eksen boyunca çekme ve C kenara kaydırma.
   - **Seçim:** her beceri için geometrik uygulanabilirlik filtresi ve bir seçici.
   - **Sonuç:** daha önce kullanılmamış tohumlarda kapsamdaki sahnelerde **%97,8**. Yalnız C kullanan Faz 8 sistemi aynı sahnelerde %64,7 (106'ya 0 bölüm, p < 10⁻¹⁹). Kalem, tabak ve kalemlik 120/120.
-- **Isaac Sim (Bölüm 10):** öğrenilmiş kenar becerisi ve yalnızca kamera ile robot algılayıcısı kullanan sistem. Aynı 452 bölümde **%95,6**, dört tür algılayıcı/sahne hatasıyla %92,9. Gerçek robotta denenmedi.
+- **Isaac Sim (Bölüm 10):** öğrenilmiş kenar becerisi ve yalnızca kamera ile robot algılayıcısı kullanan sistem. Aynı 452 bölümde **%95,6**, dört tür algılayıcı/sahne hatasıyla %92,9. Nesneyi bulan ve beceriyi seçen kısım sonradan VLM'e geçti: aynı 164 yeni yerleşimde VLM 155, eski sistem 151 (fark anlamlı değil, p = 0,39). Gerçek robotta denenmedi.
 - **Ana bulgular:**
   1. Başarının asıl kaynağı geri besleme (ölç, it, yeniden ölç) ve geometrik uygulanabilirlik filtresi.
-  2. VLM ne strateji seçiminde (Faz 7–8) ne beceri seçiminde (9.7) kurala bir şey katmadı. Filtresiz kullanılınca zarar verdi.
+  2. VLM ne strateji seçiminde (Faz 7–8) ne beceri seçiminde (9.7) kurala bir şey katmadı. Filtresiz kullanılınca zarar verdi. Isaac Sim'de daha yeni bir VLM kuralla eşit çıktı (Bölüm 10.8).
   3. Öğrenilmiş izleyici kural izleyiciyle eşit. Eğitim verisinin algısından farklı bir algıda yanlış alarm veriyor.
   4. Duvara yaslayıp kaldırma (D) standart Panda parmaklarıyla bu simülasyonda yapılamadı. Kapsam dışı bırakıldı.
 
@@ -264,6 +264,7 @@ Ayrıntılar: `docs/faz10_notlar.md`.
    - 9.7: filtreyle kurala eşit, filtresiz anlamlı biçimde kötü.
    - Seçimi yalnızca uygulanabilir becerilerle sınırlamak gerekli; bu kısıt formülasyondaki tasarımı doğruluyor.
    - Faz 10: VLM'in yeri beceri seçimi değil, hedefleme. Komut sabit sözlüğün dışına çıkınca VLM uçtan uca başarıyı %55'ten %82–85'e çıkarıyor. Komut dili sınırlıysa kural yeterli.
+   - Isaac Sim: beceri seçimi daha yeni bir modelle yeniden denendi, yine kuralla eşit (Bölüm 10.8).
 4. **Öğrenilmiş izleyici kural izleyiciden iyi değil.** Çevrimdışı daha erken ve daha iyi tespit ediyor, ama çevrimiçi başarıda eşit (98,4 / 98,6). Gürültülü derinlik dışı bir algıda yanlış alarm veriyor; eğitim verisini aynı algıyla toplamak bunu düzeltti.
 5. **Beklentiyle çelişen bulgular:**
    - D (duvara yaslama) MuJoCo'da Panda parmaklarıyla yapılamadı.
@@ -298,7 +299,7 @@ Projenin ikinci yarısında sistem NVIDIA Isaac Sim 6.2'ye (PhysX) ve FlatLab ne
 - **Beceriler:** A, `rim_lift`, B ve C yeniden yazıldı. Üç beceri eklendi: `push_rim` (tabağı kenardan taşırıp kavrama), kumaş kıstırma (G) ve **öğrenilmiş kenar becerisi (L)**.
 - **L becerisi:** nesneyi kenara iter (arkadan ya da üstten bastırıp sürükleyerek), her itişten sonra yeniden ölçer, taşan kısmı kıstırır. İtme ve kavrama parametrelerini, 5717 simülasyon bölümüyle eğitilmiş 5'er ağlık iki başarı modeli alt güven sınırına göre seçer.
 
-![Isaac Sim'deki kameralı sistem. Beceri kutularındaki sayılar ana testten (yalnızca kamera).](figures/isaac_sistem.png)
+![Isaac Sim'deki kameralı sistem. Beceri kutularındaki sayılar ana testten (10.5); o test önceki görme (Grounding DINO) ve seçim kuralıyla yapıldı. Buradaki VLM'li sürümün sonuçları 10.8'de.](figures/isaac_sistem.png)
 
 ### 10.2 Önceki Isaac sonuçları (10.3'teki fizik düzeltmesinden önce)
 
@@ -322,7 +323,7 @@ Geliştirme sırasında kullanılan bir çözücü ayarı (240 Hz'te 255 konum y
 | 32 yineleme, 960 Hz | 144 / 325 |
 | 32 yineleme, 1920 Hz | 137 / 241 |
 
-Ayar başarı oranına göre değil, nesne hızına ve masaya batmaya göre seçildi. 10.4–10.6'daki bütün sonuçlar bundan sonra, yeni yerleşimlerde ölçüldü; bırakılan ayarla alınan sonuçlar raporlanmıyor.
+Ayar başarı oranına göre değil, nesne hızına ve masaya batmaya göre seçildi. 10.4–10.8'deki bütün sonuçlar bundan sonra, yeni yerleşimlerde ölçüldü; bırakılan ayarla alınan sonuçlar raporlanmıyor.
 
 ### 10.4 Öğrenilmiş beceri, kural tabanlı beceri ve FlatLab itmesi
 
@@ -347,7 +348,7 @@ Ayar başarı oranına göre değil, nesne hızına ve masaya batmaya göre seç
 
 Simülatör bilgisinin yerini alanlar:
 
-- **Nesne sınırı:** hazır eğitilmiş Grounding DINO ve SAM 2.
+- **Nesne sınırı:** hazır eğitilmiş Grounding DINO ve SAM 2. Beceriyi, ölçülen sahneye bakan bir kural seçiyor. Bölüm 10.8'de Grounding DINO'nun ve kuralın yerini VLM alıyor.
 - **Kamera yeri:** görülen masaya göre düzeltiliyor.
 - **Temas, kavrama ve başarı kararı:** eklem torkundan gelen kuvvet, parmak açıklığı ve el yüksekliği.
 
@@ -384,17 +385,74 @@ FlatLab tabaklarının kenarı altında boşluk yok; `rim_lift` bu yüzden orada
 - Kamera ölçümüyle hataların çoğu kaldırmada ya da sonrasındaki yeniden ölçmede çıktı. Kameralı sistem için henüz hazır değil.
 - Kameralı sistem `rim_lift` kullanmıyor, tabağı L ile kenardan taşırıyor. Altı SimReady tabağının hepsinde **48/60**: üç küçük tabakta 30/30, üç büyük tabakta (24–27 cm) 18/30. Büyük tabaklardaki hatalar: itme noktasına kol yetişmedi (4), kuvvet durdurması çalıştı (6; bunların 3'ünde tabak düz nesne sanılmıştı), tabak düştü ya da tutulamadı (2). Bu bölümlerin birinde robot başardığını sandı, ama başarmamıştı.
 
-### 10.7 Hata önleme için VLM
+### 10.7 Kullanılmamış nesnelerde FlatLab protokolü
+
+FlatLab'in 104 nesnesinden 89'u eğitimimizde veya testlerimizde geçmişti, bunlar çıkarıldı. Kalan 15 nesnenin hepsi büyük kumaş: atkı, havlu, şort, etek. FlatLab'den alınanlar: nesne boyutu, yön aralığı (±10°), nesne başına 5 deneme ve başarı ölçütü (kumaşın en yüksek noktası, kaldırılmış elin en alçak noktasının üstünde). Tek kol, masa ve kumaş fiziği bizim; ölçüt ayrıca 2 saniye sürmeli.
+
+| | kamera, ilk sonuç | kamera, görme düzeltmesinden sonra | simülatör maskesi | FlatLab'in yayımladığı |
+|---|---|---|---|---|
+| atkı | 0/15 | 11/15 | 15/15 | 14/20 |
+| havlu | 2/20 | 18/20 | 16/20 | 16/20 |
+| şort | 4/20 | 20/20 | 18/20 | 18/20 |
+| etek | 0/20 | 18/20 | 19/20 | 13/20 |
+| **toplam** | **6/75** | **67/75** | **68/75** | 61/80 |
+| sıkı ölçüt | 5/75 | 49/75 | 43/75 | – |
+
+- **Dokunulmamış test sonucu 6/75'tir.** Büyük kutular "masa" sayılıp atılıyordu, bu yüzden yaklaşık 25 cm'den büyük kumaşlar bulunamadı. Düzeltme başka kumaşlarla geliştirildi, ama gerektiği bu testten öğrenildi; ikinci sonuç aynı 75 bölümün tekrarıdır.
+- **Sıkı ölçüt** (kumaşın en az %30'u kalkmış, parmaklar neredeyse kapalı) başarıların önemli kısmının kısmi kaldırma olduğunu gösteriyor.
+- **FlatLab sütunu yalnız yaklaşık bir karşılaştırma.** Onlarda iki kol, başka bir sahne ve başka bir kumaş modeli var; atkı satırlarında bizim daha önce kullandığımız dördüncü bir atkı da bulunuyor. Havlu, şort ve etekte nesneler aynı: düzeltmeden sonra 56/60, yayımlanan 47/60. Bu, sistemimizin daha iyi olduğunu göstermez.
+- **Kuvvet ve başarı kararı:** ikinci koşunun bir bölümünde kuvvet 188 N'ye çıktı (atkı tabak sanıldı), bir bölümünde robot yanlışlıkla başardığını sandı.
+
+### 10.8 Nesneyi bulan ve beceriyi seçen VLM
+
+Grounding DINO sabit bir kelime listesi, kural ise elle ayarlanmış eşikler istiyor. İkisinin yerini yerel bir VLM aldı (qwen3-vl 4B, 3,3 GB):
+
+1. VLM masadaki her şeyi ad ve kutuyla listeliyor. SAM 2 kutulardan maske çıkarıyor. Grounding DINO yedekte.
+2. Nesnenin büyütülmüş görüntüsünde VLM'e bunun ne olduğu soruluyor, cevap beceriyi belirliyor. Ölçüm yalnız olanaksız olanı eliyor; örneğin 4 mm'den yüksek nesnede kumaş kıstırma.
+
+**Kayıtlı görüntülerde:**
+
+| | Grounding DINO / kural | VLM |
+|---|---|---|
+| iki kamerada da maske doğru (358 sahne) | 334 | **345** (p = 0,003) |
+| ilk beceri doğru (ayrılmış 268 görüntü) | 250 | 257 |
+| – bunun kumaş kısmı | 26/30 | 21/30 |
+
+- 358 sahnenin 30'u VLM akışını düzeltmekte kullanıldı. Onlar çıkarılınca maskeler 9 sahnede ayrışıyor, 8'i VLM lehine (p = 0,04).
+- Beceri seçiminde tutarlı bir fark yok: geliştirme görüntülerinde kural öndeydi. 268 görüntünün yarısı, diğer yarısının yapay bozulmuş kopyası.
+- Doğrudan "hangi beceri?" diye sormak kumaşta başarısız oldu (50 geliştirme görüntüsünde en iyi 21). En iyisi "bu nesne ne?" sorusu.
+- VLM'in verdiği adları Grounding DINO'ya aktarmak (ilk kutu 94'te 88 doğru), VLM'in kendi kutularından (94'te 94) kötü çıktı.
+
+**Uçtan uca, yalnızca kamera, aynı 164 yeni yerleşim:**
+
+| sahne | Grounding DINO + kural | VLM + VLM |
+|---|---|---|
+| tabak | 15/15 | 15/15 |
+| kalemlikteki kalem | 20/20 | 19/20 |
+| küçük kumaş | 12/15 | 15/15 |
+| sert 5 mm (84 nesne) | 78/84 | 78/84 |
+| büyük kumaş (10.7'deki 15 nesne, ikişer kez) | 26/30 | 28/30 |
+| **toplam** | **151/164 (%92,1)** | **155/164 (%94,5)** |
+
+- **Anlamlı fark yok** (ayrışan bölümler 8'e 4, p = 0,39). VLM ile bir kayıp ölçülmedi, ama daha iyi olduğu da gösterilmedi. Sabit kelime listesi gerektirmediği için artık varsayılan.
+- Küçük kumaşta kazanılan üç bölümde kural, kumaşı düz nesne sanmıştı.
+- Büyük kumaşta 10.7'deki sıkı ölçütle sonuç 20/30 ve 19/30.
+- İki disk ve iki klavye, maskeleri doğru olduğu halde iki sistemde de başarısız: orada sınırı görme değil beceri koyuyor.
+- Robotun kendi başarı kararı 328 bölümün hepsinde doğru.
+- Görme, bölüm başında bir kez, 0,6 s yerine yaklaşık 1,2 s sürüyor.
+
+### 10.9 Hata önleme için VLM
 
 - Turlar arasında sorulan qwen3-vl (4B) hatayı öngörmedi (AUC 0,49), kapalı çevrimde de anlamlı fark yaratmadı.
 - Robometer-4B bölüm sonunda hatayı tanıyor (AUC 0,88), ama önceden uyarmıyor.
-- İkisi de sistemde yok.
+- İkisi de sistemde bu amaçla kullanılmıyor.
 
-### 10.8 Gösterilen ve gösterilmeyen
+### 10.10 Gösterilen ve gösterilmeyen
 
-- **Gösterilen:** simülasyonda, yalnızca gerçek robotta bulunan algılayıcıları kullanan sistem dört ince nesne ailesinde %95,6, kalibrasyon, görüntü, sahne ve algılayıcı hatalarıyla %92,9 başarılı. Robot arayüzü simülatörden ayrı; bütün akış simülatör modülleri engellenmişken, kayıtlı görüntüler ve kinematik kolla da baştan sona çalıştı.
-- **Gösterilmeyen:** gerçek robotta çalıştığı. Sürücü gecikmesi, tork ölçümünün gerçek hatası, yumuşak temas ve kablolar modellenmedi.
+- **Gösterilen:** simülasyonda, yalnızca gerçek robotta bulunan algılayıcıları kullanan sistem dört ince nesne ailesinde %95,6, kalibrasyon, görüntü, sahne ve algılayıcı hatalarıyla %92,9 başarılı. Sabit kelime listesi ve kural yerine VLM kullanılınca başarı aynı düzeyde kalıyor (10.8). Robot arayüzü simülatörden ayrı; bütün akış simülatör modülleri engellenmişken, kayıtlı görüntüler ve kinematik kolla da baştan sona çalıştı.
+- **Gösterilmeyen:** gerçek robotta çalıştığı. Sürücü gecikmesi, tork ölçümünün gerçek hatası, yumuşak temas ve kablolar modellenmedi. VLM'li sürüm dört eklenen hatayla tam simülasyonda denenmedi, yalnız yapay bozulmuş görüntülerde denendi.
 - **Nesne örtüşmesi:** ana testteki tabak, kalem ve kumaş nesneleri geliştirmede de kullanıldı; yalnız yerleşimler yeni. Başka nesnelerle test sert ailede (başarı aynı) ve tabakta (daha düşük: 48/60, Bölüm 10.6) yapıldı.
+- **Kapsam:** sistem masada tek nesne (ya da kalemliğinde bir kalem) olduğunu varsayıyor. Dağınık masa desteklenmiyor.
 - **Gerçek denemeden önce:** masa ve robot tabanı ölçülmeli, kameralar kalibre edilmeli, düşük hızda ve robotun kendi çarpışma durdurması açıkken başlanmalı, yukarıdaki yanlış sınıflandırmaya karşı koruma eklenmeli.
 
 ## 11. Tekrar üretme

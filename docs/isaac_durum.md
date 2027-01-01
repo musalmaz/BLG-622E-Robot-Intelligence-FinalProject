@@ -1,4 +1,4 @@
-# Isaac Sim: durum ve yol haritası (güncelleme 2026-12-28)
+# Isaac Sim: durum ve yol haritası (güncelleme 2027-01-01)
 
 İlk plan `docs/isaac_yol_haritasi.md`'de; ayrıntılar aşama notlarında. Bu dosya ne yapıldığını ve sırada ne olduğunu özetler.
 
@@ -34,8 +34,9 @@ Ortak kurallar:
 | Kameralı sistem, 6 SimReady tabağı (geliştirmede kullanılmadı) | 48/60: küçük tabaklar 30/30, 24–27 cm olanlar 18/30 | aynı |
 | FlatLab protokolü, kullanılmamış 15 büyük kumaş (75 bölüm) | kameralı ilk sonuç **6/75**; görme düzeltmesinden sonra aynı bölümler 67/75; simülatör maskesiyle 68/75 | `isaac_kamera_notlar.md` |
 | Nesneyi VLM ile bulma (`qwen3-vl:4b`, `--locate vlm`) | uzun atkı ve havlu, 35 yeni yerleşim: VLM 32, algılayıcı 28 (p = 0,29); eski sahneler 147 ve 148/154 | `isaac_kamera_notlar.md` |
-| Beceriyi VLM ile seçme (`qwen3-vl:4b`, `--select vlm`, varsayılan) | 268 test görüntüsü: VLM 257, kural 250; kumaşta 21/30 ile 26/30. Simülasyonda ölçülmedi | `isaac_kamera_notlar.md` |
-| Sahneyi VLM ile sayma (`--locate scene`, varsayılan; DINO yedek) | iki maske de doğru: 345/358, DINO 334/358; yeni büyük kumaş 30/30 ile 26/30. Uçtan uca test: `tools/run_vlm_system.sh` | `isaac_kamera_notlar.md` |
+| Beceriyi VLM ile seçme (`qwen3-vl:4b`, `--select vlm`, varsayılan) | 268 test görüntüsü: VLM 257, kural 250; kumaşta 21/30 ile 26/30 | `isaac_kamera_notlar.md` |
+| Sahneyi VLM ile sayma (`--locate scene`, varsayılan; DINO yedek) | iki maske de doğru: 345/358, DINO 334/358; yeni büyük kumaş 30/30 ile 26/30 | `isaac_kamera_notlar.md` |
+| Uçtan uca VLM sistemi ve eski sistem (`tools/run_vlm_system.sh`) | 164 yeni yerleşim: VLM 155, eski 151 (p = 0,39); küçük kumaş 15 ve 12/15, büyük kumaş 28 ve 26/30 | `isaac_kamera_notlar.md` |
 
 Ana bulgular:
 - I5: C görülmemiş örnek ve sınıflarda da %90'ın üstünde. Kurtarma burada anlamlı kazanç veriyor (+4,9 puan), en çok görülmemiş sınıfta (+8,4).
@@ -64,7 +65,7 @@ Ana bulgular:
    - Gerekenler: kaldırma ve kavrama ayarı, tek renkli tabak için siluet stereo algı, sonra 3 koşul × 50 bölüm.
    - Getirisi: A2'nin FlatLab'de ölçülemeyen asıl sorusunu (dudak altından kavrama) Isaac'te yanıtlar.
    - **Yeni hedef (kullanıcı kararı, 2026-12-25):** gerçek robota hazır, simülasyonda doğrulanmış sistem. Robot arayüzü, dayanıklılık testi ve düzeltilmiş fizikle ana test tamamlandı (2026-12-27); gerçek robotta denenmedi. Açık: yanlış sınıflandırmada kuvvet tepesi (1 bölüm, 230 N). Ayrıntı: `isaac_kamera_notlar.md`.
-6. ~~Rapor~~: Isaac bölümü iki rapora eklendi, PDF üretildi (2026-12-27). Isaac sonuçlarını `docs/report.md` (İngilizce) ve `docs/rapor.md` (Türkçe) içine yeni bölüm olarak ekle, PDF'i yeniden üret.
+6. ~~Rapor~~: Isaac bölümü iki rapora eklendi, PDF üretildi (2026-12-27); FlatLab protokolü ve VLM sonuçları eklendi (2027-01-01). Isaac sonuçlarını `docs/report.md` (İngilizce) ve `docs/rapor.md` (Türkçe) içine yeni bölüm olarak ekle, PDF'i yeniden üret.
    İçerik: simülatörler arası karşılaştırma tablosu, I4 koşulları ve beceri tabloları, SimReady/FlatLab atıfları (CC-BY-4.0).
 7. **Kapsam dışı / bekleyen:**
    - D (duvara yaslama): MuJoCo'da da kapsam dışıydı.
