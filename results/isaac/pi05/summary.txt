@@ -1,0 +1,31 @@
+flat      pi0.5 0/5 (lifted at all 1) | ours 5/5 | ours without a command 5/5
+    Book/Book1                               1004305 'pick up the book' | pi0.5 fail max 0.000 closed 39 | ours success edge_learned vlm: book vlm {'L': -0.0, 'B': -8.273, 'G': -11.121} 
+    Box/Box1                                 1004312 'pick up the box' | pi0.5 fail max 0.071 closed 48 | ours success edge_learned vlm: box vlm {'L': -0.001, 'B': -7.292, 'G': -10.022} 
+    Disk/Disk4                               1004329 'pick up the disc' | pi0.5 fail max 0.000 closed 15 | ours success edge_learned vlm: disc vlm {'L': -0.107, 'B': -2.301, 'G': -6.781} 
+    Magazine/Magazine2                       1004339 'pick up the magazine' | pi0.5 fail max -0.000 closed 7 | ours success edge_learned vlm: magazine vlm {'L': -0.005, 'B': -5.323, 'G': -8.965} 
+    Mouse_Pad/Mouse_Pad1                     1004343 'pick up the mouse pad' | pi0.5 fail max -0.000 closed 0 | ours success edge_learned vlm: mouse pad vlm {'L': -0.005, 'B': -5.41, 'G': -7.484} 
+plate     pi0.5 1/5 (lifted at all 1) | ours 5/5 | ours without a command 5/5
+    Plate/Plate1                             1004100 'pick up the plate' | pi0.5 fail max 0.000 closed 0 | ours success edge_learned vlm: plate vlm {'L': -0.0, 'B': -9.53, 'G': -12.494} 
+    Plate/Plate2                             1004101 'pick up the plate' | pi0.5 fail max -0.000 closed 0 | ours success edge_learned vlm: plate vlm {'L': -0.0, 'B': -9.606, 'G': -12.458} 
+    Plate/Plate3                             1004102 'pick up the plate' | pi0.5 OK max 0.182 closed 43 | ours success edge_learned vlm: plate vlm {'L': -0.0, 'B': -9.601, 'G': -12.441} 
+    Plate/Plate5                             1004103 'pick up the plate' | pi0.5 fail max -0.000 closed 0 | ours success edge_learned vlm: plate vlm {'L': -0.0, 'B': -9.434, 'G': -12.054} 
+    Plate/Plate6                             1004104 'pick up the plate' | pi0.5 fail max 0.000 closed 60 | ours success edge_learned vlm: plate vlm {'L': -0.0, 'B': -9.383, 'G': -12.199} 
+pen       pi0.5 1/4 (lifted at all 4) | ours 3/4 | ours without a command 3/4
+    stationery_pen_metal_a01                 1004200 'take the pen out of the mug' | pi0.5 fail max 0.099 closed 140 | ours success axial_extract None vlm {'L': -4.457, 'B': -0.012, 'G': -7.692} 
+    stationery_pen_plastic_a01               1004201 'take the pen out of the mug' | pi0.5 OK max 0.143 closed 40 | ours infeasible None None vlm {'L': -4.454, 'B': -0.012, 'G': -7.826} 
+    stationery_pen_regular_a01               1004202 'take the pen out of the mug' | pi0.5 fail max 7.389 closed 401 | ours success axial_extract None vlm {'L': -3.721, 'B': -0.025, 'G': -7.415} arm thrown away by the simulator
+    stationery_pencil_watercolor_azure_a01   1004203 'take the pen out of the mug' | pi0.5 fail max 0.059 closed 86 | ours success axial_extract None vlm {'L': -4.565, 'B': -0.011, 'G': -7.899} 
+    stationery_marker_large_a01              1004204 'take the pen out of the mug' | pi0.5 fail max 0.110 closed 132 | ours success axial_extract None vlm {'L': -2.423, 'B': -0.094, 'G': -6.947} 
+pen_hold  pi0.5 2/5 (lifted at all 3) | ours 5/5 | ours without a command 4/5
+    stationery_pen_metal_a01                 1004200 'pick up the pen and hold it in the air' | pi0.5 OK max 0.110 closed 219 | ours success axial_extract None vlm {'L': -5.983, 'B': -0.003, 'G': -9.265} 
+    stationery_pen_plastic_a01               1004201 'pick up the pen and hold it in the air' | pi0.5 OK max 0.167 closed 73 | ours success axial_extract None vlm {'L': -5.96, 'B': -0.003, 'G': -9.53} 
+    stationery_pen_regular_a01               1004202 'pick up the pen and hold it in the air' | pi0.5 fail max 0.079 closed 270 | ours success axial_extract None vlm {'L': -5.37, 'B': -0.005, 'G': -8.901} 
+    stationery_pencil_watercolor_azure_a01   1004203 'pick up the pen and hold it in the air' | pi0.5 fail max -0.030 closed 5 | ours success axial_extract None vlm {'L': -6.121, 'B': -0.002, 'G': -9.274} 
+    stationery_marker_large_a01              1004204 'pick up the pen and hold it in the air' | pi0.5 fail max -0.019 closed 85 | ours success axial_extract None vlm {'L': -4.765, 'B': -0.009, 'G': -8.731} 
+cloth     pi0.5 2/5 (lifted at all 3) | ours 5/5 | ours without a command 5/5
+    Fabric/Fabric1                           1004000 'pick up the cloth' | pi0.5 fail max 0.000 closed 3 | ours success cloth_pinch vlm: cloth vlm {'L': -9.256, 'B': -7.653, 'G': -0.001} 
+    Fabric/Fabric2                           1004001 'pick up the cloth' | pi0.5 OK max 1.000 closed 99 | ours success cloth_pinch vlm: cloth vlm {'L': -9.656, 'B': -7.82, 'G': -0.0} 
+    Fabric/Fabric3                           1004002 'pick up the cloth' | pi0.5 fail max 1.000 closed 56 | ours success cloth_pinch vlm: cloth vlm {'L': -9.383, 'B': -8.04, 'G': -0.0} 
+    Fabric/Fabric4                           1004003 'pick up the cloth' | pi0.5 OK max 1.000 closed 74 | ours success cloth_pinch vlm: cloth vlm {'L': -8.31, 'B': -7.076, 'G': -0.001} 
+    Scarf/Scarf1                             1004004 'pick up the scarf' | pi0.5 fail max 0.000 closed 42 | ours success cloth_pinch vlm: scarf vlm {'L': -9.517, 'B': -8.448, 'G': -0.0} 
+20 episodes without the invalid: pi0.5 4/19, ours 18/19

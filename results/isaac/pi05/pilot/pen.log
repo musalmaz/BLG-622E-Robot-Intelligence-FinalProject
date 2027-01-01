@@ -1,0 +1,6 @@
+[vla] finger tips in the gripper frame [0.1494 0.     0.    ]
+[vla] stationery_pen_metal_a01 seed 1004200 'take the pen out of the mug': FAIL max height 0.099 closed 140 steps 675 61s
+[vla] stationery_pen_plastic_a01 seed 1004201 'take the pen out of the mug': OK max height 0.143 closed 40 steps 102 10s
+[vla] stationery_pen_regular_a01 seed 1004202 'take the pen out of the mug': FAIL max height 7.389 closed 401 steps 675 47s
+[vla] stationery_pencil_watercolor_azure_a01 seed 1004203 'take the pen out of the mug': FAIL max height 0.059 closed 86 steps 675 58s
+[vla] stationery_marker_large_a01 seed 1004204 'take the pen out of the mug': FAIL max height 0.110 closed 132 steps 675 58s

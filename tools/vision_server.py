@@ -25,12 +25,12 @@ lock, vlock = threading.Lock(), threading.Lock()
 SES = collections.OrderedDict()                     # (episode id, camera) -> video session of the tracked object
 
 
-def segment(rgb, mode, key, table=None, locate=""):
+def segment(rgb, mode, key, table=None, locate="", command=""):
     if key and key in SES:
         m, s = F.track(rgb, SES[key])
         return dict(cls="object", word="tracked", score=s, obj=m, fix=None)
-    o = F(rgb, mode, table, (lambda im: vlm_locate.ask(im, gpu=a.locate_gpu)) if locate else None,
-          (lambda im: vlm_locate.scene(im, gpu=a.locate_gpu)) if locate == "scene" else None)
+    o = F(rgb, mode, table, (lambda im: vlm_locate.ask(im, vlm_locate.told(command) + vlm_locate.Q[2], gpu=a.locate_gpu)) if locate else None,
+          (lambda im: vlm_locate.scene(im, gpu=a.locate_gpu, command=command)) if locate == "scene" else None)
     if key and o["cls"] == "object" and o["obj"].sum() > 50:
         SES[key] = F.start(rgb, o["obj"])
         while len(SES) > 8:                         # 3 simulators x 2 cameras, and a spare episode
@@ -46,7 +46,7 @@ class H(BaseHTTPRequestHandler):
             im, rest = np.frombuffer(raw[:h * w * 3], np.uint8).reshape(h, w, 3).copy(), np.frombuffer(raw[h * w * 3:], np.uint8)
             table = np.unpackbits(rest)[:h * w].reshape(h, w).astype(bool) if len(rest) else None
             with lock:
-                o = segment(im, self.headers.get("X-Mode", ""), self.headers.get("X-Track", ""), table, self.headers.get("X-Locate", ""))
+                o = segment(im, self.headers.get("X-Mode", ""), self.headers.get("X-Track", ""), table, self.headers.get("X-Locate", ""), self.headers.get("X-Command", ""))
             ids = np.zeros((h, w), np.uint8)
             if o["fix"] is not None:
                 ids[o["fix"]] = 2
@@ -57,7 +57,7 @@ class H(BaseHTTPRequestHandler):
         elif self.path == "/select":
             z = np.load(io.BytesIO(raw))
             ys, xs = np.nonzero(z["mask"])
-            p, s = vlm_select.choose(z["rgb"], vlm_select.BEST, [xs.min(), ys.min(), xs.max() + 1, ys.max() + 1], gpu=a.locate_gpu)
+            p, s = vlm_select.choose(z["rgb"], vlm_select.BEST, [xs.min(), ys.min(), xs.max() + 1, ys.max() + 1], gpu=a.locate_gpu, command=self.headers.get("X-Command", ""))
             out = json.dumps(dict(p=p, s=s)).encode()
         else:
             z = np.load(io.BytesIO(raw))

@@ -17,6 +17,8 @@ import urllib.request
 import numpy as np
 from PIL import Image
 
+from vlm_locate import told
+
 URL = "http://127.0.0.1:11434/api/generate"
 TRUE = dict(flat="L", plate="L", pen="B", cloth="G", flatlab="G")
 SKILLS = dict(L="push a rigid thing that lies flat on the table (book, box, board, disk, plate, device) over the table edge and grip it there",
@@ -64,7 +66,7 @@ def crop_of(rgb, box, pad=25):
     return np.asarray(im.resize((max(round(im.width * k), 32), max(round(im.height * k), 32))))
 
 
-def choose(rgb, k=0, box=None, meas="", order="LBG", model="qwen3-vl:4b", gpu=True):
+def choose(rgb, k=0, box=None, meas="", order="LBG", model="qwen3-vl:4b", gpu=True, command=""):
     """-> ({skill: log probability}, seconds)"""
     letters, shown = list(zip("ABC", order)), Q[k][0] if box else "w"
     ims = [_png(rgb)] * ("w" in shown) + [_png(crop_of(rgb, box)) for _ in range("c" in shown)]
@@ -78,7 +80,7 @@ def choose(rgb, k=0, box=None, meas="", order="LBG", model="qwen3-vl:4b", gpu=Tr
     if Q[k][3]:
         chat += (NOT + DESCRIBE + end)
         chat += ask(chat, 50)["response"].strip() + "<|im_end|>\n<|im_start|>user\n"
-    r = ask(chat + prompt(k, letters, meas, shown) + end, 1, logprobs=True, top_logprobs=20)
+    r = ask(chat + told(command) + prompt(k, letters, meas, shown) + end, 1, logprobs=True, top_logprobs=20)
     top = {}
     for c in r["logprobs"][0]["top_logprobs"]:
         top.setdefault(c["token"].strip(), c["logprob"])

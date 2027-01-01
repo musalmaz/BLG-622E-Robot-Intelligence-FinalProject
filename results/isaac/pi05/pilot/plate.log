@@ -1,0 +1,6 @@
+[vla] finger tips in the gripper frame [0.1494 0.     0.    ]
+[vla] Plate/Plate1 seed 1004100 'pick up the plate': FAIL max height 0.000 closed 0 steps 675 68s
+[vla] Plate/Plate2 seed 1004101 'pick up the plate': FAIL max height -0.000 closed 0 steps 675 70s
+[vla] Plate/Plate3 seed 1004102 'pick up the plate': OK max height 0.182 closed 43 steps 256 25s
+[vla] Plate/Plate5 seed 1004103 'pick up the plate': FAIL max height -0.000 closed 0 steps 675 66s
+[vla] Plate/Plate6 seed 1004104 'pick up the plate': FAIL max height 0.000 closed 60 steps 675 68s

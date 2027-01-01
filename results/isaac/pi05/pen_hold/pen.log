@@ -1,0 +1,6 @@
+[vla] finger tips in the gripper frame [0.1494 0.     0.    ]
+[vla] stationery_pen_metal_a01 seed 1004200 'pick up the pen and hold it in the air': OK max height 0.110 closed 219 steps 417 48s
+[vla] stationery_pen_plastic_a01 seed 1004201 'pick up the pen and hold it in the air': OK max height 0.167 closed 73 steps 135 15s
+[vla] stationery_pen_regular_a01 seed 1004202 'pick up the pen and hold it in the air': FAIL max height 0.079 closed 270 steps 675 65s
+[vla] stationery_pencil_watercolor_azure_a01 seed 1004203 'pick up the pen and hold it in the air': FAIL max height -0.030 closed 5 steps 675 57s
+[vla] stationery_marker_large_a01 seed 1004204 'pick up the pen and hold it in the air': FAIL max height -0.019 closed 85 steps 675 64s

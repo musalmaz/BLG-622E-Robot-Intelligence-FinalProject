@@ -1,0 +1,8 @@
+[e2e] family cloth force None objects ['Fabric/Fabric1', 'Fabric/Fabric2', 'Fabric/Fabric3', 'Fabric/Fabric4', 'Scarf/Scarf1'] thick [0]
+[e2e] cloth Fabric/Fabric1               0 mm seed 1004000: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 94.5s
+[e2e] cloth Fabric/Fabric2               0 mm seed 1004001: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 95.8s
+[e2e] cloth Fabric/Fabric3               0 mm seed 1004002: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 98.6s
+[e2e] cloth Fabric/Fabric4               0 mm seed 1004003: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 94.5s
+[e2e] cloth Scarf/Scarf1                 0 mm seed 1004004: OK   class cloth      -> cloth_pinch    success                      not applicable: {'direct_pinch': ['cloth'], 'rim_lift': ['cloth'], 'push_rim': ['cloth'], 'axial_extract': ['cloth'], 'edge_slide': ['cloth_not_flat']} 62.7s
+[e2e] SUMMARY cloth force None: 5/5 = 100.0%, this run 5 in 446 s
+[e2e] BLIND: answered 'unknown' to {'run_skill_episode: object_state': 5, 'run_skill_episode: success': 5}

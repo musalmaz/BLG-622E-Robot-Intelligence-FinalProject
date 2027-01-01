@@ -447,7 +447,24 @@ Grounding DINO sabit bir kelime listesi, kural ise elle ayarlanmış eşikler is
 - Robometer-4B bölüm sonunda hatayı tanıyor (AUC 0,88), ama önceden uyarmıyor.
 - İkisi de sistemde bu amaçla kullanılmıyor.
 
-### 10.10 Gösterilen ve gösterilmeyen
+### 10.10 Genel bir robot modeliyle karşılaştırma: π0.5-DROID
+
+Açık ağırlıklı π0.5-DROID, uçtan uca testin 20 yerleşiminde, kendi robot düzeniyle (Robotiq tutucu, yan ve bilek kamerası) denendi. İki sistem de aynı dil komutunu aldı; bizim sistemde komut yalnızca VLM'in sorularına giriyor. Başarı, nesnenin 2 s havada kalmasıdır.
+
+| | π0.5-DROID | bizim sistem |
+|---|---|---|
+| düz nesne, 5 mm | 0/5 | 5/5 |
+| tabak | 1/5 | 5/5 |
+| kupadaki kalem | 1/4 | 3/4 |
+| küçük kumaş | 2/5 | 5/5 |
+| toplam | 4/19 | 18/19 |
+
+- Eşli fark 15'e 1 (p = 0,0005). Simülatörün kolu savurduğu bir kalem bölümü iki sistemden de çıkarıldı.
+- Kurulum, modelin hazır sahnelerinde doğrulandı: 15 bölümde 13 başarı.
+- Model geçerli dört kalemin hepsini kaldırdı, yalnızca birini tuttu. İlk sonuçlardan sonra eklenen "kaldır ve havada tut" komutuyla 2/5, bizim sistem 5/5.
+- **Sınırlar:** küçük bir deneme. Bizim beceriler bu nesne türleri için geliştirildi, model bu nesnelere uyarlanmadı. Nesneler serbest kenara yakın duruyor, tutucular ve kameralar farklı. Sonuç, genel modelin başka işlerde kötü olduğunu göstermez.
+
+### 10.11 Gösterilen ve gösterilmeyen
 
 - **Gösterilen:** simülasyonda, yalnızca gerçek robotta bulunan algılayıcıları kullanan sistem dört ince nesne ailesinde %95,6, kalibrasyon, görüntü, sahne ve algılayıcı hatalarıyla %92,9 başarılı. Sabit kelime listesi ve kural yerine VLM kullanılınca başarı aynı düzeyde kalıyor (10.8). Robot arayüzü simülatörden ayrı; bütün akış simülatör modülleri engellenmişken, kayıtlı görüntüler ve kinematik kolla da baştan sona çalıştı.
 - **Gösterilmeyen:** gerçek robotta çalıştığı. Sürücü gecikmesi, tork ölçümünün gerçek hatası, yumuşak temas ve kablolar modellenmedi. VLM'li sürüm dört eklenen hatayla tam simülasyonda denenmedi, yalnız yapay bozulmuş görüntülerde denendi.

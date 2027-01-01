@@ -10,6 +10,7 @@ import numpy as np
 URL = "http://127.0.0.1:18765"
 LOCATE = "scene"                                                # who finds the object (isaac/run_e2e.py --locate): "scene", "vlm" or "" (the detector)
 SELECT = "vlm"                                                  # who chooses the skill: "vlm" (tools/vlm_select.py) or "rule" (isaac/run_e2e.py --select)
+COMMAND = ""                                                    # what the user said (--command): goes in front of the VLM's questions; "" = nothing said
 LABELS = {"0": "BACKGROUND", "1": "/World/Thin", "2": "/World/Holder"}
 
 
@@ -48,7 +49,7 @@ class RgbSeg:
             if self.left is not None and not left.mode:
                 left.get_data()
             mode = left.mode                               # one class per episode, from its first left image (start_episode clears it)
-            z = np.load(io.BytesIO(_post("/seg", im.tobytes() + self.table, **{"X-Shape": f"{im.shape[0]},{im.shape[1]}", "X-Mode": mode, "X-Track": self.track, "X-Locate": LOCATE})))
+            z = np.load(io.BytesIO(_post("/seg", im.tobytes() + self.table, **{"X-Shape": f"{im.shape[0]},{im.shape[1]}", "X-Mode": mode, "X-Track": self.track, "X-Locate": LOCATE, "X-Command": COMMAND})))
             self.key, self.val = k, dict(data=z["ids"].astype(np.uint32), info=dict(idToLabels=LABELS))
             if self.left is None and not self.mode and str(z["cls"]) != "none":
                 self.mode = str(z["cls"])
@@ -88,4 +89,4 @@ def _ask(rig, mask, path):
     im = np.asarray(rig.ann["left_rgb"].get_data())[..., :3]
     b = io.BytesIO()
     np.savez_compressed(b, rgb=im, mask=mask)
-    return json.loads(_post(path, b.getvalue()))
+    return json.loads(_post(path, b.getvalue(), **{"X-Command": COMMAND}))

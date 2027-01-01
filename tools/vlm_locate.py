@@ -25,11 +25,16 @@ SCENE = ('List every separate object that lies or stands on the table, also an o
 ITEM = re.compile(r'\[\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\](?:\s*,\s*"label"\s*:\s*"([^"]*))?')
 
 
-def scene(rgb, model="qwen3-vl:4b", gpu=True):
+def told(command):
+    """A user's command in front of a question; no command, no change"""
+    return f'The command given to the robot is: "{command}". ' if command else ""
+
+
+def scene(rgb, model="qwen3-vl:4b", gpu=True, command=""):
     """-> [(name, box xyxy in pixels)] of everything on the table"""
     H, W = rgb.shape[:2]
     out = []
-    for m in ITEM.finditer(_generate(rgb, SCENE, 250, model, gpu)):
+    for m in ITEM.finditer(_generate(rgb, told(command) + SCENE, 250, model, gpu)):
         b = [float(v) * s / 1000 for v, s in zip(m.groups()[:4], (W, H, W, H))]
         if b[2] > b[0] + 2 and b[3] > b[1] + 2:
             out.append(((m[5] or "object").lower(), b))

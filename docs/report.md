@@ -556,7 +556,24 @@ Grounding DINO needs a fixed word list, and the rule needs hand-set thresholds. 
 - Robometer-4B recognised a failure at the end of an episode (AUC 0.88) but gave no early warning.
 - Neither is used for this purpose in the system.
 
-### 4.10 What is shown and what is not
+### 4.10 Comparison with a general robot model: pi0.5-DROID
+
+The open-weight pi0.5-DROID was run on 20 placements of the end-to-end test with its own robot setup (Robotiq gripper, side and wrist camera). Both systems got the same language command; in our system it only enters the VLM's questions. Success: the object stays in the air for 2 s.
+
+| | pi0.5-DROID | our system |
+|---|---|---|
+| flat object, 5 mm | 0/5 | 5/5 |
+| plate | 1/5 | 5/5 |
+| pen in a mug | 1/4 | 3/4 |
+| small cloth | 2/5 | 5/5 |
+| total | 4/19 | 18/19 |
+
+- Paired difference 15 to 1 (p = 0.0005). One pen episode in which the simulator threw the arm away is left out for both systems.
+- The setup was checked on the model's ready-made scenes: 13 of 15 episodes succeeded.
+- The model lifted all four valid pens but held only one. With the command "pick up the pen and hold it in the air", added after the first results, it reached 2/5 and our system 5/5.
+- **Limits:** this is a small trial. Our skills were developed for these kinds of objects, while the model was not adapted to them. The objects lie near a free table edge, and the grippers and cameras differ. The result does not show that the general model is poor at other tasks.
+
+### 4.11 What is shown and what is not
 
 - **Shown:** in simulation, a system limited to a real robot's sensors handles four families of thin objects at 95.6 %, and at 92.9 % with calibration, image, scene and sensor errors. With the VLM in place of the fixed word list and the rule, success stays at the same level (4.8). The robot interface is separate from the simulator; the whole pipeline also ran with the simulator modules blocked, on recorded images and a kinematic arm.
 - **Not shown:** that it works on a real robot. Driver delay, real torque-estimation error, soft contact and cables are not modelled. The VLM version was not tested with the four added errors in the full simulation, only on artificially disturbed images.

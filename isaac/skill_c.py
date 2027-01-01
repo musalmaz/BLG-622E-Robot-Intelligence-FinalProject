@@ -241,6 +241,11 @@ class ThinEdgeEnv(RobotCell):
             self.contacts = LegacyRigidPrim("/World/Franka/panda_(link[1-7]|hand|leftfinger|rightfinger)", name="robot_contacts",
                                             contact_filter_prim_paths_expr=["/World/Table", "/World/Thin"], max_contact_count=256)
             self.world.scene.add(self.contacts)
+        self._start_robot()
+        return self
+
+    def _start_robot(self):
+        c = self.cfg
         self.world.reset()
         self.robot = Articulation("/World/Franka")
         self.hand = RigidPrim("/World/Franka/panda_hand")
@@ -270,7 +275,6 @@ class ThinEdgeEnv(RobotCell):
         self.hold_needed = int(round(c.hold_time_s * c.control_hz))
         for _ in range(10):                                   # settle the object
             self._physics(self.substeps)
-        return self
 
     def _asset_path(self, asset):
         import os

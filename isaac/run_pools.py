@@ -27,3 +27,11 @@ _N = {"Board": 6, "Book": 8, "Box": 8, "Chessboard": 4, "Cutting_Board": 6, "Dis
 POOLS["learn_train"] = tuple(a for a in (f"{k}/{k}{i}" for k, n in _N.items() for i in range(1, n + 1))
                              if a not in POOLS["learn_test_instance"])
 POOLS["rigid_all"] = POOLS["learn_train"] + POOLS["learn_test_instance"] + POOLS["learn_test_class"]
+NAMES = {"Photo_Album": "photo album", "Disk": "disc", "Disk_Case": "disc case", "Cutting_Board": "cutting board", "Mouse_Pad": "mouse pad", "Pad": "tablet",
+         "Board": "board", "Fabric": "cloth", "Plate": "plate"}
+
+
+def class_name(obj):
+    """Everyday name of an object for a language command: "Photo_Album/Photo_Album1" -> "photo album" """
+    c = obj.split("/")[0]
+    return NAMES.get(c, c.lower())

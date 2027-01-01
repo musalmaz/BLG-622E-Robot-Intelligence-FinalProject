@@ -39,6 +39,8 @@ p.add_argument("--select", default="vlm", choices=["vlm", "rule"], help="--visio
 p.add_argument("--blind", action="store_true", help="--vision: the skills get 'unknown' for everything only the simulator knows (robot_cell.RobotCell)")
 p.add_argument("--press-max", type=float, default=40.0, help="L: force limit (N) of the press-drag, 0 = off")
 p.add_argument("--objects", nargs="*", default=None, help="these objects instead of the family's (plate: e.g. SR/dishware_plate_a02)")
+p.add_argument("--command", default="", help="--vision: what the user says, e.g. 'pick up the {name}' (name: the object's class); given to the VLM with its questions")
+p.add_argument("--only", nargs="*", default=None, help="run only these objects; the seeds stay those of the whole pool")
 p.add_argument("--out", required=True)
 p.add_argument("--video", default="", help="mp4 path, {obj} {t} {seed} replaced")
 p.add_argument("--max-videos", type=int, default=2)
@@ -51,7 +53,7 @@ import numpy as np  # noqa: E402
 
 import skills_ab as S  # noqa: E402
 from perception import StereoRig, StereoSetup, texture_table  # noqa: E402
-from run_pools import POOLS  # noqa: E402
+from run_pools import POOLS, class_name  # noqa: E402
 from skill_c import Cfg  # noqa: E402
 
 phys = {k: v for k, v in (('obj_pos_iters', a.pos_iters), ('physics_hz', a.physics_hz)) if v is not None}
@@ -175,9 +177,12 @@ for t in thick:
     for i in range(a.n):
         for obj in objects:
             seed = a.seed0 + (i * len(objects) + objects.index(obj) if a.spread else i)
-            if (obj, t, seed) in done:
+            if (obj, t, seed) in done or (a.only and obj not in a.only):
                 continue
             w0 = time.time()
+            said = a.command.format(name=class_name(obj))
+            if a.vision:
+                vision_client.COMMAND = said
             faulthandler.dump_traceback_later(1500, exit=True)       # endless episode (e2e_vision/test_v1); cloth with retries takes over 400 s at 480 Hz
             rec = bool(a.video) and nv < a.max_videos
             if rec:
@@ -202,7 +207,7 @@ for t in thick:
             if a.blind:
                 r["success"] = bool(real_success())
                 r["result"] = "success" if r["success"] else "fail:hold" if r["result"] == "success" else r["result"]
-            r.update(family=a.family, true_class=TRUE_CLASS, thickness_mm=t, force=a.force, wall_s=time.time() - w0)
+            r.update(command=said, family=a.family, true_class=TRUE_CLASS, thickness_mm=t, force=a.force, wall_s=time.time() - w0)
             with open(path, "a") as f:
                 f.write(json.dumps(r, default=float) + "\n")
             rows.append(r)

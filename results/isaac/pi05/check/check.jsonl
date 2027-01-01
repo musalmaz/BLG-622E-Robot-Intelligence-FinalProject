@@ -1,0 +1,15 @@
+{"scene": 1, "episode": 0, "prompt": "put the cube in the bowl", "success": true, "max_lift": 0.0867653340101242, "steps": 148, "wall_s": 32.233229875564575}
+{"scene": 1, "episode": 1, "prompt": "put the cube in the bowl", "success": true, "max_lift": 0.09140881896018982, "steps": 225, "wall_s": 11.900284051895142}
+{"scene": 2, "episode": 0, "prompt": "put the can in the mug", "success": false, "max_lift": 0.0, "steps": 450, "wall_s": 42.784974336624146}
+{"scene": 1, "episode": 2, "prompt": "put the cube in the bowl", "success": true, "max_lift": 0.09006059169769287, "steps": 106, "wall_s": 5.630786895751953}
+{"scene": 1, "episode": 3, "prompt": "put the cube in the bowl", "success": true, "max_lift": 0.06263124942779541, "steps": 95, "wall_s": 4.97084903717041}
+{"scene": 2, "episode": 1, "prompt": "put the can in the mug", "success": true, "max_lift": 0.12568598985671997, "steps": 208, "wall_s": 10.818890571594238}
+{"scene": 1, "episode": 4, "prompt": "put the cube in the bowl", "success": true, "max_lift": 0.1056729257106781, "steps": 143, "wall_s": 7.476832389831543}
+{"scene": 2, "episode": 2, "prompt": "put the can in the mug", "success": true, "max_lift": 0.12308128923177719, "steps": 136, "wall_s": 6.905320167541504}
+{"scene": 2, "episode": 3, "prompt": "put the can in the mug", "success": true, "max_lift": 0.12576544284820557, "steps": 391, "wall_s": 17.528949975967407}
+{"scene": 2, "episode": 4, "prompt": "put the can in the mug", "success": true, "max_lift": 0.15979042649269104, "steps": 313, "wall_s": 16.145599365234375}
+{"scene": 3, "episode": 0, "prompt": "put banana in the bin", "success": true, "max_lift": 0.20809879899024963, "steps": 400, "wall_s": 20.1797137260437}
+{"scene": 3, "episode": 1, "prompt": "put banana in the bin", "success": true, "max_lift": 0.155368834733963, "steps": 252, "wall_s": 11.564283847808838}
+{"scene": 3, "episode": 2, "prompt": "put banana in the bin", "success": true, "max_lift": 0.1588086485862732, "steps": 103, "wall_s": 4.7457215785980225}
+{"scene": 3, "episode": 3, "prompt": "put banana in the bin", "success": true, "max_lift": 0.12449875473976135, "steps": 140, "wall_s": 6.426074981689453}
+{"scene": 3, "episode": 4, "prompt": "put banana in the bin", "success": false, "max_lift": 0.11740176379680634, "steps": 450, "wall_s": 20.55656933784485}
