@@ -235,3 +235,21 @@ VLM (`qwen3-vl:4b`, yerel ollama) nesnenin kutusunu veriyor, maskeyi yine SAM 2 
   Yalnız VLM 2, yalnız algılayıcı 3 bölüm (p = 1). Pad5'te iki kolda da yüksek kuvvet (115 ve 201 N), maske ve sınıf doğruyken: itmeden geliyor, açık sorun.
 - **Karar bekliyor:** varsayılan hâlâ algılayıcı; `--locate vlm` seçenek.
 - FlatLab protokolü tablosu, 1. turdan sonraki iki düzeltmeden önce ölçüldü.
+
+## Beceriyi VLM ile seçme, kayıtlı görüntülerde (2027-01-01, `tools/vlm_select.py`, `tools/summarize_vlm_select.py`)
+`qwen3-vl:4b` L, B, G arasından seçiyor; kural = `e2e.classify` + `run_material`'in ilk becerisi. Simülasyon yok, yalnız ilk seçimin doğruluğu. 328 kayıtlı sahne ve yapay bozulmuş kopyaları (ışık 0,5–1,6 kat, renk, bulanıklık, piksel gürültüsü). Kopyalar bağımsız sahne değildir, p değerleri bu yüzden iyimser.
+
+- **Yedi soru biçimi, geliştirme görüntüleri (194 sahne × 2):** "hangi beceri?" sorusunda kumaşların çoğuna L dedi (en iyisi 21/50, kural 50/50). Kırpılmış görüntüyle "bu nesne ne?" sorusu en iyisi (q5: 350/388; kural 368/388). Ölçüleri yazmak az değiştirdi.
+- **Ayrılmış görüntüler (134 sahne × 2), q5 bir kez:** `+m` = ölçümün izin vermediği beceri elenir, `+md` = ayrıca şüphede önce kumaş (eşik −4, geliştirmeden).
+
+| | kural | VLM | VLM+m | VLM+md |
+|---|---|---|---|---|
+| düz | 155/168 | 165/168 | 166/168 | 161/168 |
+| kumaş | 26/30 | 21/30 | 21/30 | 27/30 |
+| tabak | 30/30 | 30/30 | 30/30 | 30/30 |
+| kalem | 39/40 | 40/40 | 39/40 | 39/40 |
+| toplam | 250/268 | 256/268 | 256/268 | 257/268 |
+
+- VLM+md – kural: 10'a 3 (p = 0,09); geliştirme görüntülerinde ters yönde, 7'ye 15 (p = 0,13). İkisi birlikte fark yok.
+- Kalemde algılayıcının kupayı kaçırdığı tek sahnede VLM doğru seçti, ölçüm denetimi bozdu.
+- **Eksik:** büyük kumaş ve simülatörün kendi bozucuları. Ekran kartı sürücüsü güncellendi, makine yeniden başlatılana kadar Isaac Sim boş görüntü veriyor.

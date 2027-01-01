@@ -1,0 +1,15 @@
+{"i": 0, "family": "cloth", "asset": "Fabric/Fabric1", "cls": "cloth", "skill": "G", "h": 0.5, "margin": 6.0, "word": "cloth", "iou": 0.991, "size_cm": [22.2, 20.5], "box": [275, 203, 457, 304]}
+{"i": 1, "family": "cloth", "asset": "Fabric/Fabric2", "cls": "cloth", "skill": "G", "h": 0.9, "margin": 20.0, "word": "cloth", "iou": 0.986, "size_cm": [21.9, 20.3], "box": [275, 204, 456, 304]}
+{"i": 2, "family": "cloth", "asset": "Fabric/Fabric3", "cls": "cloth", "skill": "G", "h": 0.7, "margin": 19.75, "word": "cloth", "iou": 0.989, "size_cm": [22.0, 20.2], "box": [276, 203, 457, 304]}
+{"i": 3, "family": "cloth", "asset": "Fabric/Fabric4", "cls": "flat", "skill": "G", "h": 0.6, "margin": -0.5, "word": "magazine", "iou": 0.989, "size_cm": [22.2, 20.5], "box": [275, 203, 457, 304]}
+{"i": 4, "family": "cloth", "asset": "Scarf/Scarf1", "cls": "cloth", "skill": "G", "h": 0.5, "margin": 22.25, "word": "book", "iou": 0.99, "size_cm": [22.1, 20.4], "box": [275, 203, 456, 304]}
+{"i": 5, "family": "cloth", "asset": "Fabric/Fabric1", "cls": "cloth", "skill": "G", "h": 1.1, "margin": 3.5, "word": "disk", "iou": 0.994, "size_cm": [22.2, 20.5], "box": [276, 217, 514, 361]}
+{"i": 6, "family": "cloth", "asset": "Fabric/Fabric2", "cls": "cloth", "skill": "G", "h": 0.5, "margin": 23.25, "word": "disk", "iou": 0.993, "size_cm": [22.4, 20.4], "box": [277, 217, 513, 361]}
+{"i": 7, "family": "cloth", "asset": "Fabric/Fabric3", "cls": "cloth", "skill": "G", "h": 1.1, "margin": 22.875, "word": "disk", "iou": 0.995, "size_cm": [22.3, 20.5], "box": [277, 217, 514, 361]}
+{"i": 8, "family": "cloth", "asset": "Fabric/Fabric4", "cls": "cloth", "skill": "G", "h": 0.7, "margin": 18.5, "word": "disk", "iou": 0.99, "size_cm": [22.4, 20.6], "box": [276, 217, 514, 362]}
+{"i": 9, "family": "cloth", "asset": "Scarf/Scarf1", "cls": "cloth", "skill": "G", "h": 0.5, "margin": 25.625, "word": "cloth", "iou": 0.991, "size_cm": [22.4, 20.5], "box": [276, 217, 514, 361]}
+{"i": 10, "family": "cloth", "asset": "Fabric/Fabric1", "cls": "cloth", "skill": "G", "h": -1.1, "margin": 20.625, "word": "disk", "iou": 0.993, "size_cm": [23.8, 21.9], "box": [278, 190, 506, 313]}
+{"i": 11, "family": "cloth", "asset": "Fabric/Fabric2", "cls": "cloth", "skill": "G", "h": 0.0, "margin": 23.125, "word": "disk", "iou": 0.991, "size_cm": [23.8, 21.9], "box": [279, 190, 506, 314]}
+{"i": 12, "family": "cloth", "asset": "Fabric/Fabric3", "cls": "cloth", "skill": "G", "h": -0.6, "margin": 25.375, "word": "cloth", "iou": 0.994, "size_cm": [23.8, 21.8], "box": [278, 190, 505, 314]}
+{"i": 13, "family": "cloth", "asset": "Fabric/Fabric4", "cls": "cloth", "skill": "G", "h": -0.3, "margin": 22.125, "word": "disk", "iou": 0.988, "size_cm": [24.0, 21.9], "box": [277, 190, 506, 314]}
+{"i": 14, "family": "cloth", "asset": "Scarf/Scarf1", "cls": "cloth", "skill": "G", "h": -0.4, "margin": 26.25, "word": "book", "iou": 0.988, "size_cm": [24.0, 21.9], "box": [278, 190, 506, 314]}

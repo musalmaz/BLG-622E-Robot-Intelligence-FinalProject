@@ -1,0 +1,15 @@
+{"i": 0, "family": "plate", "asset": "Plate/Plate1", "cls": "plate", "skill": "L", "h": 21.4, "margin": -14.25, "word": "disk", "iou": 0.992, "size_cm": [20.3, 19.6], "box": [290, 189, 480, 280]}
+{"i": 1, "family": "plate", "asset": "Plate/Plate2", "cls": "plate", "skill": "L", "h": 21.1, "margin": -14.25, "word": "disk", "iou": 0.985, "size_cm": [20.2, 19.7], "box": [290, 189, 480, 280]}
+{"i": 2, "family": "plate", "asset": "Plate/Plate3", "cls": "plate", "skill": "L", "h": 22.6, "margin": -13.5, "word": "disk", "iou": 0.988, "size_cm": [19.7, 19.6], "box": [291, 189, 479, 276]}
+{"i": 3, "family": "plate", "asset": "Plate/Plate5", "cls": "plate", "skill": "L", "h": 21.3, "margin": -13.0, "word": "disk", "iou": 0.988, "size_cm": [20.1, 19.6], "box": [291, 189, 479, 279]}
+{"i": 4, "family": "plate", "asset": "Plate/Plate6", "cls": "plate", "skill": "L", "h": 21.8, "margin": -14.0, "word": "disk", "iou": 0.985, "size_cm": [20.1, 19.7], "box": [290, 189, 480, 279]}
+{"i": 5, "family": "plate", "asset": "Plate/Plate1", "cls": "plate", "skill": "L", "h": 23.3, "margin": -14.0, "word": "disk", "iou": 0.993, "size_cm": [18.3, 17.5], "box": [297, 211, 479, 307]}
+{"i": 6, "family": "plate", "asset": "Plate/Plate2", "cls": "plate", "skill": "L", "h": 23.3, "margin": -14.25, "word": "disk", "iou": 0.973, "size_cm": [18.4, 17.7], "box": [296, 210, 480, 306]}
+{"i": 7, "family": "plate", "asset": "Plate/Plate3", "cls": "plate", "skill": "L", "h": 24.3, "margin": -12.5, "word": "disk", "iou": 0.988, "size_cm": [17.6, 17.5], "box": [297, 211, 479, 301]}
+{"i": 8, "family": "plate", "asset": "Plate/Plate5", "cls": "plate", "skill": "L", "h": 23.8, "margin": -14.25, "word": "disk", "iou": 0.986, "size_cm": [18.0, 17.6], "box": [296, 210, 479, 305]}
+{"i": 9, "family": "plate", "asset": "Plate/Plate6", "cls": "plate", "skill": "L", "h": 24.4, "margin": -14.25, "word": "disk", "iou": 0.982, "size_cm": [18.1, 17.6], "box": [297, 211, 479, 306]}
+{"i": 10, "family": "plate", "asset": "Plate/Plate1", "cls": "plate", "skill": "L", "h": 25.3, "margin": -14.0, "word": "disk", "iou": 0.991, "size_cm": [21.6, 20.2], "box": [325, 170, 506, 251]}
+{"i": 11, "family": "plate", "asset": "Plate/Plate2", "cls": "plate", "skill": "L", "h": 23.8, "margin": -13.75, "word": "disk", "iou": 0.989, "size_cm": [21.2, 20.3], "box": [324, 169, 506, 250]}
+{"i": 12, "family": "plate", "asset": "Plate/Plate3", "cls": "plate", "skill": "L", "h": 26.0, "margin": -13.5, "word": "disk", "iou": 0.989, "size_cm": [20.4, 20.3], "box": [325, 170, 506, 246]}
+{"i": 13, "family": "plate", "asset": "Plate/Plate5", "cls": "plate", "skill": "L", "h": 24.6, "margin": -14.25, "word": "disk", "iou": 0.987, "size_cm": [21.0, 20.4], "box": [324, 169, 506, 249]}
+{"i": 14, "family": "plate", "asset": "Plate/Plate6", "cls": "plate", "skill": "L", "h": 24.8, "margin": -14.0, "word": "disk", "iou": 0.98, "size_cm": [21.3, 20.3], "box": [324, 170, 506, 251]}
