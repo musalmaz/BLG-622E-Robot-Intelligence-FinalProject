@@ -20,15 +20,34 @@ Q = ("Locate the object that lies on the table. The table, the robot arm and its
      "Give the tight box around the whole object, not the table itself and not the robot." + TAIL,
      "What lies on the table? Give its name and the tight box around all of it. Ignore the robot and the table top." + TAIL)
 
+SCENE = ('List every separate object that lies or stands on the table, also an object standing inside another one. Not the table, not the robot. '
+         'Answer only with a JSON list: [{"bbox_2d": [x1, y1, x2, y2], "label": "short name"}]')
+ITEM = re.compile(r'\[\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\](?:\s*,\s*"label"\s*:\s*"([^"]*))?')
 
-def ask(rgb, q=Q[2], model="qwen3-vl:4b", gpu=True):
-    """-> (box xyxy in pixels or None, label, seconds); the model answers in thousandths of the image"""
+
+def scene(rgb, model="qwen3-vl:4b", gpu=True):
+    """-> [(name, box xyxy in pixels)] of everything on the table"""
+    H, W = rgb.shape[:2]
+    out = []
+    for m in ITEM.finditer(_generate(rgb, SCENE, 250, model, gpu)):
+        b = [float(v) * s / 1000 for v, s in zip(m.groups()[:4], (W, H, W, H))]
+        if b[2] > b[0] + 2 and b[3] > b[1] + 2:
+            out.append(((m[5] or "object").lower(), b))
+    return out
+
+
+def _generate(rgb, q, n, model, gpu):
     f = io.BytesIO()
     Image.fromarray(rgb).save(f, "PNG")
     body = dict(model=model, raw=True, stream=False, images=[base64.b64encode(f.getvalue()).decode()], keep_alive="30m",
-                options=dict(temperature=0, num_predict=80, **({} if gpu else dict(num_gpu=0))), prompt=f"<|im_start|>user\n[img-0]{q}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")
+                options=dict(temperature=0, num_predict=n, **({} if gpu else dict(num_gpu=0))), prompt=f"<|im_start|>user\n[img-0]{q}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")
+    return json.load(urllib.request.urlopen(urllib.request.Request(URL, json.dumps(body).encode()), timeout=280))["response"]
+
+
+def ask(rgb, q=Q[2], model="qwen3-vl:4b", gpu=True):
+    """-> (box xyxy in pixels or None, label, seconds); the model answers in thousandths of the image"""
     t = time.time()
-    r = json.load(urllib.request.urlopen(urllib.request.Request(URL, json.dumps(body).encode()), timeout=280))["response"]
+    r = _generate(rgb, q, 80, model, gpu)
     n, w = re.search(r"\[\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\]", r), re.search(r'"label"\s*:\s*"([^"]*)', r)
     H, W = rgb.shape[:2]
     b = [float(v) * s / 1000 for v, s in zip(n.groups(), (W, H, W, H))] if n else None

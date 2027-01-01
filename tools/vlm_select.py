@@ -28,6 +28,7 @@ WHAT = dict(L="a rigid object such as a book, box, board, plate or device", B="a
 # images (whole scene, enlarged object), measured numbers given, options: the skills or what the object is, describes the object first
 Q = (("w", False, SKILLS, False), ("w", True, SKILLS, False), ("wc", False, SKILLS, False), ("wc", True, SKILLS, False),
      ("wc", False, WHAT, False), ("c", False, WHAT, False), ("wc", False, SKILLS, True))
+BEST = 5                         # chosen on the development images; used by tools/vision_server.py
 DESCRIBE = "What is the object on the table, and is it soft (cloth) or rigid? Look at its surface and its edges. One short sentence."
 
 
@@ -100,7 +101,7 @@ def run_rule(dirs):
     from robot_cell import LiveRig
     from skill_c import Cfg
     from skill_pen import HIGH_BASE, TOP_CAM
-    e2e.VISION = True
+    e2e.VISION, vision_client.SELECT, vision_client.LOCATE = True, "rule", ""
 
     class Env:
         def __init__(self, cfg):

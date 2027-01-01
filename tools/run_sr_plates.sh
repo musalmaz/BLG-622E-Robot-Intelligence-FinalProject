@@ -8,7 +8,7 @@ job() { "$PY" $2 --out "$OUT/$1" 2>&1 | grep --line-buffered -E "^\[(sk|e2e)\]|T
 export -f job
 D="SR/dishware_plate_a02 SR/dishware_plate_a03"; ALL="$D SR/dishware_plate_a01 SR/dishware_plate_medium_b01 SR/dishware_plate_small_b01 SR/dishware_teaset_plate_ceramic_old_a01"
 R="isaac/run_skills.py --skill rim_lift --seed0 $S0 --set grip_force=70 f_table_max=120"
-{ echo "system|isaac/run_e2e.py --family plate --order learned --vision --blind --spread --n ${NE:-10} --seed0 $((S0 + 100)) --f-table-max 120 --objects $ALL"
+{ echo "system|isaac/run_e2e.py --family plate --order learned --vision --select rule --locate detector --blind --spread --n ${NE:-10} --seed0 $((S0 + 100)) --f-table-max 120 --objects $ALL"
   for c in perturb_loop perturb_open nominal; do echo "rim_$c|$R --cond $c --perception oracle --n ${N:-25} --objects $D"; done
   echo "rim_nominal_sgbm|$R --perception sgbm --n ${NS:-10} --objects $D"; } |
 xargs -P 3 -d '\n' -n 1 bash -c 'job "${1%%|*}" "${1#*|}"' _

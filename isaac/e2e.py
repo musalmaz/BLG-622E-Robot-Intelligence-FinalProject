@@ -129,6 +129,11 @@ def classify(env, rig):
         info.update(camera_reg.apply(rig, obj))
     if obj.sum() < 50:
         return "none", info
+    vlm = None
+    if VISION:
+        import vision_client as V
+        vlm = V.select_skill(rig, obj) if V.SELECT == "vlm" else None
+        info.update(vlm=vlm)
     if fix.sum() > 50:
         # fixture around the object: the object's image centre lies inside the fixture's image bounding box
         ys, xs = np.nonzero(fix)
@@ -141,8 +146,13 @@ def classify(env, rig):
             return "pen_holder", info
     if VISION:
         # the measured rim height decides first (a lying cloth has none), then the VLM: cloth or rigid
-        import vision_client as V
         h_out, n_out = outline_height(rig, obj, _right_masks(rig))
+        if vlm:                                                      # the VLM chooses; the height only rules out a cloth
+            info.update(outline_h_mm=1000 * h_out, n_outline=n_out, word=rig.ann["instance_id_segmentation"].info.get("word"))
+            sk = max(vlm, key=vlm.get)
+            if sk == "B":                                            # a pen in a holder that the cameras did not find: its measurement fails, no push
+                return "pen_holder", info
+            return ("cloth" if sk == "G" and not h_out > CLOTH_OUTLINE_MAX else "plate" if h_out > PLATE_OUTLINE_MIN else "flat"), info
         m = V.is_cloth(rig, obj)
         info.update(outline_h_mm=1000 * h_out, n_outline=n_out, cloth_margin=m, word=rig.ann["instance_id_segmentation"].info.get("word"))
         return ("plate" if h_out > PLATE_OUTLINE_MIN else "cloth" if m > 0 and not h_out > CLOTH_OUTLINE_MAX else "flat"), info
@@ -276,7 +286,7 @@ def run_material(env, rig, seed, asset, cinfo, first, on_step=None):
     The other way round too: a uniform flat cloth looks like a sheet (36 of 79 called rigid with camera errors), so a thin object that the
     edge skill could not lift gets the cloth pinch."""
     m, h = cinfo.get("cloth_margin", -99.0), cinfo.get("outline_h_mm", 0.0)
-    if first != "cloth_pinch" and not (m > CLOTH_UNSURE and not h > 1000 * CLOTH_OUTLINE_MAX):
+    if first != "cloth_pinch" and (cinfo.get("vlm") or not (m > CLOTH_UNSURE and not h > 1000 * CLOTH_OUTLINE_MAX)):
         order = [("edge_learned", lambda: run_learned(env, rig, seed, on_step))]
         if not h > 1000 * CLOTH_OUTLINE_MAX:
             order.append(("cloth_pinch", lambda: run_cloth(env, rig, seed, asset, on_step)))

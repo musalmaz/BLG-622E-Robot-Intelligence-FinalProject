@@ -233,7 +233,7 @@ VLM (`qwen3-vl:4b`, yerel ollama) nesnenin kutusunu veriyor, maskeyi yine SAM 2 
 | **Toplam** | **148/154** | **147/154** |
 
   Yalnız VLM 2, yalnız algılayıcı 3 bölüm (p = 1). Pad5'te iki kolda da yüksek kuvvet (115 ve 201 N), maske ve sınıf doğruyken: itmeden geliyor, açık sorun.
-- **Karar bekliyor:** varsayılan hâlâ algılayıcı; `--locate vlm` seçenek.
+- **Karar (kullanıcı, 2027-01-01):** varsayılan `--locate scene` (aşağıda); bu bölümdeki algılayıcı kolu `--locate detector`.
 - FlatLab protokolü tablosu, 1. turdan sonraki iki düzeltmeden önce ölçüldü.
 
 ## Beceriyi VLM ile seçme, kayıtlı görüntülerde (2027-01-01, `tools/vlm_select.py`, `tools/summarize_vlm_select.py`)
@@ -253,3 +253,26 @@ VLM (`qwen3-vl:4b`, yerel ollama) nesnenin kutusunu veriyor, maskeyi yine SAM 2 
 - VLM+md – kural: 10'a 3 (p = 0,09); geliştirme görüntülerinde ters yönde, 7'ye 15 (p = 0,13). İkisi birlikte fark yok.
 - Kalemde algılayıcının kupayı kaçırdığı tek sahnede VLM doğru seçti, ölçüm denetimi bozdu.
 - **Eksik:** büyük kumaş ve simülatörün kendi bozucuları. Ekran kartı sürücüsü güncellendi, makine yeniden başlatılana kadar Isaac Sim boş görüntü veriyor.
+- **Karar (kullanıcı, 2027-01-01): seçici VLM.** `run_e2e.py --vision` artık varsayılan olarak `--select vlm` (q5; yükseklik > 4 mm ise kumaş elenir, kupa ölçüldüyse B, VLM "kalem" deyip kupa bulunamazsa itme yok). Eski kural `--select rule`; eski test betikleri ona sabitlendi.
+- Sistem kodundan geçen aynı 268 görüntü: 257 doğru (düz 166/168, kumaş 21/30, tabak 30/30, kalem 40/40). Uçtan uca kavrama başarısı henüz ölçülmedi.
+
+## Sahneyi VLM ile sayma (2027-01-01, `--locate scene`, `tools/vlm_scene_eval.py`, `results/isaac/vision_select/scene`)
+VLM masadaki her şeyi ad ve kutuyla sayıyor (kupa ve kalem dahil), maskeler SAM 2'den; kullanılabilir kutu yoksa DINO, VLM'in adları + sabit listeyle arıyor. Amaç: sabit kelime listesine bağlı kalmamak.
+- **VLM adı → DINO denendi, seçilmedi** (114 görüntü, ilk kutu doğru): sabit liste 92/94, VLM adıyla DINO 88/94, VLM'in kendi kutusu 94/94. Adlar tutmuyor (kalem "spoon", kumaş "paper").
+- **İlk sürümün hataları** (30 büyük kumaş): atkıya "table" denince kutu eleniyordu; şortun iki paçası iki kumaş sayılıyordu. Düzeltme: liste tek ve açık değilse nesne ayrıca soruluyor.
+- **Son sürüm, iki kameranın maskesi de doğru (IoU > 0,8; kalemde kupa dahil):**
+
+| | bugünkü (DINO) | VLM sahne |
+|---|---|---|
+| büyük kumaş, hataların görüldüğü 30 | 26 | 30 |
+| büyük kumaş, yeni 30 yerleşim (1003000+) | 26 | 30 |
+| küçük kumaş | 55/55 | 55/55 |
+| tabak | 35/35 | 35/35 |
+| düz | 165/168 | 167/168 |
+| kalem ve kupa | 27/40 | 28/40 |
+| toplam | 334/358 | 345/358 |
+
+- Yalnız VLM 12, yalnız DINO 1 (p = 0,003); düzeltmede kullanılan 30 çıkarılınca 8'e 1 (p = 0,04). Büyük kumaşlar iki kümede aynı 15 nesne.
+- Kalem hatalarının çoğu ikisinde ortak: ince maskenin IoU'su 0,74–0,80.
+- Süre iki kamera için ~1,2 s (bugünkü ~0,6 s), bölüm başında bir kez.
+- **Sürücü uyuşmazlığı** (kütüphane 580.196.11, çekirdek modülü 580.196.07): yeniden başlatmadan `~/musa_work/nvidia_580.196.07/run.sh <komut>` ile Isaac Sim görüntü veriyor.

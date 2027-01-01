@@ -34,7 +34,8 @@ p.add_argument("--noise", default="", help="comma list of isaac/real_noise.py KI
 p.add_argument("--f-table-max", type=float, default=0, help="N, safety stop on the robot-table force (0 = Cfg: 40)")
 p.add_argument("--pos-iters", type=int, default=None, help="PhysX position iterations of the object (0 = PhysX default 4)")
 p.add_argument("--physics-hz", type=int, default=None, help="default Cfg: 480; --pos-iters 0 --physics-hz 240: the physics before v5, 255 and 240: v5")
-p.add_argument("--locate", default="", choices=["", "vlm"], help="--vision: the object is found by a VLM (tools/vlm_locate.py), not the detector")
+p.add_argument("--locate", default="scene", choices=["scene", "vlm", "detector"], help="--vision, who finds the object: scene = a VLM names and boxes all on the table, the detector only as reserve; vlm = the VLM only the object; detector = the fixed word list (all tests before 2027)")
+p.add_argument("--select", default="vlm", choices=["vlm", "rule"], help="--vision: the skill is chosen by a VLM (tools/vlm_select.py, ollama running) or by the rule (all tests before 2027)")
 p.add_argument("--blind", action="store_true", help="--vision: the skills get 'unknown' for everything only the simulator knows (robot_cell.RobotCell)")
 p.add_argument("--press-max", type=float, default=40.0, help="L: force limit (N) of the press-drag, 0 = off")
 p.add_argument("--objects", nargs="*", default=None, help="these objects instead of the family's (plate: e.g. SR/dishware_plate_a02)")
@@ -106,7 +107,7 @@ if a.noise:
     noise = real_noise.Noise(env, rig, a.noise.split(","))
 if a.vision:
     import vision_client
-    vision_client.LOCATE = a.locate
+    vision_client.LOCATE, vision_client.SELECT = a.locate.replace("detector", ""), a.select
     vision_client.attach(rig)
     e2e.VISION = env.SENSORS = True
 real_success = env.success

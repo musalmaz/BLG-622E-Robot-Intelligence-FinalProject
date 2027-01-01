@@ -34,6 +34,8 @@ Ortak kurallar:
 | Kameralı sistem, 6 SimReady tabağı (geliştirmede kullanılmadı) | 48/60: küçük tabaklar 30/30, 24–27 cm olanlar 18/30 | aynı |
 | FlatLab protokolü, kullanılmamış 15 büyük kumaş (75 bölüm) | kameralı ilk sonuç **6/75**; görme düzeltmesinden sonra aynı bölümler 67/75; simülatör maskesiyle 68/75 | `isaac_kamera_notlar.md` |
 | Nesneyi VLM ile bulma (`qwen3-vl:4b`, `--locate vlm`) | uzun atkı ve havlu, 35 yeni yerleşim: VLM 32, algılayıcı 28 (p = 0,29); eski sahneler 147 ve 148/154 | `isaac_kamera_notlar.md` |
+| Beceriyi VLM ile seçme (`qwen3-vl:4b`, `--select vlm`, varsayılan) | 268 test görüntüsü: VLM 257, kural 250; kumaşta 21/30 ile 26/30. Simülasyonda ölçülmedi | `isaac_kamera_notlar.md` |
+| Sahneyi VLM ile sayma (`--locate scene`, varsayılan; DINO yedek) | iki maske de doğru: 345/358, DINO 334/358; yeni büyük kumaş 30/30 ile 26/30. Uçtan uca test: `tools/run_vlm_system.sh` | `isaac_kamera_notlar.md` |
 
 Ana bulgular:
 - I5: C görülmemiş örnek ve sınıflarda da %90'ın üstünde. Kurtarma burada anlamlı kazanç veriyor (+4,9 puan), en çok görülmemiş sınıfta (+8,4).

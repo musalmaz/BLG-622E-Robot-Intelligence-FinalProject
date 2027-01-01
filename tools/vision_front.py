@@ -1,6 +1,7 @@
 """Real-camera front end: open-vocabulary detector (Grounding DINO tiny) + SAM 2.1 small, from rgb only. Replaces the simulator's object
 segmentation, fixture identity and deformable-body flag (isaac/e2e.py classify). Weights: ~/musa_work/vision_models (Apache-2.0)."""
 import os
+import re
 
 import cv2
 import numpy as np
@@ -17,6 +18,7 @@ OTHER = ("robot", "table")
 PRINTED = ("book", "magazine", "box", "board", "laptop", "picture frame", "keyboard")     # can carry a printed mug; not "small flat object": it also names the real mug
 WORDS = HOLDER + CLOTH + PEN + RIGID + OTHER
 MUG_MIN = 0.2
+HOLDERS = HOLDER + ("glass", "holder", "jar", "pot", "can", "container", "vase")      # VLM names of a thing another one can stand in
 PEN_IN_MIN = 0.2                    # smallest share of the pen inside the box of the mug (a line of the floor behind it: 0.12)
 PEN_BAR = 0.6                       # a pen's mask fills its rotated box at least so far (else it is bent: pen + line of the floor, pen + handle)
 ON_TABLE = 0.3                      # smallest share of a detection's box on the table top
@@ -80,15 +82,15 @@ class Front:
         self.v = Sam2VideoModel.from_pretrained(f"{ROOT}/sam2").to(device).eval()
 
     @torch.inference_mode()
-    def detect(self, rgb, thr=0.15, table=None):
+    def detect(self, rgb, thr=0.15, table=None, words=()):
         """-> [(score, word, box xyxy)] without robot / table, best first. Boxes over AMAX: only with the table top known, and if the mask in them
         lies on it and is not the table (before: none, so cloths over ~25 cm were never found, results/isaac/flatlab_bench)"""
         im = Image.fromarray(rgb)
-        x = self.gp(images=im, text=". ".join(WORDS) + ".", return_tensors="pt").to(self.d)
+        x = self.gp(images=im, text=". ".join(dict.fromkeys((*words, *WORDS))) + ".", return_tensors="pt").to(self.d)
         r = self.gp.post_process_grounded_object_detection(self.g(**x), x["input_ids"], threshold=thr, text_threshold=thr, target_sizes=[im.size[::-1]])[0]
         out = []
         for s, l, b in zip(r["scores"].tolist(), r.get("text_labels", r["labels"]), r["boxes"].tolist()):
-            w = next((w for w in WORDS if w in l), None)
+            w = next((w for w in (*WORDS, *words) if w in l), None)
             if w and w not in OTHER and ((b[2] - b[0]) * (b[3] - b[1]) < AMAX * rgb.shape[0] * rgb.shape[1] or self._large_ok(rgb, b, table)):
                 out.append((s, w, b))
         return sorted(out, key=lambda t: -t[0])
@@ -211,12 +213,54 @@ class Front:
         s = float(ses.output_dict_per_obj[0]["non_cond_frame_outputs"][o.frame_idx]["object_score_logits"])
         return (m if s > 0 else np.zeros_like(m)), s
 
-    def __call__(self, rgb, mode="", table=None, locate=None):
+    def from_scene(self, rgb, items, mode="", table=None, locate=None):
+        """Object (and holder) from a VLM's list [(name, box)] of what is on the table (vlm_locate.scene); None: no usable box, the detector looks.
+        locate: the question for the one object, asked when the list is not clear: it gave the legs of shorts as two cloths and called long scarves table"""
+        def on(m):
+            return m.sum() > 50 and (table is None or (m & table).sum() > ON_TABLE * m.sum() and _rim(m, table) < RIM_MAX)
+        items = [(w, b) for w, b in items if "robot" not in w and (table is None or table[int(b[1]):int(b[3]) + 1, int(b[0]):int(b[2]) + 1].mean() > ON_TABLE)]
+        mug = None if mode == "object" else next(((w, b) for w, b in items if any(h in w for h in HOLDERS) and _squarish(b)), None)
+        if mug:
+            x0, y0, x1, y1 = mug[1]
+            best = (0.0, None, None)
+            for w, b in items:
+                if b is mug[1] or min(b[2], x1) <= max(b[0], x0) or min(b[3], y1) <= max(b[1], y0):
+                    continue
+                m = self.best_mask(rgb, b, pen=True)
+                ys, xs = np.nonzero(m)
+                if len(ys) and np.mean((xs >= x0) & (xs <= x1) & (ys >= y0) & (ys <= y1)) >= PEN_IN_MIN and _bar(m) > best[0]:
+                    best = (_bar(m), m, w)
+            if best[0] >= PEN_BAR:
+                pen, w = self._to_tip(rgb, best[1], mug[1]), best[2]
+            else:                                        # no straight thing in it: the enlarged look of the detector
+                pen, w = self.pen_in(rgb, mug[1])[0], "pen"
+            if pen is not None:
+                return dict(cls="pen_holder", word="vlm: " + w, score=1.0, obj=pen, fix=self.best_mask(rgb, mug[1]) & ~pen)
+        if mode == "pen_holder":
+            return None
+        if locate and (len(items) != 1 or "table" in items[0][0]):
+            b, w = locate(rgb)[:2]
+            items = ([(w, b)] if b else []) + items
+        for w, b in items:
+            m = self.object_mask(rgb, b, table)
+            if on(m):
+                return dict(cls="object", word="vlm: " + w, score=1.0, obj=m, fix=None)
+        return None
+
+    def __call__(self, rgb, mode="", table=None, locate=None, scene=None):
         """-> dict(cls: pen_holder | object | none, word, score, obj, fix); plate / flat: rim height (e2e), cloth: Material.is_cloth.
         mode: class already known (first image of the episode), '' = decide. table: mask of the table top in the image, from the calibration:
         detections beside it are not the object (robot hand taken for a mug, its finger pad for a pen: white plate on a light table).
-        locate: rgb -> (box, name, ...) from a VLM (tools/vlm_locate.py) in place of the detector's best box; the mug and its pen stay with the detector"""
-        D = self.detect(rgb, table=table)
+        locate: rgb -> (box, name, ...) from a VLM (tools/vlm_locate.py) in place of the detector's best box; the mug and its pen stay with the detector.
+        scene: rgb -> [(name, box)] from a VLM: everything from its boxes, the detector (with its names too) only if they give nothing"""
+        words = ()
+        if scene:
+            items = scene(rgb)
+            o = self.from_scene(rgb, items, mode, table, locate)
+            if o:
+                return o
+            words = tuple(w for w in dict.fromkeys(w for w, _ in items) if w not in WORDS and re.fullmatch(r"[a-z][a-z -]{1,30}", w))
+        D = self.detect(rgb, table=table, words=words)
         if table is not None:
             D = [d for d in D if table[max(int(d[2][1]), 0):int(d[2][3]) + 1, max(int(d[2][0]), 0):int(d[2][2]) + 1].mean() > ON_TABLE] or self.second_look(rgb, table)
         none = np.zeros(rgb.shape[:2], bool)
@@ -233,7 +277,7 @@ class Front:
         # pens stand in a mug in these scenes; "pen" alone was a board's handle. A "mug" with nothing in it is another object (hub of a CD,
         # white plate): used only if nothing else is found
         D = [d for d in D if d[1] not in PEN + HOLDER] or ([mug] if mug else [])
-        if locate:
+        if locate and not scene:
             b, w = locate(rgb)[:2]
             m = self.object_mask(rgb, b, table) if b else none
             if m.sum() > 50 and (table is None or (m & table).sum() > 0.5 * m.sum() and _rim(m, table) < RIM_MAX):

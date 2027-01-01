@@ -8,7 +8,8 @@ import uuid
 import numpy as np
 
 URL = "http://127.0.0.1:18765"
-LOCATE = ""                                                     # "vlm": the VLM finds the object, not the detector (isaac/run_e2e.py --locate)
+LOCATE = "scene"                                                # who finds the object (isaac/run_e2e.py --locate): "scene", "vlm" or "" (the detector)
+SELECT = "vlm"                                                  # who chooses the skill: "vlm" (tools/vlm_select.py) or "rule" (isaac/run_e2e.py --select)
 LABELS = {"0": "BACKGROUND", "1": "/World/Thin", "2": "/World/Holder"}
 
 
@@ -74,8 +75,17 @@ def attach(rig):
     rig.ann["right_seg"] = RgbSeg(rig, "right", rig.ann["instance_id_segmentation"])
 
 
+def select_skill(rig, mask):
+    """The VLM's log probability of the skills L (over the table edge), B (out of the holder), G (cloth)"""
+    return _ask(rig, mask, "/select")["p"]
+
+
 def is_cloth(rig, mask):
+    return _ask(rig, mask, "/cloth")["margin"]
+
+
+def _ask(rig, mask, path):
     im = np.asarray(rig.ann["left_rgb"].get_data())[..., :3]
     b = io.BytesIO()
     np.savez_compressed(b, rgb=im, mask=mask)
-    return json.loads(_post("/cloth", b.getvalue()))["margin"]
+    return json.loads(_post(path, b.getvalue()))
