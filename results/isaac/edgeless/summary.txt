@@ -1,33 +1,37 @@
 wall    ours   picked up 0/5, held 2 s 0, force over 120 N 2
 wall    pinch  picked up 1/5, held 2 s 1, force over 120 N 0
+wall    edges  picked up 4/5, held 2 s 4, force over 120 N 0
 wall    pi05   picked up 1/5, held 2 s 0
-    Book/Book1                       | ours: -      0.000 fail:miss | pinch: -      -1.000 fail:infeasible:width | pi05: -      -0.000 
-    Box/Box1                         | ours: -      0.000 safety:total_force | pinch: -      -0.000 fail:miss | pi05: -      0.002 
-    Disk/Disk4                       | ours: -      0.000 fail:push_short | pinch: PICKED 0.090 success | pi05: PICKED 0.056 
-    Magazine/Magazine2               | ours: -      -0.000 safety:total_force | pinch: -      -0.000 fail:miss | pi05: -      -0.000 
-    Mouse_Pad/Mouse_Pad1             | ours: -      0.000 fail:grasp_lost | pinch: -      -0.000 fail:miss | pi05: -      0.003 
+    Book/Book1                       | ours: -      0.000 fail:miss | pinch: -      -1.000 fail:infeasible:width | edges: -      -1.000 fail:infeasible:width | pi05: -      -0.000 
+    Box/Box1                         | ours: -      0.000 safety:total_force | pinch: -      -0.000 fail:miss | edges: PICKED 0.089 success | pi05: -      0.002 
+    Disk/Disk4                       | ours: -      0.000 fail:push_short | pinch: PICKED 0.090 success | edges: PICKED 0.090 success | pi05: PICKED 0.056 
+    Magazine/Magazine2               | ours: -      -0.000 safety:total_force | pinch: -      -0.000 fail:miss | edges: PICKED 0.086 success | pi05: -      -0.000 
+    Mouse_Pad/Mouse_Pad1             | ours: -      0.000 fail:grasp_lost | pinch: -      -0.000 fail:miss | edges: PICKED 0.089 success | pi05: -      0.003 
 closed  ours   picked up 0/5, held 2 s 0, force over 120 N 3
 closed  pinch  picked up 1/5, held 2 s 1, force over 120 N 0
+closed  edges  picked up 4/5, held 2 s 4, force over 120 N 0
 closed  pi05   picked up 1/5, held 2 s 0
-    Book/Book1                       | ours: -      -0.000 fail:miss | pinch: -      -1.000 fail:infeasible:width | pi05: -      -0.000 
-    Box/Box1                         | ours: -      0.000 safety:total_force | pinch: -      -0.000 fail:miss | pi05: -      0.000 
-    Disk/Disk4                       | ours: -      0.000 fail:push_short | pinch: PICKED 0.091 success | pi05: PICKED 0.012 
-    Magazine/Magazine2               | ours: -      -0.000 safety:total_force | pinch: -      -0.000 fail:miss | pi05: -      -0.000 
-    Mouse_Pad/Mouse_Pad1             | ours: -      0.000 safety:total_force | pinch: -      -0.000 fail:miss | pi05: -      -0.000 
+    Book/Book1                       | ours: -      -0.000 fail:miss | pinch: -      -1.000 fail:infeasible:width | edges: -      -1.000 fail:infeasible:width | pi05: -      -0.000 
+    Box/Box1                         | ours: -      0.000 safety:total_force | pinch: -      -0.000 fail:miss | edges: PICKED 0.088 success | pi05: -      0.000 
+    Disk/Disk4                       | ours: -      0.000 fail:push_short | pinch: PICKED 0.091 success | edges: PICKED 0.091 success | pi05: PICKED 0.012 
+    Magazine/Magazine2               | ours: -      -0.000 safety:total_force | pinch: -      -0.000 fail:miss | edges: PICKED 0.090 success | pi05: -      -0.000 
+    Mouse_Pad/Mouse_Pad1             | ours: -      0.000 safety:total_force | pinch: -      -0.000 fail:miss | edges: PICKED 0.089 success | pi05: -      -0.000 
 far     ours   picked up 3/5, held 2 s 3, force over 120 N 0
 far     pinch  picked up 0/5, held 2 s 0, force over 120 N 0
+far     edges  picked up 3/5, held 2 s 3, force over 120 N 0
 far     pi05   picked up 2/5, held 2 s 1
-    Book/Book1                       | ours: -      -0.000 fail:approach_unreachable | pinch: -      -1.000 fail:infeasible:width | pi05: -      -0.000 
-    Box/Box1                         | ours: -      0.000 fail:approach_unreachable | pinch: -      -0.000 fail:approach_unreachable | pi05: PICKED 0.134 
-    Disk/Disk4                       | ours: PICKED 0.148 success | pinch: -      -0.000 fail:approach_unreachable | pi05: PICKED 0.196 
-    Magazine/Magazine2               | ours: PICKED 0.135 success | pinch: -      -0.000 fail:approach_unreachable | pi05: -      -0.000 
-    Mouse_Pad/Mouse_Pad1             | ours: PICKED 0.120 success | pinch: -      -0.000 fail:approach_unreachable | pi05: -      0.000 
+    Book/Book1                       | ours: -      -0.000 fail:approach_unreachable | pinch: -      -1.000 fail:infeasible:width | edges: -      -0.000 fail:approach_unreachable | pi05: -      -0.000 
+    Box/Box1                         | ours: -      0.000 fail:approach_unreachable | pinch: -      -0.000 fail:approach_unreachable | edges: -      0.000 fail:approach_unreachable | pi05: PICKED 0.134 
+    Disk/Disk4                       | ours: PICKED 0.148 success | pinch: -      -0.000 fail:approach_unreachable | edges: PICKED 0.146 success | pi05: PICKED 0.196 
+    Magazine/Magazine2               | ours: PICKED 0.135 success | pinch: -      -0.000 fail:approach_unreachable | edges: PICKED 0.135 success | pi05: -      -0.000 
+    Mouse_Pad/Mouse_Pad1             | ours: PICKED 0.120 success | pinch: -      -0.000 fail:approach_unreachable | edges: PICKED 0.120 success | pi05: -      0.000 
 tray    ours   picked up 1/4, held 2 s 1, force over 120 N 0
 tray    pinch  picked up 2/4, held 2 s 2, force over 120 N 0
+tray    edges  picked up 2/4, held 2 s 2, force over 120 N 0
 tray    pi05   picked up 0/4, held 2 s 0
-    Book/Book1                       | ours: -      0.002 fail:push_short | pinch: -      0.002 fail:grasp_lost | pi05: -      0.002 
-    Box/Box1                         | ours: PICKED 0.093 success | pinch: PICKED 0.059 success | pi05: -      0.002 
-    Disk/Disk4                       | ours: -      0.002 fail:push_unreachable | pinch: -      -1.000 fail:infeasible:width | pi05: -      0.016 
-    Magazine/Magazine2               | ours: -      0.002 fail:push_short | pinch: PICKED 0.055 success | pi05: -      0.001 
-    Mouse_Pad/Mouse_Pad1     INVALID | ours: -      0.002 fail:push_short | pinch: PICKED 0.057 success | pi05: PICKED 15.177 
-all scenes: ours 4/19 (held 4), pinch 4/19 (held 4), pi05 4/19 (held 1)
+    Book/Book1                       | ours: -      0.002 fail:push_short | pinch: -      0.002 fail:grasp_lost | edges: -      0.002 fail:grasp_lost | pi05: -      0.002 
+    Box/Box1                         | ours: PICKED 0.093 success | pinch: PICKED 0.059 success | edges: PICKED 0.059 success | pi05: -      0.002 
+    Disk/Disk4                       | ours: -      0.002 fail:push_unreachable | pinch: -      -1.000 fail:infeasible:width | edges: -      -1.000 fail:infeasible:width | pi05: -      0.016 
+    Magazine/Magazine2               | ours: -      0.002 fail:push_short | pinch: PICKED 0.055 success | edges: PICKED 0.055 success | pi05: -      0.001 
+    Mouse_Pad/Mouse_Pad1     INVALID | ours: -      0.002 fail:push_short | pinch: PICKED 0.057 success | edges: PICKED 0.057 success | pi05: PICKED 15.177 
+all scenes: ours 4/19 (held 4), pinch 4/19 (held 4), edges 13/19 (held 13), pi05 4/19 (held 1)

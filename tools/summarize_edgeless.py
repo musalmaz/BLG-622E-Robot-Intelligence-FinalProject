@@ -9,7 +9,7 @@ import sys
 arg = [x for x in sys.argv[1:] if x != "--clips"]
 root = arg[0] if arg else "results/isaac/edgeless"
 INVALID = {("tray", "Mouse_Pad/Mouse_Pad1")}           # pi0.5: the simulator threw the object 15 m up; left out for all
-WHO = ("ours", "pinch", "pi05")
+WHO = ("ours", "pinch", "edges", "pi05")              # push only | skill A forced | with the check of the near edge (isaac/edges.py)
 tot = {w: [0, 0, 0] for w in WHO}
 for sc in ("wall", "closed", "far", "tray"):
     R = {w: {r["asset"]: r for r in map(json.loads, open(f"{root}/{w}_{sc}.jsonl"))} if os.path.exists(f"{root}/{w}_{sc}.jsonl") else {} for w in WHO}

@@ -41,6 +41,7 @@ p.add_argument("--press-max", type=float, default=40.0, help="L: force limit (N)
 p.add_argument("--objects", nargs="*", default=None, help="these objects instead of the family's (plate: e.g. SR/dishware_plate_a02)")
 p.add_argument("--command", default="", help="--vision: what the user says, e.g. 'pick up the {name}' (name: the object's class); given to the VLM with its questions")
 p.add_argument("--only", nargs="*", default=None, help="run only these objects; the seeds stay those of the whole pool")
+p.add_argument("--wall-h", type=float, default=None, help="cm: height of the walls of --scene wall/closed (6)")
 p.add_argument("--pinch-h-min", type=float, default=None, help="mm: skill A also on objects this thin (its rule: 7 mm, short ones less)")
 p.add_argument("--scene", default="", choices=["", "wall", "closed", "far", "tray"], help="flat: surroundings without a usable near edge (isaac/edgeless.py)")
 p.add_argument("--out", required=True)
@@ -65,6 +66,8 @@ if a.family == "flat":
     Env = S.SkillEnv
     if a.scene:
         import edgeless
+        if a.wall_h is not None:
+            edgeless.WALL_H = a.wall_h / 100
         Env = edgeless.make(Env, a.scene)
     env = Env(cfg, "flat")
     thick = a.thickness

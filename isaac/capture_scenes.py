@@ -15,6 +15,8 @@ p.add_argument("--seed0", type=int, default=970000)
 p.add_argument("--spread", action="store_true", help="another seed for every object, as in isaac/run_e2e.py")
 p.add_argument("--thickness", type=float, default=0, help="flat: mm; 0 = drawn from 2, 5, 10")
 p.add_argument("--noise", default="", help="kinds of isaac/real_noise.py, comma separated")
+p.add_argument("--scene", default="", choices=["", "wall", "closed", "far", "tray"], help="flat: isaac/edgeless.py")
+p.add_argument("--wall-h", type=float, default=6, help="cm")
 p.add_argument("--out", required=True)
 a = p.parse_args()
 os.environ.setdefault("OMNI_KIT_ACCEPT_EULA", "YES")
@@ -32,7 +34,12 @@ from vision_client import table_mask  # noqa: E402
 cam = {}
 if a.family == "flat":
     objects = list(POOLS[a.pool])
-    env = S.SkillEnv(Cfg(object_pool=tuple(objects)), "flat")
+    Env = S.SkillEnv
+    if a.scene:
+        import edgeless
+        edgeless.WALL_H = a.wall_h / 100
+        Env = edgeless.make(Env, a.scene)
+    env = Env(Cfg(object_pool=tuple(objects)), "flat")
 elif a.family == "plate":
     S.PUSH_EDGE_GAP = (0.003, 0.050)
     objects = list(S.PLATE_OBJECTS)
@@ -80,7 +87,7 @@ with open(os.path.join(a.out, "rows.jsonl"), "w") as f:
                 X = np.asarray(env._pen_world()[0])
                 truth = dict(pen=X[:: max(len(X) // 4000, 1)], rim=env.holder["height"], center=np.asarray(env.holder["center"]))
             np.savez_compressed(os.path.join(a.out, f"{i}.npz"), left=L, right=R, obj_l=m, obj_r=np.asarray(obj_r, bool), fix_l=fix, table=table_mask(rig, "left"), table_r=table_mask(rig, "right"), **truth)
-            f.write(json.dumps(dict(i=i, family=a.family, asset=obj, seed=seed, thickness_mm=env.cfg.thickness_mm if a.family == "flat" else 0, noise=drawn)) + "\n")
+            f.write(json.dumps(dict(i=i, family=a.family, asset=obj, seed=seed, scene=a.scene, wall_h=a.wall_h if a.scene in ("wall", "closed") else 0, thickness_mm=env.cfg.thickness_mm if a.family == "flat" else 0, noise=drawn)) + "\n")
             f.flush()
             i += 1
 print("[cap] done", i, flush=True)

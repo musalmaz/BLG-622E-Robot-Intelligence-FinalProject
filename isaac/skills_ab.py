@@ -744,6 +744,12 @@ def backoff(ctx):
         yield
 
 
+def _seen(ctx):
+    """For the log: where the hand met something (mm of the finger tips over the table) and how far the fingers closed"""
+    i = ctx.info
+    return {k: round(1000 * (i[n] - d), 1) for k, n, d in (("touch_mm", "touch_z", TIP_BELOW_TCP), ("grip_mm", "grip_width", 0.0)) if n in i}
+
+
 def run_skill_episode(env, rig, skill, seed, asset, perception="sgbm", recovery=True, monitor=True, offset_mm=0.0, max_retries=2,
                       max_steps=2400, on_step=None, reset=True):
     """One episode of `skill` on `asset`. offset_mm > 0: the first attempt's grasp point is moved that far in a random horizontal
@@ -814,11 +820,11 @@ def run_skill_episode(env, rig, skill, seed, asset, perception="sgbm", recovery=
             result = f"safety:{env.safety_reason}"
             break
         if reason == "max_steps" or not recovery or attempt >= max_retries:
-            log.append(dict(step=env.steps, attempt=attempt + 1, source=source, reason=reason, action="stop"))
+            log.append(dict(step=env.steps, attempt=attempt + 1, source=source, reason=reason, action="stop", **_seen(ctx)))
             result = f"fail:{reason}"
             break
         attempt += 1
-        log.append(dict(step=env.steps, attempt=attempt, source=source, reason=reason, action="reopen_backoff_remeasure"))
+        log.append(dict(step=env.steps, attempt=attempt, source=source, reason=reason, action="reopen_backoff_remeasure", **_seen(ctx)))
         ctx.offset = np.zeros(3)
         for _ in backoff(ctx):
             if on_step:

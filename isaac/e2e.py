@@ -116,6 +116,7 @@ def _deformable(env):
 
 
 REGISTER = True                 # camera-only: the camera pose is corrected from the table at the start of every episode (isaac/camera_reg.py)
+EDGE_CHECK = True               # camera-only: is the near edge closed (isaac/edges.py)? Then no push over it
 VISION = False                  # True: masks, fixture and material from the cameras (isaac/vision_client.py) instead of the simulator
 
 
@@ -326,13 +327,22 @@ def run_e2e_episode(env, rig, seed, asset, cl_cond="rule", on_step=None, force=N
     except PerceptionError as e:
         row.update(applicable={}, reasons={"perception": str(e)})
         sk = "edge_learned" if not force and cls in LEARNED_CLASSES.get(order, ()) else force
+    bar = (0.0, 0.0)
+    if VISION and EDGE_CHECK and not force and sk == "edge_learned":            # the push needs a free way over the near edge
+        import edges
+        bar = edges.barrier(rig, _seg_masks(rig)[0])
+        row["barrier_mm"] = round(1000 * bar[0], 1)
+        if bar[0] > edges.CLOSED_H:
+            sk = "pinch_closed"
     row["selected"] = sk
     if sk is None:
         ok = bool(env.success())
         row.update(success=ok, result="infeasible" if cls != "none" else "fail:perception", steps=env.steps)
         return {**env.obj_info, **row}
     try:
-        if VISION and sk in ("edge_learned", "cloth_pinch") and cls in ("flat", "cloth"):
+        if sk == "pinch_closed":
+            r = edges.pinch_closed(env, rig, seed, asset, *bar, on_step=on_step)
+        elif VISION and sk in ("edge_learned", "cloth_pinch") and cls in ("flat", "cloth"):
             r = run_material(env, rig, seed, asset, cinfo, sk, on_step=on_step)
         elif sk == "edge_learned":
             r = run_learned(env, rig, seed, on_step=on_step)
@@ -351,7 +361,7 @@ def run_e2e_episode(env, rig, seed, asset, cl_cond="rule", on_step=None, force=N
         traceback.print_exc()
         r = dict(success=bool(env.success()), result=f"fail:error:{type(e).__name__}", steps=env.steps)
     row["f_ext_peak"] = env.f_ext_peak
-    keep = ("success", "believed", "result", "steps", "retries", "log", "n_corrections", "f_table_peak", "f_other_peak")
+    keep = ("success", "believed", "result", "steps", "retries", "log", "n_corrections", "f_table_peak", "f_other_peak", "feat_err", "touch_z", "grip_width", "drag_mm")
     row.update({k: r[k] for k in keep if k in r})
     if sk == "edge_slide" and "log" in row:
         row["log"] = [dict(source=l.get("source"), reason=l.get("reason"), action=l.get("action")) for l in row["log"]]
