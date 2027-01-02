@@ -412,11 +412,12 @@ def pinch_descend(ctx):
     env = ctx.env
     tz = env.cfg.table_z
     z = env.tcp()[0][2]
+    env.tare()
     for _ in range(200):
-        ft, fo = env.contact_forces()[0], env.object_force()
-        if ft > TOUCH_N or fo > TOUCH_N:
+        ft, fo = (0.0, 0.0) if env.SENSORS else (env.contact_forces()[0], env.object_force())
+        if env.touching(TOUCH_N) if env.SENSORS else ft > TOUCH_N or fo > TOUCH_N:       # sensors: the force does not tell on what
             ctx.info["touch_z"] = float(env.tcp()[0][2] - tz)
-            ctx.info["touch_on"] = "table" if ft > TOUCH_N else "object"
+            ctx.info["touch_on"] = "?" if env.SENSORS else "table" if ft > TOUCH_N else "object"
             yield from C.move(ctx, np.array([*ctx.grasp_xy, env.tcp()[0][2] + BACKOFF]), ctx.R_grasp, -1.0, speed=0.3, tol=0.002,
                               max_steps=30)
             return True

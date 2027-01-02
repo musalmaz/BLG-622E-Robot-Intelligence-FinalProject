@@ -41,6 +41,8 @@ p.add_argument("--press-max", type=float, default=40.0, help="L: force limit (N)
 p.add_argument("--objects", nargs="*", default=None, help="these objects instead of the family's (plate: e.g. SR/dishware_plate_a02)")
 p.add_argument("--command", default="", help="--vision: what the user says, e.g. 'pick up the {name}' (name: the object's class); given to the VLM with its questions")
 p.add_argument("--only", nargs="*", default=None, help="run only these objects; the seeds stay those of the whole pool")
+p.add_argument("--pinch-h-min", type=float, default=None, help="mm: skill A also on objects this thin (its rule: 7 mm, short ones less)")
+p.add_argument("--scene", default="", choices=["", "wall", "closed", "far", "tray"], help="flat: surroundings without a usable near edge (isaac/edgeless.py)")
 p.add_argument("--out", required=True)
 p.add_argument("--video", default="", help="mp4 path, {obj} {t} {seed} replaced")
 p.add_argument("--max-videos", type=int, default=2)
@@ -60,7 +62,11 @@ phys = {k: v for k, v in (('obj_pos_iters', a.pos_iters), ('physics_hz', a.physi
 if a.family == "flat":
     objects = list(POOLS[a.pool]) if a.pool else list(POOLS["seen_flat"] + POOLS["disk_flat"])
     cfg = Cfg(object_pool=tuple(objects), **phys)
-    env = S.SkillEnv(cfg, "flat")
+    Env = S.SkillEnv
+    if a.scene:
+        import edgeless
+        Env = edgeless.make(Env, a.scene)
+    env = Env(cfg, "flat")
     thick = a.thickness
 elif a.family == "plate":
     S.PUSH_EDGE_GAP = (0.003, 0.050)
@@ -91,6 +97,8 @@ if a.f_table_max:
 import e2e  # noqa: E402
 import skill_learn  # noqa: E402
 skill_learn.PRESS_MAX_N = a.press_max
+if a.pinch_h_min is not None:
+    S.H_MIN_SHORT, S.H_MIN_FLAT = (), a.pinch_h_min / 1000
 if a.policy:
     e2e.L_POLICY = a.policy
 if a.round_q is not None:
@@ -207,6 +215,8 @@ for t in thick:
             if a.blind:
                 r["success"] = bool(real_success())
                 r["result"] = "success" if r["success"] else "fail:hold" if r["result"] == "success" else r["result"]
+            if a.scene:
+                r.update(scene=a.scene, max_height=env.max_height, lift_line=env.lift_line(), picked=env.max_height > env.lift_line())
             r.update(command=said, family=a.family, true_class=TRUE_CLASS, thickness_mm=t, force=a.force, wall_s=time.time() - w0)
             with open(path, "a") as f:
                 f.write(json.dumps(r, default=float) + "\n")

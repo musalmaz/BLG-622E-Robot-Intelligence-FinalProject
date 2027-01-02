@@ -1,0 +1,6 @@
+[vla] finger tips in the gripper frame [0.1494 0.     0.    ]
+[vla] Book/Book1 seed 1004305 'pick up the book': FAIL max height -0.000 closed 0 steps 675 83s
+[vla] Box/Box1 seed 1004312 'pick up the box': FAIL max height 0.002 closed 54 steps 675 64s
+[vla] Disk/Disk4 seed 1004329 'pick up the disc': FAIL max height 0.056 closed 20 steps 675 72s
+[vla] Magazine/Magazine2 seed 1004339 'pick up the magazine': FAIL max height -0.000 closed 0 steps 675 54s
+[vla] Mouse_Pad/Mouse_Pad1 seed 1004343 'pick up the mouse pad': FAIL max height 0.003 closed 53 steps 675 61s

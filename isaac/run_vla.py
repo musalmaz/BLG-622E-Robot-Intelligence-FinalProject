@@ -19,6 +19,7 @@ p.add_argument("--pool", default="rigid_all", help="flat: pool that fixes the se
 p.add_argument("--objects", nargs="*", default=None, help="only these; the seeds stay those of the whole pool")
 p.add_argument("--seconds", type=float, default=45)
 p.add_argument("--prompt", default=None, help="this command instead of the family's own")
+p.add_argument("--scene", default="", choices=["", "wall", "closed", "far", "tray"], help="flat: isaac/edgeless.py")
 p.add_argument("--hold", action="store_true", help="no policy: save the first camera images")
 p.add_argument("--out", required=True)
 a = p.parse_args()
@@ -31,6 +32,7 @@ import omni.usd  # noqa: E402
 from isaacsim.core.experimental.prims import RigidPrim  # noqa: E402
 from pxr import Usd, UsdGeom, UsdLux  # noqa: E402
 
+import edgeless  # noqa: E402
 import flatlab_bench  # noqa: E402
 import skill_c as C  # noqa: E402
 import skill_cloth  # noqa: E402
@@ -95,7 +97,7 @@ class DroidMixin:
 kind = {"flat": S.SkillEnv, "plate": S.SkillEnv, "pen": skill_pen.PenEnv, "cloth": skill_cloth.ClothEnv, "flatlab": flatlab_bench.BenchEnv}[a.family]
 pool = {"flat": POOLS.get(a.pool), "plate": S.PLATE_OBJECTS, "pen": skill_pen.PEN_OBJECTS, "cloth": skill_cloth.CLOTH_OBJECTS, "flatlab": flatlab_bench.BENCH_OBJECTS}[a.family]
 cfg = C.Cfg(object_pool=tuple(pool), control_hz=POLICY_HZ, safety=False, finger_friction=0.0, robot_base=BASE, thickness_mm=a.thickness)
-Env = type("DroidEnv", (DroidMixin, kind), {})
+Env = edgeless.make(kind, a.scene, DroidMixin) if a.scene else type("DroidEnv", (DroidMixin, kind), {})
 S.PUSH_EDGE_GAP = (0.003, 0.050)                  # as run_e2e.py
 env = Env(cfg, {"flat": "flat", "plate": "plate_push"}[a.family]) if kind is S.SkillEnv else Env(cfg)
 if a.family == "flatlab":
@@ -160,6 +162,8 @@ for i in range(a.n):
         vid.stdin.close()
         r = dict(env.obj_info, seed=seed, family=a.family, prompt=say, success=bool(env.success()), max_height=top, closed_steps=int(closed), steps=k + 1,
                  wall_s=time.time() - t0)
+        if a.scene:
+            r.update(scene=a.scene, lift_line=env.lift_line(), picked=top > env.lift_line())
         with open(path, "a") as f:
             f.write(json.dumps(r, default=float) + "\n")
         print(f"[vla] {obj} seed {seed} '{say}': {'OK' if r['success'] else 'FAIL'} max height {top:.3f} closed {closed} steps {k + 1} {r['wall_s']:.0f}s", flush=True)

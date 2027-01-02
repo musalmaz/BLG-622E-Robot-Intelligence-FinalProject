@@ -19,7 +19,7 @@ Kullanıcı kararı (2026-12-20):
 | tabak / çanak | Plate1–6, Disk3, Clock2/3, Pad2/6, Magazine1 | üst yüzey medyanı H'nin %19–100'ü kadar aşağıda (Pad2: ince levha) |
 | kubbe / kavisli kabuk | Disk2, Magazine3–6, Keyboard1–3, Disk_Case1 | alt yüzey de masadan kalkık (Disk2'de H'nin %64'ü) |
 | çerçeve, açık kutu | Painting1–4, Board4/6, Box2/5/6/7, Disk_Case2 | yüzeyin %18–64'ü kaplı |
-| tepsi | Box3/8 | yükseklik kısa kenarın 0,44'ü |
+| kapalı kutu (önceden "tepsi" yazılmıştı) | Box3/8 | yükseklik kısa kenarın 0,44'ü |
 
 - **Ölçüt:** üst yüzey medyanı H'nin en az %15'i kadar aşağıda, ya da alt yüzey medyanı H'nin en az %10'u kadar yukarıda, ya da dolu kesit < 0,7, ya da kaplama < 0,9. Bu ölçütle oluşturulan havuz: `nonflat`, `isaac/run_pools.py`.
 - **Asset birimleri tutarsız** (kimi mm, kimi m). Bu yüzden ölçüler oransal.
