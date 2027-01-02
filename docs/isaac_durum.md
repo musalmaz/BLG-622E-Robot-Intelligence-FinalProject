@@ -37,7 +37,7 @@ Ortak kurallar:
 | Beceriyi VLM ile seçme (`qwen3-vl:4b`, `--select vlm`, varsayılan) | 268 test görüntüsü: VLM 257, kural 250; kumaşta 21/30 ile 26/30 | `isaac_kamera_notlar.md` |
 | Sahneyi VLM ile sayma (`--locate scene`, varsayılan; DINO yedek) | iki maske de doğru: 345/358, DINO 334/358; yeni büyük kumaş 30/30 ile 26/30 | `isaac_kamera_notlar.md` |
 | Uçtan uca VLM sistemi ve eski sistem (`tools/run_vlm_system.sh`) | 164 yeni yerleşim: VLM 155, eski 151 (p = 0,39); küçük kumaş 15 ve 12/15, büyük kumaş 28 ve 26/30 | `isaac_kamera_notlar.md` |
-| π0.5-DROID ile karşılaştırma (aynı 20 yerleşim ve dil komutu; `tools/summarize_vla.py`) | geçerli 19 bölümde π0.5 4, bizim sistem 18 (p = 0,0005); küçük deneme, robot eli farklı | `isaac_vla_notlar.md` |
+| π0.5-DROID ile karşılaştırma (aynı 20 yerleşim ve dil komutu; `tools/summarize_vla.py`) | geçerli 19 bölümde nesneyi kaldırma: π0.5 9, bizim sistem 18 (p = 0,012); 2 s tutma şartıyla 4 ve 18; küçük deneme, robot eli farklı | `isaac_vla_notlar.md` |
 
 Ana bulgular:
 - I5: C görülmemiş örnek ve sınıflarda da %90'ın üstünde. Kurtarma burada anlamlı kazanç veriyor (+4,9 puan), en çok görülmemiş sınıfta (+8,4).

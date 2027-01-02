@@ -449,19 +449,20 @@ Grounding DINO sabit bir kelime listesi, kural ise elle ayarlanmış eşikler is
 
 ### 10.10 Genel bir robot modeliyle karşılaştırma: π0.5-DROID
 
-Açık ağırlıklı π0.5-DROID, uçtan uca testin 20 yerleşiminde, kendi robot düzeniyle (Robotiq tutucu, yan ve bilek kamerası) denendi. İki sistem de aynı dil komutunu aldı; bizim sistemde komut yalnızca VLM'in sorularına giriyor. Başarı, nesnenin 2 s havada kalmasıdır.
+Açık ağırlıklı π0.5-DROID, uçtan uca testin 20 yerleşiminde, kendi robot düzeniyle (Robotiq tutucu, yan ve bilek kamerası) denendi. İki sistem de aynı dil komutunu aldı; bizim sistemde komut yalnızca VLM'in sorularına giriyor. Başarı, nesnenin herhangi bir anda kaldırılmasıdır (kalemde en alt nokta kupanın ağzının üstünde); komut "tut" demediği için süre şartı yok.
 
 | | π0.5-DROID | bizim sistem |
 |---|---|---|
-| düz nesne, 5 mm | 0/5 | 5/5 |
+| düz nesne, 5 mm | 1/5 | 5/5 |
 | tabak | 1/5 | 5/5 |
-| kupadaki kalem | 1/4 | 3/4 |
-| küçük kumaş | 2/5 | 5/5 |
-| toplam | 4/19 | 18/19 |
+| kupadaki kalem | 4/4 | 3/4 |
+| küçük kumaş | 3/5 | 5/5 |
+| toplam | 9/19 | 18/19 |
 
-- Eşli fark 15'e 1 (p = 0,0005). Simülatörün kolu savurduğu bir kalem bölümü iki sistemden de çıkarıldı.
+- Eşli fark 10'a 1 (p = 0,012). Kalemde model önde; bizim kazancımız düz nesne ve tabaktan geliyor.
+- Ölçüt sonuçlar görüldükten sonra değişti: önceki 2 s havada tutma şartıyla 4/19'a 18/19 (p = 0,0005). Simülatörün kolu savurduğu bir kalem bölümü iki sistemden de çıkarıldı.
 - Kurulum, modelin hazır sahnelerinde doğrulandı: 15 bölümde 13 başarı.
-- Model geçerli dört kalemin hepsini kaldırdı, yalnızca birini tuttu. İlk sonuçlardan sonra eklenen "kaldır ve havada tut" komutuyla 2/5, bizim sistem 5/5.
+- İlk sonuçlardan sonra eklenen "kaldır ve havada tut" kalem komutuyla model 3/5, bizim sistem 5/5.
 - **Sınırlar:** küçük bir deneme. Bizim beceriler bu nesne türleri için geliştirildi, model bu nesnelere uyarlanmadı. Nesneler serbest kenara yakın duruyor, tutucular ve kameralar farklı. Sonuç, genel modelin başka işlerde kötü olduğunu göstermez.
 
 ### 10.11 Gösterilen ve gösterilmeyen

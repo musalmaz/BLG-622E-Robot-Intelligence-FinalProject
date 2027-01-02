@@ -558,19 +558,20 @@ Grounding DINO needs a fixed word list, and the rule needs hand-set thresholds. 
 
 ### 4.10 Comparison with a general robot model: pi0.5-DROID
 
-The open-weight pi0.5-DROID was run on 20 placements of the end-to-end test with its own robot setup (Robotiq gripper, side and wrist camera). Both systems got the same language command; in our system it only enters the VLM's questions. Success: the object stays in the air for 2 s.
+The open-weight pi0.5-DROID was run on 20 placements of the end-to-end test with its own robot setup (Robotiq gripper, side and wrist camera). Both systems got the same language command; in our system it only enters the VLM's questions. Success: the object is picked up at any moment (for the pen, its lowest point is above the mug's rim); there is no holding time, as the command does not ask for one.
 
 | | pi0.5-DROID | our system |
 |---|---|---|
-| flat object, 5 mm | 0/5 | 5/5 |
+| flat object, 5 mm | 1/5 | 5/5 |
 | plate | 1/5 | 5/5 |
-| pen in a mug | 1/4 | 3/4 |
-| small cloth | 2/5 | 5/5 |
-| total | 4/19 | 18/19 |
+| pen in a mug | 4/4 | 3/4 |
+| small cloth | 3/5 | 5/5 |
+| total | 9/19 | 18/19 |
 
-- Paired difference 15 to 1 (p = 0.0005). One pen episode in which the simulator threw the arm away is left out for both systems.
+- Paired difference 10 to 1 (p = 0.012). The model is ahead on pens; our gain comes from flat objects and plates.
+- The criterion was changed after seeing the results: with the earlier one, 2 s in the air, the totals are 4/19 and 18/19 (p = 0.0005). One pen episode in which the simulator threw the arm away is left out for both systems.
 - The setup was checked on the model's ready-made scenes: 13 of 15 episodes succeeded.
-- The model lifted all four valid pens but held only one. With the command "pick up the pen and hold it in the air", added after the first results, it reached 2/5 and our system 5/5.
+- With the pen command "pick up the pen and hold it in the air", added after the first results, the model reached 3/5 and our system 5/5.
 - **Limits:** this is a small trial. Our skills were developed for these kinds of objects, while the model was not adapted to them. The objects lie near a free table edge, and the grippers and cameras differ. The result does not show that the general model is poor at other tasks.
 
 ### 4.11 What is shown and what is not

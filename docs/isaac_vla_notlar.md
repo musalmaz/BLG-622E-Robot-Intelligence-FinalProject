@@ -1,6 +1,6 @@
 # π0.5-DROID ile karşılaştırma (2027-01-02)
 
-Hazır, genel bir robot modeli (π0.5-DROID, açık ağırlık, eklem konumu çıktısı) bizim nesnelerde ne yapıyor? Aynı nesneler, aynı yerleşimler, aynı başarı ölçütü (nesne 2 s havada).
+Hazır, genel bir robot modeli (π0.5-DROID, açık ağırlık, eklem konumu çıktısı) bizim nesnelerde ne yapıyor? Aynı nesneler, aynı yerleşimler, aynı başarı ölçütü.
 
 ## Kurulum
 - `~/musa_work/vla/`: `checkpoints/pi05_droid_jointpos` (12,4 GB), `openpi` (215abfb, kendi Python ortamı), `sim-evals` (3a6b0e8, sahneler ve Robotiq'li Franka), `client_pkgs` (msgpack).
@@ -17,19 +17,25 @@ Hazır, genel bir robot modeli (π0.5-DROID, açık ağırlık, eklem konumu ç�
 ## Sonuç
 `tools/run_vla_pilot.sh` (π0.5), `tools/run_command_pilot.sh` (bizimki), `tools/summarize_vla.py`; ayrıntı `results/isaac/pi05/summary.txt`, yan yana videolar `results/isaac/pi05/clips/`.
 
-| | π0.5-DROID | bizim sistem, aynı komut | bizim sistem, komutsuz (1 Ocak testi) |
-|---|---|---|---|
-| düz, 5 mm | 0/5 | 5/5 | 5/5 |
-| tabak | 1/5 | 5/5 | 5/5 |
-| kalem, "take the pen out of the mug" | 1/4 | 3/4 | 3/4 |
-| küçük kumaş | 2/5 | 5/5 | 5/5 |
-| **toplam** | **4/19** | **18/19** | 18/19 |
-| kalem, "pick up the pen and hold it in the air" | 2/5 | 5/5 | 4/5 |
+**Başarı ölçütü (kullanıcı kararı, 2027-01-02):** nesne herhangi bir anda kaldırıldıysa başarılı, süre şartı yok. Kalem: en alt noktası kupanın ağzının üstünde. Düz nesne ve tabak: en alt noktası masadan 1 cm yukarıda. Kumaş: en az %30'u masadan ayrılmış, el 8 cm yukarıda, parmaklar kumaşın üstünde kapalı. Komut "tut" demediği için 2 s şartı π0.5'e haksızlık ediyordu; ölçüt sonuçlar görüldükten sonra değişti, o yüzden eskisi de veriliyor.
 
-- Eşli fark: yalnız bizimki 15, yalnız π0.5 1 (McNemar p = 0,0005).
+| | π0.5-DROID | bizim sistem, aynı komut | π0.5, eski ölçüt (2 s havada) |
+|---|---|---|---|
+| düz, 5 mm | 1/5 | 5/5 | 0/5 |
+| tabak | 1/5 | 5/5 | 1/5 |
+| kalem, "take the pen out of the mug" | 4/4 | 3/4 | 1/4 |
+| küçük kumaş | 3/5 | 5/5 | 2/5 |
+| **toplam** | **9/19** | **18/19** | 4/19 |
+| kalem, "pick up the pen and hold it in the air" | 3/5 | 5/5 | 2/5 |
+
+- Eşli fark: yalnız bizimki 10, yalnız π0.5 1 (McNemar p = 0,012). Eski ölçütle 15'e 1 (p = 0,0005).
+- Bizim sistemin sonucu iki ölçütte de aynı; komutsuz testte de aynı 19 yerleşimde 18/19.
+- **Kalemde π0.5 önde:** geçerli 4 kalemin hepsini çıkardı. Kazancımız düz nesne ve tabaktan geliyor.
+- Düz nesnedeki tek başarı (kutu) cömert sayıldı: kutu parmaklardan fırlayıp bir an 7 cm yükseldi, taşınmadı.
+- Kumaşta eski ölçütün bir yanlışı: üçüncü kumaş videoda uzun süre havada taşınıyor, ama 2 s sayacı dolmadı. Olası neden, bizim ele göre konmuş "parmak açıklığı < 15 mm" şartı. Birinci kumaş (bir parmağa dolanmış, el açık) başarısız sayıldı; bu şart yüzünden yüksekliği ayrıca ölçülmedi.
 - **Geçersiz 1 bölüm** (kalem 1004202, ilk komut): kalem kupada sıkışıkken simülatör kolu savurdu, kalem 7 m'den yükseğe çıktı. İki sistemden de çıkarıldı (bizimki orada başarılıydı).
-- π0.5 geçerli 4 kalemin hepsini 4 cm'nin üstüne çıkardı, yalnız birini 2 s tuttu. İlk komut "tut" demiyor; ikinci komut bu yüzden, ilk sonuçlar görüldükten sonra eklendi. Ana toplama girmiyor.
-- π0.5 başarısız olduğu dört tabağın üçünde tutucuyu hiç kapatmadı; 5 mm'lik beş düz nesneden yalnız kutu 7 cm kalktı, tutulamadı.
+- İkinci kalem komutu ilk sonuçlar görüldükten sonra eklendi, ana toplama girmiyor.
+- π0.5 başarısız olduğu dört tabağın üçünde tutucuyu hiç kapatmadı.
 - Bizim sistemin tek hatası plastik kalem, ilk komut: kupa maskesi çok küçük, hiç denemedi (komutsuz testteki hatanın aynısı). İkinci komutta maske yeterli çıktı.
 
 ## Dil komutu (`isaac/run_e2e.py --command`)
